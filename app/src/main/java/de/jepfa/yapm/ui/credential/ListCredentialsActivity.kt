@@ -56,6 +56,7 @@ import androidx.credentials.CreatePublicKeyCredentialResponse
 import androidx.credentials.provider.CallingAppInfo
 import androidx.credentials.provider.PendingIntentHandler
 import androidx.credentials.webauthn.AuthenticatorAttestationResponse
+import androidx.credentials.webauthn.Cbor
 import androidx.credentials.webauthn.FidoPublicKeyCredential
 import androidx.credentials.webauthn.PublicKeyCredentialCreationOptions
 import androidx.documentfile.provider.DocumentFile
@@ -1272,13 +1273,15 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             be = true,
             bs = true,
             packageName = callingAppInfo.packageName,
+            attestation = defaultAttestationObject()
         )
 
         val credential = FidoPublicKeyCredential(
             rawId = credentialId.data,
             response = attestationResponse,
-            authenticatorAttachment = "", // Add your authenticator attachment
+            authenticatorAttachment = "platform", // Add your authenticator attachment
         )
+
 
         toastText(this@ListCredentialsActivity, credential.json())
         Log.d("PK", credential.json())
@@ -1298,6 +1301,14 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         )
         setResult(RESULT_OK, result)
         finish()
+    }
+
+    fun defaultAttestationObject(): ByteArray {
+        val ao = mutableMapOf<String, Any>()
+        ao.put("fmt", "packed")
+        ao.put("attStmt", emptyMap<Any, Any>())
+        ao.put("authData", authData())
+        return Cbor().encode(ao)
     }
 
     @RequiresApi(Build.VERSION_CODES.P)
