@@ -70,6 +70,7 @@ import com.google.android.material.navigation.NavigationView
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.encrypted.EncCredential
 import de.jepfa.yapm.model.encrypted.EncWebExtension
+import de.jepfa.yapm.model.secret.Key
 import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.model.session.Session
 import de.jepfa.yapm.service.PreferenceService
@@ -156,8 +157,11 @@ import de.jepfa.yapm.util.PermissionChecker
 import de.jepfa.yapm.util.PermissionChecker.verifyNotificationPermissions
 import de.jepfa.yapm.util.SearchCommand
 import de.jepfa.yapm.util.addFormattedLine
+import de.jepfa.yapm.util.coseEncode
 import de.jepfa.yapm.util.createAndAddLabelChip
 import de.jepfa.yapm.util.dateTimeToNiceString
+import de.jepfa.yapm.util.sha256
+import de.jepfa.yapm.util.toBase64StringUrlSafe
 import de.jepfa.yapm.util.toastText
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.RequestConnectionPoint
@@ -166,7 +170,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.future.asCompletableFuture
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.math.BigInteger
 import java.security.MessageDigest
+import java.security.PublicKey
+import java.security.interfaces.ECPublicKey
 import java.util.UUID
 
 
@@ -1201,6 +1208,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
                     if (request != null && request.callingRequest is CreatePublicKeyCredentialRequest) {
                         val publicKeyRequest = request.callingRequest as CreatePublicKeyCredentialRequest
+                        intent.action = null // one shot, don't trigger again
                         createPasskey(
                             publicKeyRequest.requestJson,
                             request.callingAppInfo,
@@ -1265,7 +1273,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         val attestationResponse = AuthenticatorAttestationResponse(
             requestOptions = creationOptions,
             credentialId = credentialId.data,
-            credentialPublicKey = keyPair.public.encoded,
+            credentialPublicKey = (keyPair.public as ECPublicKey).coseEncode(),
             origin = appInfoToOrigin(callingAppInfo!!),
             clientDataHash = clientDataHash,
             up = true,
@@ -1273,18 +1281,37 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             be = true,
             bs = true,
             packageName = callingAppInfo.packageName,
-            attestation = defaultAttestationObject()
         )
 
         val credential = FidoPublicKeyCredential(
             rawId = credentialId.data,
             response = attestationResponse,
-            authenticatorAttachment = "platform", // Add your authenticator attachment
+            authenticatorAttachment = "platform",
         )
 
+        val credentialJson = JSONObject(credential.json())
+        val responseJson = credentialJson.getJSONObject("response")
+        if (clientDataHash != null && !responseJson.has("clientDataJSON")) {
+            responseJson.put(
+                "clientDataJSON",
+                attestationResponse.clientJson.toString().toByteArray().toBase64StringUrlSafe()
+            )
+        }
+        val decodedAttestation = Cbor().decode(attestationResponse.attestationObject) as? Map<*, *>
+        val authDataBytes = decodedAttestation?.get("authData") as? ByteArray
+        if (authDataBytes != null && !responseJson.has("authenticatorData")) {
+            responseJson.put("authenticatorData", authDataBytes.toBase64StringUrlSafe())
+        }
+        if (!responseJson.has("publicKey")) {
+            responseJson.put("publicKey", keyPair.public.encoded.toBase64StringUrlSafe())
+        }
+        if (!responseJson.has("publicKeyAlgorithm")) {
+            responseJson.put("publicKeyAlgorithm", -7) // ES256
+        }
+        val responseJsonString = credentialJson.toString()
 
-        toastText(this@ListCredentialsActivity, credential.json())
-        Log.d("PK", credential.json())
+        toastText(this@ListCredentialsActivity, responseJsonString)
+        Log.d("PK", responseJsonString)
         Log.d("PK", attestationResponse.clientJson.toString(4))
         Log.d("PK", attestationResponse.json().toString(4))
 
@@ -1293,7 +1320,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         val result = Intent()
 
         val createPublicKeyCredResponse =
-            CreatePublicKeyCredentialResponse(credential.json())
+            CreatePublicKeyCredentialResponse(responseJsonString)
 
         PendingIntentHandler.setCreateCredentialResponse(
             result,
@@ -1303,21 +1330,10 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         finish()
     }
 
-    fun defaultAttestationObject(): ByteArray {
-        val ao = mutableMapOf<String, Any>()
-        ao.put("fmt", "packed")
-        ao.put("attStmt", emptyMap<Any, Any>())
-        ao.put("authData", authData())
-        return Cbor().encode(ao)
-    }
-
     @RequiresApi(Build.VERSION_CODES.P)
     fun appInfoToOrigin(info: CallingAppInfo): String {
-        val cert = info.signingInfo.apkContentsSigners[0].toByteArray()
-        val md = MessageDigest.getInstance("SHA-256")
-        val certHash = md.digest(cert)
-        // This is the format for origin
-        return "android:apk-key-hash:${Base64.encodeToString(certHash, Base64.NO_WRAP)}"
+        val certHash = info.signingInfo.apkContentsSigners[0].toByteArray().sha256()
+        return "android:apk-key-hash:${certHash.toBase64StringUrlSafe()}"
     }
 
 

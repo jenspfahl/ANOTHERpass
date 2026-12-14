@@ -1,16 +1,21 @@
 package de.jepfa.yapm.util
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.util.Base64
 import android.util.Log
+import androidx.credentials.webauthn.Cbor
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import de.jepfa.yapm.model.encrypted.Encrypted
 import de.jepfa.yapm.util.Constants.LOG_PREFIX
+import java.math.BigInteger
 import java.nio.ByteBuffer
 import java.security.MessageDigest
+import java.security.PublicKey
+import java.security.interfaces.ECPublicKey
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
@@ -228,5 +233,40 @@ fun ByteArray.sha256(): ByteArray {
 
 fun ByteArray.toHex(separator: String = ""): String = joinToString(separator) { eachByte ->
     "%02x".format(eachByte)
+}
+
+fun ByteArray.toBase64StringUrlSafe(): String {
+    return Base64.encodeToString(
+        this,
+        Base64.NO_PADDING or Base64.NO_WRAP or Base64.URL_SAFE
+    )
+}
+
+
+@SuppressLint("RestrictedApi")
+fun ECPublicKey.coseEncode(): ByteArray {
+    val point = this.w
+    val x = point.affineX.toUnsignedFixedLengthBytes(32)
+    val y = point.affineY.toUnsignedFixedLengthBytes(32)
+    // CTAP2 canonical CBOR order for these keys: 1 (0x01), 3 (0x03), -1 (0x20), -2 (0x21), -3 (0x22)
+    val coseKey = linkedMapOf<Int, Any>(
+        1 to 2,   // kty: EC2
+        3 to -7,  // alg: ES256
+        -1 to 1,  // crv: P-256
+        -2 to x,
+        -3 to y,
+    )
+    return Cbor().encode(coseKey)
+}
+
+fun BigInteger.toUnsignedFixedLengthBytes(length: Int): ByteArray {
+    val bytes = this.toByteArray()
+    return when {
+        bytes.size == length -> bytes
+        bytes.size > length -> bytes.copyOfRange(bytes.size - length, bytes.size)
+        else -> ByteArray(length).also { padded ->
+            System.arraycopy(bytes, 0, padded, length - bytes.size, bytes.size)
+        }
+    }
 }
 

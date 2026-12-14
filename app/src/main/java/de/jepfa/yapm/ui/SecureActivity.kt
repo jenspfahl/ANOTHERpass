@@ -82,6 +82,7 @@ abstract class SecureActivity : BaseActivity() {
 
         const val fromSecretChecker = "fromSecretChecker"
         const val fromAutofill = "fromAutofill"
+        const val fromPasskey = "fromPasskey"
         const val fromNotification = "fromNotification"
         const val loginRequestCode = 38632
 
@@ -111,7 +112,8 @@ abstract class SecureActivity : BaseActivity() {
                     intent.putExtras(incomingIntent)
                     intent.putExtra(fromSecretChecker, true)
                     intent.action = incomingIntent.action
-                    if (incomingIntent.getBooleanExtra(fromAutofill, false)) {
+                    if (incomingIntent.getBooleanExtra(fromAutofill, false)
+                        || incomingIntent.getBooleanExtra(fromPasskey, false)) {
                         activity.startActivityForResult(intent, loginRequestCode)
                         activity.lock()
                     }

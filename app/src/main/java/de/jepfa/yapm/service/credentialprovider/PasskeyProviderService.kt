@@ -6,7 +6,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.OutcomeReceiver
-import android.provider.ContactsContract.Directory.PACKAGE_NAME
 import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.credentials.exceptions.ClearCredentialException
@@ -23,6 +22,7 @@ import androidx.credentials.provider.CreateEntry
 import androidx.credentials.provider.CredentialProviderService
 import androidx.credentials.provider.ProviderClearCredentialStateRequest
 import androidx.credentials.webauthn.PublicKeyCredentialCreationOptions
+import de.jepfa.yapm.ui.SecureActivity
 import de.jepfa.yapm.ui.credential.ListCredentialsActivity
 import de.jepfa.yapm.util.Constants
 import de.jepfa.yapm.util.getAppNameFromPackage
@@ -115,8 +115,10 @@ class PasskeyProviderService: CredentialProviderService() {
 
     private fun createNewPendingIntent(action: String, requestCode: Int): PendingIntent {
         val intent = Intent(this, ListCredentialsActivity::class.java)
-            .setPackage(PACKAGE_NAME)
+            .setPackage(packageName)
             .setAction(action)
+
+        intent.putExtra(SecureActivity.SecretChecker.fromPasskey, true)
 
         return PendingIntent.getActivity(
             applicationContext, requestCode,
