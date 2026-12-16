@@ -10,7 +10,7 @@ import java.security.spec.ECGenParameterSpec
 class PasskeyConfigTest {
 
     @Test
-    fun testJsonAndKeyPairRoundtrip() {
+    fun testMetadataDeserializationExcludesKeysAndExplicitKeyPairRoundtripsAndClears() {
         val keyPairGen = KeyPairGenerator.getInstance("EC")
         keyPairGen.initialize(ECGenParameterSpec("secp256r1"))
         val keyPair = keyPairGen.genKeyPair()
@@ -20,23 +20,30 @@ class PasskeyConfigTest {
 
         val original = PasskeyConfig.create(
             credentialId = Key(credentialIdBytes),
-            keyPair = keyPair,
             rpId = "webauthn.io",
             userId = userIdBytes,
             userName = "alice@example.com",
             userDisplayName = "Alice",
         )
 
-        val json = original.toJsonString()
-        val parsed = PasskeyConfig.fromJsonString(json)
+        val json = original.toJsonString(keyPair)
+        val parsedMetadata = PasskeyConfig.fromJsonString(json)
 
-        Assert.assertNotNull(parsed)
-        Assert.assertEquals(original, parsed)
-        Assert.assertArrayEquals(credentialIdBytes, parsed!!.getCredentialIdBytes())
-        Assert.assertArrayEquals(credentialIdBytes, parsed.getCredentialIdKey().data)
-        Assert.assertArrayEquals(userIdBytes, parsed.getUserIdBytes())
+        Assert.assertNotNull(parsedMetadata)
+        Assert.assertEquals(original, parsedMetadata)
+        Assert.assertArrayEquals(credentialIdBytes, parsedMetadata!!.getCredentialIdBytes())
+        Assert.assertArrayEquals(credentialIdBytes, parsedMetadata.getCredentialIdKey().data)
+        Assert.assertArrayEquals(userIdBytes, parsedMetadata.getUserIdBytes())
 
-        val restoredKeyPair = parsed.getKeyPair()
+        // Metadata-only config without keys still parses cleanly when keys are absent
+        val jsonWithoutKeys =
+            """{"credentialId":"${original.credentialId}","rpId":"webauthn.io","userId":"${original.userId}","userName":"alice@example.com","userDisplayName":"Alice"}"""
+        Assert.assertEquals(original, PasskeyConfig.fromJsonString(jsonWithoutKeys))
+        Assert.assertNull(PasskeyConfig.keyPairFromJsonString(jsonWithoutKeys))
+
+        val passkeyKeyPair = PasskeyConfig.keyPairFromJsonString(json)
+        Assert.assertNotNull(passkeyKeyPair)
+        val restoredKeyPair = passkeyKeyPair!!.keyPair
         Assert.assertArrayEquals(keyPair.private.encoded, restoredKeyPair.private.encoded)
         Assert.assertArrayEquals(keyPair.public.encoded, restoredKeyPair.public.encoded)
 
@@ -50,6 +57,8 @@ class PasskeyConfigTest {
         verifier.initVerify(restoredKeyPair.public)
         verifier.update(challenge)
         Assert.assertTrue(verifier.verify(signature))
+
+        passkeyKeyPair.clear()
     }
 
     @Test
@@ -58,8 +67,10 @@ class PasskeyConfigTest {
         Assert.assertNull(PasskeyConfig.fromJsonString("{}"))
         Assert.assertNull(
             PasskeyConfig.fromJsonString(
-                """{"credentialId":"","privateKey":"a","publicKey":"b","rpId":"webauthn.io","userId":"c","userName":"u","userDisplayName":"U"}"""
+                """{"credentialId":"","rpId":"webauthn.io","userId":"c","userName":"u","userDisplayName":"U"}"""
             )
         )
+        Assert.assertNull(PasskeyConfig.keyPairFromJsonString("not-json"))
+        Assert.assertNull(PasskeyConfig.keyPairFromJsonString("""{"privateKey":"","publicKey":"b"}"""))
     }
 }

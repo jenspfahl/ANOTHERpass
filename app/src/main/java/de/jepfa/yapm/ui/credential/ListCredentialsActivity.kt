@@ -1318,6 +1318,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             .setAction("Abort") {
                 onAbort()
             }
+            .setTextMaxLines(7)
             .addCallback(object : BaseCallback<Snackbar>() {
                 override fun onShown(bar: Snackbar) {
                     this@ListCredentialsActivity.getRootView().updatePadding(bottom = bar.view.measuredHeight)
@@ -1343,10 +1344,16 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             toastText(this, getString(R.string.passkey_auth_no_matching_credential, pending.requestOptions.rpId))
             return
         }
+        val passkeyKeyPair = PasskeyService.decryptPasskeyKeyPair(key, credential)
+        if (passkeyKeyPair == null) {
+            toastText(this, getString(R.string.passkey_auth_no_matching_credential, pending.requestOptions.rpId))
+            return
+        }
         pendingPasskeyAuth = null
 
         val assertionJsonString = PasskeyService.authenticatePasskey(
             passkeyConfig = passkeyConfig,
+            passkeyKeyPair = passkeyKeyPair,
             requestOptions = pending.requestOptions,
             callingAppInfo = pending.callingAppInfo,
             clientDataHash = pending.clientDataHash,
@@ -1375,28 +1382,35 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
         masterSecretKey?.let { key ->
             val passkeyConfig = PasskeyService.createPasskeyConfig(
                 credentialId = credentialId,
-                keyPair = keyPair,
                 creationOptions = pending.creationOptions,
             )
-            val encPasskeyConfig = SecretService.encryptCommonString(key, passkeyConfig.toJsonString())
+            val encPasskeyConfig = SecretService.encryptCommonString(key, passkeyConfig.toJsonString(keyPair))
             credential.passkeyData = PasskeyData(encPasskeyConfig)
         }
 
         lifecycleScope.launch {
-            val saveJob = if (isNewCredential) {
-                credentialViewModel.insert(credential, this@ListCredentialsActivity)
-            } else {
-                credentialViewModel.update(credential, this@ListCredentialsActivity)
-            }
-            saveJob.join()
+            try {
+                val saveJob = if (isNewCredential) {
+                    credentialViewModel.insert(credential, this@ListCredentialsActivity)
+                } else {
+                    credentialViewModel.update(credential, this@ListCredentialsActivity)
+                }
+                saveJob.join()
 
-            createPasskey(
-                pending.creationOptions,
-                pending.callingAppInfo,
-                pending.clientDataHash,
-                credentialId,
-                keyPair,
-            )
+                createPasskey(
+                    pending.creationOptions,
+                    pending.callingAppInfo,
+                    pending.clientDataHash,
+                    credentialId,
+                    keyPair,
+                )
+            } finally {
+                try {
+                    keyPair.private.destroy()
+                } catch (_: Exception) {
+                    // Some JCA providers do not support PrivateKey.destroy()
+                }
+            }
         }
     }
 

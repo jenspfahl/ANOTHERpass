@@ -1,6 +1,8 @@
 package de.jepfa.yapm.model.passkey
 
-import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import de.jepfa.yapm.model.Clearable
 import de.jepfa.yapm.model.secret.Key
 import java.security.KeyFactory
 import java.security.KeyPair
@@ -9,20 +11,53 @@ import java.security.spec.X509EncodedKeySpec
 import java.util.Base64
 
 /**
- * Plaintext passkey configuration serialized as JSON before encrypting into [de.jepfa.yapm.model.encrypted.PasskeyData].
+ * Wraps an explicitly deserialized EC [KeyPair] and destroys the private key in [clear].
+ */
+class PasskeyKeyPair(
+    val keyPair: KeyPair,
+) : Clearable {
+
+    override fun clear() {
+        try {
+            keyPair.private.destroy()
+        } catch (_: Exception) {
+            // Some JCA providers do not support PrivateKey.destroy()
+        }
+    }
+}
+
+/**
+ * Plaintext passkey metadata serialized as JSON before encrypting into [de.jepfa.yapm.model.encrypted.PasskeyData].
+ *
+ * Key pair material is intentionally excluded from common deserialization ([fromJsonString]) so
+ * filtering and listing operations never materialize private keys in memory; use [keyPairFromJsonString]
+ * only when signing an assertion.
  */
 data class PasskeyConfig(
     val credentialId: String,
-    val privateKey: String,
-    val publicKey: String,
     val rpId: String,
     val userId: String,
     val userName: String,
     val userDisplayName: String,
 ) {
 
-    fun toJsonString(): String {
-        return GSON.toJson(this)
+    fun toJsonString(keyPair: KeyPair): String {
+        val privateKeyEncoded = keyPair.private.encoded
+        val publicKeyEncoded = keyPair.public.encoded
+        try {
+            val json = JsonObject()
+            json.addProperty(FIELD_CREDENTIAL_ID, credentialId)
+            json.addProperty(FIELD_PRIVATE_KEY, encodeUrlSafeBase64(privateKeyEncoded))
+            json.addProperty(FIELD_PUBLIC_KEY, encodeUrlSafeBase64(publicKeyEncoded))
+            json.addProperty(FIELD_RP_ID, rpId)
+            json.addProperty(FIELD_USER_ID, userId)
+            json.addProperty(FIELD_USER_NAME, userName)
+            json.addProperty(FIELD_USER_DISPLAY_NAME, userDisplayName)
+            return json.toString()
+        } finally {
+            privateKeyEncoded.fill(0)
+            publicKeyEncoded.fill(0)
+        }
     }
 
     fun getCredentialIdBytes(): ByteArray {
@@ -37,24 +72,18 @@ data class PasskeyConfig(
         return decodeUrlSafeBase64(userId)
     }
 
-    fun getKeyPair(): KeyPair {
-        val keyFactory = KeyFactory.getInstance(EC_KEY_ALGORITHM)
-        val restoredPrivateKey = keyFactory.generatePrivate(
-            PKCS8EncodedKeySpec(decodeUrlSafeBase64(privateKey)),
-        )
-        val restoredPublicKey = keyFactory.generatePublic(
-            X509EncodedKeySpec(decodeUrlSafeBase64(publicKey)),
-        )
-        return KeyPair(restoredPublicKey, restoredPrivateKey)
-    }
-
     companion object {
         private const val EC_KEY_ALGORITHM = "EC"
-        private val GSON = Gson()
+        private const val FIELD_CREDENTIAL_ID = "credentialId"
+        private const val FIELD_PRIVATE_KEY = "privateKey"
+        private const val FIELD_PUBLIC_KEY = "publicKey"
+        private const val FIELD_RP_ID = "rpId"
+        private const val FIELD_USER_ID = "userId"
+        private const val FIELD_USER_NAME = "userName"
+        private const val FIELD_USER_DISPLAY_NAME = "userDisplayName"
 
         fun create(
             credentialId: Key,
-            keyPair: KeyPair,
             rpId: String,
             userId: ByteArray,
             userName: String,
@@ -62,8 +91,6 @@ data class PasskeyConfig(
         ): PasskeyConfig {
             return PasskeyConfig(
                 credentialId = encodeUrlSafeBase64(credentialId.data),
-                privateKey = encodeUrlSafeBase64(keyPair.private.encoded),
-                publicKey = encodeUrlSafeBase64(keyPair.public.encoded),
                 rpId = rpId,
                 userId = encodeUrlSafeBase64(userId),
                 userName = userName,
@@ -71,21 +98,65 @@ data class PasskeyConfig(
             )
         }
 
+        /**
+         * Deserializes passkey metadata only, excluding private and public keys.
+         */
         fun fromJsonString(json: String): PasskeyConfig? {
             return try {
-                val config = GSON.fromJson(json, PasskeyConfig::class.java) ?: return null
-                if (config.credentialId.isBlank()
-                    || config.privateKey.isBlank()
-                    || config.publicKey.isBlank()
-                    || config.rpId.isBlank()
-                    || config.userId.isBlank()
-                    || config.userName.isBlank()
+                val obj = JsonParser.parseString(json).asJsonObject
+                val credentialId = obj.get(FIELD_CREDENTIAL_ID)?.asString ?: return null
+                val rpId = obj.get(FIELD_RP_ID)?.asString ?: return null
+                val userId = obj.get(FIELD_USER_ID)?.asString ?: return null
+                val userName = obj.get(FIELD_USER_NAME)?.asString ?: return null
+                val userDisplayName = obj.get(FIELD_USER_DISPLAY_NAME)?.asString ?: ""
+
+                if (credentialId.isBlank()
+                    || rpId.isBlank()
+                    || userId.isBlank()
+                    || userName.isBlank()
                 ) {
                     return null
                 }
-                config
+
+                PasskeyConfig(
+                    credentialId = credentialId,
+                    rpId = rpId,
+                    userId = userId,
+                    userName = userName,
+                    userDisplayName = userDisplayName,
+                )
             } catch (_: Exception) {
                 null
+            }
+        }
+
+        /**
+         * Explicitly deserializes the EC [KeyPair] from stored passkey JSON.
+         * Callers must invoke [PasskeyKeyPair.clear] once the key pair is no longer needed.
+         */
+        fun keyPairFromJsonString(json: String): PasskeyKeyPair? {
+            var privateKeyBytes = ByteArray(0)
+            var publicKeyBytes = ByteArray(0)
+            return try {
+                val obj = JsonParser.parseString(json).asJsonObject
+                val encodedPrivate = obj.get(FIELD_PRIVATE_KEY)?.asString ?: return null
+                val encodedPublic = obj.get(FIELD_PUBLIC_KEY)?.asString ?: return null
+                if (encodedPrivate.isBlank() || encodedPublic.isBlank()) {
+                    return null
+                }
+
+                privateKeyBytes = decodeUrlSafeBase64(encodedPrivate)
+                publicKeyBytes = decodeUrlSafeBase64(encodedPublic)
+
+                val keyFactory = KeyFactory.getInstance(EC_KEY_ALGORITHM)
+                val restoredPrivateKey = keyFactory.generatePrivate(PKCS8EncodedKeySpec(privateKeyBytes))
+                val restoredPublicKey = keyFactory.generatePublic(X509EncodedKeySpec(publicKeyBytes))
+                PasskeyKeyPair(KeyPair(restoredPublicKey, restoredPrivateKey))
+            } catch (_: Exception) {
+                null
+            } finally {
+                privateKeyBytes.fill(0)
+                publicKeyBytes.fill(0)
             }
         }
 

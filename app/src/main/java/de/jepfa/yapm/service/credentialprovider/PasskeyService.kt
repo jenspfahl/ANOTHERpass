@@ -21,6 +21,7 @@ import androidx.credentials.webauthn.PublicKeyCredentialRequestOptions
 import com.google.gson.JsonParser
 import de.jepfa.yapm.model.encrypted.EncCredential
 import de.jepfa.yapm.model.passkey.PasskeyConfig
+import de.jepfa.yapm.model.passkey.PasskeyKeyPair
 import de.jepfa.yapm.model.secret.Key
 import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.service.secret.SecretService
@@ -49,12 +50,10 @@ object PasskeyService {
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     fun createPasskeyConfig(
         credentialId: Key,
-        keyPair: KeyPair,
         creationOptions: PublicKeyCredentialCreationOptions,
     ): PasskeyConfig {
         return PasskeyConfig.create(
             credentialId = credentialId,
-            keyPair = keyPair,
             rpId = creationOptions.rp.id,
             userId = creationOptions.user.id,
             userName = creationOptions.user.name,
@@ -121,49 +120,53 @@ object PasskeyService {
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     fun authenticatePasskey(
         passkeyConfig: PasskeyConfig,
+        passkeyKeyPair: PasskeyKeyPair,
         requestOptions: PublicKeyCredentialRequestOptions,
         callingAppInfo: CallingAppInfo?,
         clientDataHash: ByteArray?,
     ): JSONObject {
-        val origin = callingAppInfo?.let { appInfoToOrigin(it) } ?: ""
-        val assertionResponse = AuthenticatorAssertionResponse(
-            requestOptions = requestOptions,
-            credentialId = passkeyConfig.getCredentialIdBytes(),
-            origin = origin,
-            up = true,
-            uv = true,
-            be = true,
-            bs = true,
-            userHandle = passkeyConfig.getUserIdBytes(),
-            packageName = callingAppInfo?.packageName,
-            clientDataHash = clientDataHash,
-        )
-
-        val keyPair = passkeyConfig.getKeyPair()
-        assertionResponse.signature = signAssertion(
-            keyPair.private,
-            assertionResponse.dataToSign(),
-        )
-
-        val credential = FidoPublicKeyCredential(
-            rawId = passkeyConfig.getCredentialIdBytes(),
-            response = assertionResponse,
-            authenticatorAttachment = "platform",
-        )
-
-        val credentialJson = JSONObject(credential.json())
-        val responseJson = credentialJson.getJSONObject("response")
-        if (clientDataHash != null && !responseJson.has("clientDataJSON")) {
-            responseJson.put(
-                "clientDataJSON",
-                assertionResponse.clientJson.toString().toByteArray().toBase64StringUrlSafe(),
+        try {
+            val origin = callingAppInfo?.let { appInfoToOrigin(it) } ?: ""
+            val assertionResponse = AuthenticatorAssertionResponse(
+                requestOptions = requestOptions,
+                credentialId = passkeyConfig.getCredentialIdBytes(),
+                origin = origin,
+                up = true,
+                uv = true,
+                be = true,
+                bs = true,
+                userHandle = passkeyConfig.getUserIdBytes(),
+                packageName = callingAppInfo?.packageName,
+                clientDataHash = clientDataHash,
             )
+
+            assertionResponse.signature = signAssertion(
+                passkeyKeyPair.keyPair.private,
+                assertionResponse.dataToSign(),
+            )
+
+            val credential = FidoPublicKeyCredential(
+                rawId = passkeyConfig.getCredentialIdBytes(),
+                response = assertionResponse,
+                authenticatorAttachment = "platform",
+            )
+
+            val credentialJson = JSONObject(credential.json())
+            val responseJson = credentialJson.getJSONObject("response")
+            if (clientDataHash != null && !responseJson.has("clientDataJSON")) {
+                responseJson.put(
+                    "clientDataJSON",
+                    assertionResponse.clientJson.toString().toByteArray().toBase64StringUrlSafe(),
+                )
+            }
+
+            Log.d("PK", assertionResponse.clientJson.toString(4))
+            Log.d("PK", assertionResponse.json().toString(4))
+
+            return credentialJson
+        } finally {
+            passkeyKeyPair.clear()
         }
-
-        Log.d("PK", assertionResponse.clientJson.toString(4))
-        Log.d("PK", assertionResponse.json().toString(4))
-
-        return credentialJson
     }
 
     fun signAssertion(privateKey: PrivateKey, dataToSign: ByteArray): ByteArray {
@@ -180,6 +183,15 @@ object PasskeyService {
         val encPasskeyConfig = credential.passkeyData?.encPasskeyConfig ?: return null
         val json = SecretService.decryptCommonString(key, encPasskeyConfig)
         return PasskeyConfig.fromJsonString(json)
+    }
+
+    fun decryptPasskeyKeyPair(
+        key: SecretKeyHolder,
+        credential: EncCredential,
+    ): PasskeyKeyPair? {
+        val encPasskeyConfig = credential.passkeyData?.encPasskeyConfig ?: return null
+        val json = SecretService.decryptCommonString(key, encPasskeyConfig)
+        return PasskeyConfig.keyPairFromJsonString(json)
     }
 
     @SuppressLint("RestrictedApi")

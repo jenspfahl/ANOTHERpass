@@ -668,39 +668,15 @@ class ListCredentialAdapter(
                                 }
                             }
                             else if (SearchCommand.SEARCH_COMMAND_SEARCH_IN_ALL.applies(charSequence)) {
-                                var searchString = SearchCommand.SEARCH_COMMAND_SEARCH_IN_ALL.extractArg(charSequence)
-                                if (containsValue(name, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(website, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(user, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(addInfo, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (uid != null && containsValue(uid, searchString)) {
+                                val searchString = SearchCommand.SEARCH_COMMAND_SEARCH_IN_ALL.extractArg(charSequence)
+                                if (matchesAllFields(key, credential, name, website, user, addInfo, uid, searchString)) {
                                     filteredList.add(credential)
                                 }
                             }
                             else if (charSequence.startsWith(SEARCH_COMMAND_START)) {
                                 // filter in all fields
-                                var searchString = charSequence.removePrefix(SEARCH_COMMAND_START).toString()
-                                if (containsValue(name, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(website, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(user, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(addInfo, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (uid != null && containsValue(uid, searchString)) {
+                                val searchString = charSequence.removePrefix(SEARCH_COMMAND_START).toString()
+                                if (matchesAllFields(key, credential, name, website, user, addInfo, uid, searchString)) {
                                     filteredList.add(credential)
                                 }
                             }
@@ -743,8 +719,33 @@ class ListCredentialAdapter(
                 }
             }
 
+            private fun matchesAllFields(
+                key: SecretKeyHolder,
+                credential: EncCredential,
+                name: String,
+                website: String,
+                user: String,
+                addInfo: String,
+                uid: String?,
+                searchString: String,
+            ): Boolean {
+                if (containsValue(name, searchString)
+                    || containsValue(website, searchString)
+                    || containsValue(user, searchString)
+                    || containsValue(addInfo, searchString)
+                    || (uid != null && containsValue(uid, searchString))
+                ) {
+                    return true
+                }
+                val passkeyConfig = PasskeyService.decryptPasskeyConfig(key, credential) ?: return false
+                return containsValue(passkeyConfig.rpId, searchString)
+                    || containsValue(passkeyConfig.userName, searchString)
+                    || containsValue(passkeyConfig.userDisplayName, searchString)
+                    || containsValue(passkeyConfig.credentialId, searchString)
+            }
+
             private fun containsValue(value: String, searchString: String): Boolean {
-                return value.lowercase().contains(searchString)
+                return value.contains(searchString, ignoreCase = true)
             }
 
         }

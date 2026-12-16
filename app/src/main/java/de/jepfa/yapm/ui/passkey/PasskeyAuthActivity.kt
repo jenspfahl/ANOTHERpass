@@ -131,9 +131,12 @@ class PasskeyAuthActivity : SecureActivity() {
                         ?: throw IllegalStateException("Credential $credentialId not found")
                     val passkeyConfig = PasskeyService.decryptPasskeyConfig(key, credential)
                         ?: throw IllegalStateException("Credential $credentialId has no valid passkey")
+                    val passkeyKeyPair = PasskeyService.decryptPasskeyKeyPair(key, credential)
+                        ?: throw IllegalStateException("Credential $credentialId has no valid passkey key pair")
                     val requestOptions = PublicKeyCredentialRequestOptions(publicKeyOption.requestJson)
                     PasskeyService.authenticatePasskey(
                         passkeyConfig = passkeyConfig,
+                        passkeyKeyPair = passkeyKeyPair,
                         requestOptions = requestOptions,
                         callingAppInfo = getRequest.callingAppInfo,
                         clientDataHash = publicKeyOption.clientDataHash,
