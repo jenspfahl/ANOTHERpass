@@ -68,6 +68,10 @@ data class OtpData(
     var encOtpAuthUri: Encrypted,
 )
 
+data class PasskeyData(
+    var encPasskeyConfig: Encrypted,
+)
+
 data class EncCredential(
     val id: Int?,
     var uid: UUID?,
@@ -79,6 +83,7 @@ data class EncCredential(
     val passwordData: PasswordData,
     val timeData: TimeData,
     var otpData: OtpData?,
+    var passkeyData: PasskeyData?,
     var pinned: Boolean,
 ): EncNamed {
 
@@ -95,6 +100,7 @@ data class EncCredential(
                 isObfuscated: Boolean,
                 isLastPasswordObfuscated: Boolean?,
                 otpDataBase64: String?,
+                passkeyDataBase64: String?,
                 modifyTimestamp: Long?,
                 pinned: Boolean,
         ) :
@@ -117,6 +123,7 @@ data class EncCredential(
                     if (expiresAtBase64 != null) Encrypted.fromBase64String(expiresAtBase64) else Encrypted.empty(),
                 ),
                 otpDataBase64?.run { OtpData(Encrypted.fromBase64String(otpDataBase64)) },
+                passkeyDataBase64?.run { PasskeyData(Encrypted.fromBase64String(passkeyDataBase64)) },
                 pinned,
             )
 
@@ -142,6 +149,12 @@ data class EncCredential(
         else {
             otpData = null
         }
+        if (other.passkeyData != null) {
+            passkeyData = other.passkeyData
+        }
+        else {
+            passkeyData = null
+        }
         pinned = other.pinned
     }
 
@@ -160,6 +173,7 @@ data class EncCredential(
         intent.putExtra(EXTRA_CREDENTIAL_IS_OBFUSCATED, passwordData.isObfuscated)
         intent.putExtra(EXTRA_CREDENTIAL_IS_LAST_PASSWORD_OBFUSCATED, passwordData.isLastPasswordObfuscated)
         otpData?.let { intent.putEncryptedExtra(EXTRA_CREDENTIAL_OTP_DATA, it.encOtpAuthUri) }
+        passkeyData?.let { intent.putEncryptedExtra(EXTRA_CREDENTIAL_PASSKEY_DATA, it.encPasskeyConfig) }
         intent.putExtra(EXTRA_CREDENTIAL_MODIFY_TIMESTAMP, timeData.modifyTimestamp)
         intent.putExtra(EXTRA_CREDENTIAL_PINNED, pinned)
 
@@ -229,6 +243,7 @@ data class EncCredential(
         const val EXTRA_CREDENTIAL_IS_OBFUSCATED = "de.jepfa.yapm.ui.credential.isObfuscated"
         const val EXTRA_CREDENTIAL_IS_LAST_PASSWORD_OBFUSCATED = "de.jepfa.yapm.ui.credential.isLastPasswordObfuscated"
         const val EXTRA_CREDENTIAL_OTP_DATA = "de.jepfa.yapm.ui.credential.otpData"
+        const val EXTRA_CREDENTIAL_PASSKEY_DATA = "de.jepfa.yapm.ui.credential.passkeyData"
         const val EXTRA_CREDENTIAL_MODIFY_TIMESTAMP = "de.jepfa.yapm.ui.credential.modifyTimestamp"
         const val EXTRA_CREDENTIAL_PINNED = "de.jepfa.yapm.ui.credential.pinned"
 
@@ -245,6 +260,7 @@ data class EncCredential(
         const val ATTRIB_IS_OBFUSCATED = "isObfuscated"
         const val ATTRIB_IS_LAST_PASSWORD_OBFUSCATED = "isLastPasswordObfuscated"
         const val ATTRIB_OTP_DATA = "otpData"
+        const val ATTRIB_PASSKEY_DATA = "passkeyData"
         const val ATTRIB_MODIFY_TIMESTAMP = "modifyTimestamp"
         const val ATTRIB_PINNED = "pinned"
 
@@ -268,6 +284,7 @@ data class EncCredential(
                 EXTRA_CREDENTIAL_IS_LAST_PASSWORD_OBFUSCATED, false)
             var modifyTimestamp = intent.getLongExtra(EXTRA_CREDENTIAL_MODIFY_TIMESTAMP, 0)
             val encOtpData = intent.getEncryptedExtra(EXTRA_CREDENTIAL_OTP_DATA)
+            val encPasskeyData = intent.getEncryptedExtra(EXTRA_CREDENTIAL_PASSKEY_DATA)
             val pinned = intent.getBooleanExtra(EXTRA_CREDENTIAL_PINNED, false)
 
 
@@ -294,6 +311,7 @@ data class EncCredential(
                     encExpiresAt,
                 ),
                 encOtpData?.run { OtpData(encOtpData) },
+                encPasskeyData?.run { PasskeyData(encPasskeyData) },
                 pinned,
             )
         }
@@ -315,6 +333,7 @@ data class EncCredential(
                     jsonObject.get(ATTRIB_IS_OBFUSCATED)?.asBoolean ?: false,
                     jsonObject.get(ATTRIB_IS_LAST_PASSWORD_OBFUSCATED)?.asBoolean ?: false,
                     jsonObject.get(ATTRIB_OTP_DATA)?.asString,
+                    jsonObject.get(ATTRIB_PASSKEY_DATA)?.asString,
                     jsonObject.get(ATTRIB_MODIFY_TIMESTAMP)?.asLong,
                     jsonObject.get(ATTRIB_PINNED)?.asBoolean?:false,
                     )

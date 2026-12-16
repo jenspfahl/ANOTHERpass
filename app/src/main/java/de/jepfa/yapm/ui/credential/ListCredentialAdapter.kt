@@ -3,6 +3,7 @@ package de.jepfa.yapm.ui.credential
 import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.MenuItem
@@ -28,6 +29,7 @@ import de.jepfa.yapm.service.PreferenceService.PREF_ENABLE_OVERLAY_FEATURE
 import de.jepfa.yapm.service.PreferenceService.PREF_EXPIRED_CREDENTIALS_ON_TOP
 import de.jepfa.yapm.service.PreferenceService.PREF_MARKED_CREDENTIALS_ON_TOP
 import de.jepfa.yapm.service.PreferenceService.PREF_SHOW_LABELS_IN_LIST
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.label.LabelFilter
 import de.jepfa.yapm.service.label.LabelService
 import de.jepfa.yapm.service.net.HttpCredentialRequestHandler
@@ -180,7 +182,8 @@ class ListCredentialAdapter(
 
             val enableOverlayFeature = PreferenceService.getAsBool(PREF_ENABLE_OVERLAY_FEATURE, listCredentialsActivity)
             val inAutofillMode = listCredentialsActivity.shouldPushBackAutoFill()
-            if (inAutofillMode || !enableOverlayFeature) {
+            val inPasskeyMode = listCredentialsActivity.isInPasskeyCreateMode() || listCredentialsActivity.isInPasskeyAuthMode()
+            if (inAutofillMode || inPasskeyMode || !enableOverlayFeature) {
                 holder.hideDetachPasswordIcon()
             }
 
@@ -202,6 +205,12 @@ class ListCredentialAdapter(
                     } else {
                         listCredentialsActivity.pushBackAutofill(credential, null)
                     }
+                } else if (listCredentialsActivity.isInPasskeyCreateMode()
+                    && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    listCredentialsActivity.completePasskeyCreation(credential)
+                } else if (listCredentialsActivity.isInPasskeyAuthMode()
+                    && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    listCredentialsActivity.completePasskeyAuthentication(credential)
                 } else {
                     val intent = Intent(listCredentialsActivity, ShowCredentialActivity::class.java)
 
@@ -557,6 +566,25 @@ class ListCredentialAdapter(
                             }
                             else if (SearchCommand.SEARCH_COMMAND_SHOW_OTP.applies(charSequence)) {
                                 if (credential.otpData != null) {
+                                    filteredList.add(credential)
+                                }
+                            }
+                            else if (SearchCommand.SEARCH_COMMAND_SEARCH_PASSKEY_RP.applies(charSequence)) {
+                                val searchRpId = SearchCommand.SEARCH_COMMAND_SEARCH_PASSKEY_RP.extractArg(charSequence)
+                                val passkeyConfig = PasskeyService.decryptPasskeyConfig(key, credential)
+                                if (passkeyConfig != null) {
+                                    val matches = if (exactMatch) {
+                                        passkeyConfig.rpId.lowercase() == searchRpId
+                                    } else {
+                                        containsValue(passkeyConfig.rpId, searchRpId)
+                                    }
+                                    if (matches) {
+                                        filteredList.add(credential)
+                                    }
+                                }
+                            }
+                            else if (SearchCommand.SEARCH_COMMAND_SHOW_PASSKEY.applies(charSequence)) {
+                                if (credential.passkeyData != null) {
                                     filteredList.add(credential)
                                 }
                             }

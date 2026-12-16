@@ -825,6 +825,8 @@
     <string name="command_latest">Zeige zuletzt bearbeitete Zugangsdaten</string>
     <string name="command_veiled">Filtere verschleierte Zugangsdaten</string>
     <string name="command_otp">Filtere Zugangsdaten mit Einmalpasswörtern</string>
+    <string name="command_passkey">Filtere Zugangsdaten mit Passkeys</string>
+    <string name="command_passkey_rp">Filtere Passkey-Zugangsdaten nach Relying Party ID</string>
     <string name="command_marked">Filtere markierte Zugangsdaten</string>
 
 
@@ -1064,5 +1066,12 @@
     <string name="show_number_keyboard_for_login">Verwende nummerische Tastatur für PIN-Eingabe</string>
     <string name="show_common_keyboard_for_login">Verwende normale Tastatur für PIN-Eingabe</string>
     <string name="specify_the_length_of_the_pin">Ändere die Länge der PIN</string>
+
+    <string name="pref_header_passkeys">Passkeys</string>
+    <string name="pref_passkey_direct_selection_title">Passkeys direkt in der Systemauswahl anzeigen</string>
+    <string name="pref_passkey_direct_selection_summary">Wenn aktiviert, werden passende Passkey-Konten direkt in der Android-Auswahl angezeigt. Deaktivieren, um den Eintrag stattdessen in ANOTHERpass auszuwählen.</string>
+    <string name="action_select_passkey_title">Passkey in ANOTHERpass auswählen</string>
+    <string name="passkey_auth_select_credential">Wähle den Eintrag für %1$s zum Anmelden mit Passkey aus</string>
+    <string name="passkey_auth_no_matching_credential">Kein passender Passkey für %1$s gefunden</string>
 
 </resources>

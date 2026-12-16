@@ -78,6 +78,7 @@ data class EncExportableCredential(val i: Int?,
                 e,
             ),
             null, //not supported, deprecated
+            null, //not supported, deprecated
             false, //not supported, deprecated
         )
     }

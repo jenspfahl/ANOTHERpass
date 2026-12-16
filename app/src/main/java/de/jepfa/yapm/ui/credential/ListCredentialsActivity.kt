@@ -49,27 +49,32 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.MenuItemCompat
 import androidx.core.view.setPadding
-import androidx.credentials.CreatePasswordRequest
-import androidx.credentials.CreatePasswordResponse
+import androidx.core.view.updatePadding
 import androidx.credentials.CreatePublicKeyCredentialRequest
 import androidx.credentials.CreatePublicKeyCredentialResponse
+import androidx.credentials.GetCredentialResponse
+import androidx.credentials.GetPublicKeyCredentialOption
+import androidx.credentials.PublicKeyCredential
 import androidx.credentials.provider.CallingAppInfo
 import androidx.credentials.provider.PendingIntentHandler
-import androidx.credentials.webauthn.AuthenticatorAttestationResponse
-import androidx.credentials.webauthn.Cbor
-import androidx.credentials.webauthn.FidoPublicKeyCredential
+
 import androidx.credentials.webauthn.PublicKeyCredentialCreationOptions
+import androidx.credentials.webauthn.PublicKeyCredentialRequestOptions
 import androidx.documentfile.provider.DocumentFile
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.navigation.NavigationView
+import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
+import com.google.android.material.snackbar.Snackbar
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.encrypted.EncCredential
 import de.jepfa.yapm.model.encrypted.EncWebExtension
+import de.jepfa.yapm.model.encrypted.PasskeyData
 import de.jepfa.yapm.model.secret.Key
 import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.model.session.Session
@@ -95,6 +100,7 @@ import de.jepfa.yapm.service.PreferenceService.PREF_SHOW_CREDENTIAL_IDS
 import de.jepfa.yapm.service.PreferenceService.STATE_REQUEST_CREDENTIAL_LIST_ACTIVITY_RELOAD
 import de.jepfa.yapm.service.PreferenceService.STATE_REQUEST_CREDENTIAL_LIST_RELOAD
 import de.jepfa.yapm.service.autofill.ResponseFiller
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.io.AutoBackupService
 import de.jepfa.yapm.service.label.LabelFilter
 import de.jepfa.yapm.service.label.LabelFilter.WITH_NO_LABELS_ID
@@ -155,6 +161,7 @@ import de.jepfa.yapm.util.DebugInfo
 import de.jepfa.yapm.util.IpConverter
 import de.jepfa.yapm.util.PermissionChecker
 import de.jepfa.yapm.util.PermissionChecker.verifyNotificationPermissions
+import de.jepfa.yapm.util.SEARCH_COMMAND_END
 import de.jepfa.yapm.util.SearchCommand
 import de.jepfa.yapm.util.addFormattedLine
 import de.jepfa.yapm.util.coseEncode
@@ -171,6 +178,7 @@ import kotlinx.coroutines.future.asCompletableFuture
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.math.BigInteger
+import java.security.KeyPair
 import java.security.MessageDigest
 import java.security.PublicKey
 import java.security.interfaces.ECPublicKey
@@ -180,7 +188,7 @@ import java.util.UUID
 /**
  * This is the main activity
  */
-class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.OnNavigationItemSelectedListener,
+open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.OnNavigationItemSelectedListener,
     HttpServer.HttpCallback, HttpServer.HttpServerCallback, RequestFlows {
 
     private var currAutoBackupFileName = ""
@@ -218,6 +226,27 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
     private var jumpToUuid: UUID? = null
     private var jumpToItemPosition: Int? = null
+
+    @SuppressLint("RestrictedApi")
+    data class PendingPasskeyCreation(
+        val creationOptions: PublicKeyCredentialCreationOptions,
+        val callingAppInfo: CallingAppInfo?,
+        val clientDataHash: ByteArray?,
+    )
+
+    @SuppressLint("RestrictedApi")
+    data class PendingPasskeyAuth(
+        val requestOptions: PublicKeyCredentialRequestOptions,
+        val callingAppInfo: CallingAppInfo?,
+        val clientDataHash: ByteArray?,
+        val allowCredentialIds: Set<String>,
+    )
+
+    internal var pendingPasskeyCreation: PendingPasskeyCreation? = null
+    internal var pendingPasskeyAuth: PendingPasskeyAuth? = null
+
+    fun isInPasskeyCreateMode(): Boolean = pendingPasskeyCreation != null
+    fun isInPasskeyAuthMode(): Boolean = pendingPasskeyAuth != null
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -607,7 +636,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
                     .show()
 
             }
-            else if (quickSearch) {
+            else if (quickSearch && !isInPasskeyCreateMode() && !isInPasskeyAuthMode()) {
                 startSearchFor("", commit = false)
             }
             else {
@@ -688,11 +717,13 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
     }
 
+    @SuppressLint("RestrictedApi")
     private fun ListCredentialsActivity.startAddNewCredentialFlow() {
         val intent =
             Intent(this@ListCredentialsActivity, EditCredentialActivity::class.java)
 
         val websiteSuggestion = HttpCredentialRequestHandler.getWebsiteSuggestion()
+        val passkeyRequest = pendingPasskeyCreation
         if (HttpCredentialRequestHandler.isProgressing() && websiteSuggestion != null) {
             val name = websiteSuggestion.first
             val domain = websiteSuggestion.second
@@ -702,10 +733,16 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             intent.putExtra("name", name)
             intent.putExtra("domain", domain)
             intent.putExtra("user", user)
+            intent.putExtras(this.intent)
+        } else if (passkeyRequest != null) {
+            intent.action = Constants.ACTION_PREFILLED_FROM_PASSKEY
+            intent.putExtra("name", passkeyRequest.creationOptions.rp.name)
+            intent.putExtra("domain", passkeyRequest.creationOptions.rp.id)
+            intent.putExtra("user", passkeyRequest.creationOptions.user.name)
         } else {
             intent.action = this.intent.action
+            intent.putExtras(this.intent) // forward all extras, especially needed for Autofill
         }
-        intent.putExtras(this.intent) // forward all extras, especially needed for Autofill
         startActivityForResult(intent, newOrUpdateCredentialActivityRequestCode)
     }
 
@@ -1169,7 +1206,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         super.onDestroy()
     }
 
-    @SuppressLint("NewApi")
+    @SuppressLint("NewApi", "RestrictedApi")
     private fun updateSearchFieldWithAutofillSuggestion(intent: Intent?, refreshCredentials: Boolean = false) {
         if (!Session.isDenied()) {
             intent?.action?.let { action ->
@@ -1208,113 +1245,180 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
                     if (request != null && request.callingRequest is CreatePublicKeyCredentialRequest) {
                         val publicKeyRequest = request.callingRequest as CreatePublicKeyCredentialRequest
-                        intent.action = null // one shot, don't trigger again
-                        createPasskey(
-                            publicKeyRequest.requestJson,
-                            request.callingAppInfo,
-                            publicKeyRequest.clientDataHash,
+                        val creationOptions = PublicKeyCredentialCreationOptions(publicKeyRequest.requestJson)
+
+                        pendingPasskeyCreation = PendingPasskeyCreation(
+                            creationOptions = creationOptions,
+                            callingAppInfo = request.callingAppInfo,
+                            clientDataHash = publicKeyRequest.clientDataHash,
                         )
+
+                        // Wait until searchItem is available (onPrepareOptionsMenu) so search and snackbar run once
+                        if (startSearchFor(creationOptions.rp.name, true)) {
+                            intent.action = null // one shot, don't trigger again
+                            listCredentialAdapter?.notifyDataSetChanged()
+
+                            showPasskeySnackbar(
+                                "Select the credential for ${creationOptions.rp.name} to add the passkey to or create a new credential first",
+                            ) {
+                                pendingPasskeyCreation = null
+                                Session.lock()
+                                setResult(RESULT_CANCELED)
+                                finish()
+                            }
+                        }
                     }
                 }
                 else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
-                    && action.startsWith(Constants.ACTION_CREATE_PASSWORD)) {
-                    val createRequest = PendingIntentHandler.retrieveProviderCreateCredentialRequest(intent)
-
-                    if (createRequest == null) {
-                        return
-                    }
-
-                    val request: CreatePasswordRequest = createRequest.callingRequest as CreatePasswordRequest
-
-// Fetch the ID and password from the request and save it in your database
-                   /* mDatabase.addNewPassword(
-                        PasswordInfo(
-                            request.id,
-                            request.password,
-                            createRequest.callingAppInfo.packageName
+                    && action.startsWith(Constants.ACTION_GET_PASSKEY_FROM_LIST)) {
+                    val getRequest = PendingIntentHandler.retrieveProviderGetCredentialRequest(intent)
+                    val publicKeyOption = getRequest?.credentialOptions
+                        ?.firstOrNull { it is GetPublicKeyCredentialOption } as? GetPublicKeyCredentialOption
+                    if (publicKeyOption != null) {
+                        val requestOptions = PublicKeyCredentialRequestOptions(publicKeyOption.requestJson)
+                        pendingPasskeyAuth = PendingPasskeyAuth(
+                            requestOptions = requestOptions,
+                            callingAppInfo = getRequest.callingAppInfo,
+                            clientDataHash = publicKeyOption.clientDataHash,
+                            allowCredentialIds = PasskeyService.extractAllowCredentialIds(publicKeyOption.requestJson),
                         )
-                    )*/
 
-// Set the final response back
-                    val result = Intent()
-                    val response = CreatePasswordResponse()
-                    PendingIntentHandler.setCreateCredentialResponse(result, response)
-                    setResult(Activity.RESULT_OK, result)
-                    finish()
+                        val searchQuery =
+                            SearchCommand.SEARCH_COMMAND_SEARCH_PASSKEY_RP.getCmd() +
+                                requestOptions.rpId +
+                                SEARCH_COMMAND_END
+                        // Wait until searchItem is available (onPrepareOptionsMenu) so search and snackbar run once
+                        if (startSearchFor(searchQuery, true)) {
+                            intent.action = null // one shot, don't trigger again
+                            listCredentialAdapter?.notifyDataSetChanged()
 
+                            showPasskeySnackbar(
+                                getString(R.string.passkey_auth_select_credential, requestOptions.rpId),
+                            ) {
+                                pendingPasskeyAuth = null
+                                setResult(RESULT_CANCELED)
+                                finish()
+                            }
+                        }
+                    }
                 }
             }
+        }
+    }
+
+    private fun showPasskeySnackbar(
+        message: String,
+        onAbort: () -> Unit,
+    ) {
+        val snackbar = Snackbar.make(
+            this@ListCredentialsActivity.getRootView(),
+            message,
+            300_000,
+        )
+            .setAction("Abort") {
+                onAbort()
+            }
+            .addCallback(object : BaseCallback<Snackbar>() {
+                override fun onShown(bar: Snackbar) {
+                    this@ListCredentialsActivity.getRootView().updatePadding(bottom = bar.view.measuredHeight)
+                }
+            })
+
+        snackbar.show()
+    }
+
+    @SuppressLint("RestrictedApi")
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    internal fun completePasskeyAuthentication(credential: EncCredential) {
+        val pending = pendingPasskeyAuth ?: return
+        val key = masterSecretKey ?: return
+        val passkeyConfig = PasskeyService.decryptPasskeyConfig(key, credential)
+        val matchesRpAndAllowList = passkeyConfig != null &&
+            PasskeyService.filterMatchingPasskeys(
+                passkeys = listOf(credential to passkeyConfig),
+                rpId = pending.requestOptions.rpId,
+                allowCredentialIds = pending.allowCredentialIds,
+            ).isNotEmpty()
+        if (!matchesRpAndAllowList || passkeyConfig == null) {
+            toastText(this, getString(R.string.passkey_auth_no_matching_credential, pending.requestOptions.rpId))
+            return
+        }
+        pendingPasskeyAuth = null
+
+        val assertionJsonString = PasskeyService.authenticatePasskey(
+            passkeyConfig = passkeyConfig,
+            requestOptions = pending.requestOptions,
+            callingAppInfo = pending.callingAppInfo,
+            clientDataHash = pending.clientDataHash,
+        ).toString()
+
+        val result = Intent()
+        PendingIntentHandler.setGetCredentialResponse(
+            result,
+            GetCredentialResponse(PublicKeyCredential(assertionJsonString)),
+        )
+        setResult(RESULT_OK, result)
+        finish()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    internal fun completePasskeyCreation(
+        credential: EncCredential,
+        isNewCredential: Boolean = false,
+    ) {
+        val pending = pendingPasskeyCreation ?: return
+        pendingPasskeyCreation = null
+
+        val credentialId = SecretService.generateRandomKey(32, this@ListCredentialsActivity)
+        val keyPair = SecretService.generatePasskeyKeyPair()
+
+        masterSecretKey?.let { key ->
+            val passkeyConfig = PasskeyService.createPasskeyConfig(
+                credentialId = credentialId,
+                keyPair = keyPair,
+                creationOptions = pending.creationOptions,
+            )
+            val encPasskeyConfig = SecretService.encryptCommonString(key, passkeyConfig.toJsonString())
+            credential.passkeyData = PasskeyData(encPasskeyConfig)
+        }
+
+        lifecycleScope.launch {
+            val saveJob = if (isNewCredential) {
+                credentialViewModel.insert(credential, this@ListCredentialsActivity)
+            } else {
+                credentialViewModel.update(credential, this@ListCredentialsActivity)
+            }
+            saveJob.join()
+
+            createPasskey(
+                pending.creationOptions,
+                pending.callingAppInfo,
+                pending.clientDataHash,
+                credentialId,
+                keyPair,
+            )
         }
     }
 
     @SuppressLint("RestrictedApi")
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     fun createPasskey(
-        requestJson: String,
+        creationOptions: PublicKeyCredentialCreationOptions,
         callingAppInfo: CallingAppInfo?,
         clientDataHash: ByteArray?,
+        credentialId: Key = SecretService.generateRandomKey(32, this@ListCredentialsActivity),
+        keyPair: KeyPair = SecretService.generatePasskeyKeyPair(),
     ) {
-        val creationOptions = PublicKeyCredentialCreationOptions(requestJson)
-
-        //TODO start a flow to find or create an EncCredential where to add/update the passkey
-        startSearchFor(creationOptions.rp.name, true)
-
-
-
-        //TODO move this into a separate service
-        val credentialId = SecretService.generateRandomKey(32, this@ListCredentialsActivity)
-        val keyPair = SecretService.generatePasskeyKeyPair()
-
-        // TODO Save passkey at the selected EncCredential
-        //creationOptions.rp.name
-        //creationOptions.user.name
-
-
-        val attestationResponse = AuthenticatorAttestationResponse(
-            requestOptions = creationOptions,
-            credentialId = credentialId.data,
-            credentialPublicKey = (keyPair.public as ECPublicKey).coseEncode(),
-            origin = appInfoToOrigin(callingAppInfo!!),
-            clientDataHash = clientDataHash,
-            up = true,
-            uv = true,
-            be = true,
-            bs = true,
-            packageName = callingAppInfo.packageName,
-        )
-
-        val credential = FidoPublicKeyCredential(
-            rawId = credentialId.data,
-            response = attestationResponse,
-            authenticatorAttachment = "platform",
-        )
-
-        val credentialJson = JSONObject(credential.json())
-        val responseJson = credentialJson.getJSONObject("response")
-        if (clientDataHash != null && !responseJson.has("clientDataJSON")) {
-            responseJson.put(
-                "clientDataJSON",
-                attestationResponse.clientJson.toString().toByteArray().toBase64StringUrlSafe()
-            )
-        }
-        val decodedAttestation = Cbor().decode(attestationResponse.attestationObject) as? Map<*, *>
-        val authDataBytes = decodedAttestation?.get("authData") as? ByteArray
-        if (authDataBytes != null && !responseJson.has("authenticatorData")) {
-            responseJson.put("authenticatorData", authDataBytes.toBase64StringUrlSafe())
-        }
-        if (!responseJson.has("publicKey")) {
-            responseJson.put("publicKey", keyPair.public.encoded.toBase64StringUrlSafe())
-        }
-        if (!responseJson.has("publicKeyAlgorithm")) {
-            responseJson.put("publicKeyAlgorithm", -7) // ES256
-        }
-        val responseJsonString = credentialJson.toString()
+        val responseJsonString = PasskeyService.registerPasskey(
+            credentialId,
+            keyPair,
+            creationOptions,
+            callingAppInfo,
+            clientDataHash
+        ).toString()
 
         toastText(this@ListCredentialsActivity, responseJsonString)
         Log.d("PK", responseJsonString)
-        Log.d("PK", attestationResponse.clientJson.toString(4))
-        Log.d("PK", attestationResponse.json().toString(4))
-
 
 
         val result = Intent()
@@ -1329,13 +1433,6 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         setResult(RESULT_OK, result)
         finish()
     }
-
-    @RequiresApi(Build.VERSION_CODES.P)
-    fun appInfoToOrigin(info: CallingAppInfo): String {
-        val certHash = info.signingInfo.apkContentsSigners[0].toByteArray().sha256()
-        return "android:apk-key-hash:${certHash.toBase64StringUrlSafe()}"
-    }
-
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
 
@@ -1654,6 +1751,11 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
                 if (credential.isPersistent()) {
                     credentialViewModel.update(credential, this)
                 }
+                else if (isInPasskeyCreateMode()) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        completePasskeyCreation(credential, isNewCredential = true)
+                    }
+                }
                 else {
                     credentialViewModel.insert(credential, this)
                     if (shouldPushBackAutoFill()) {
@@ -1665,6 +1767,12 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             }
         }
         else if (requestCode == SecretChecker.loginRequestCode) {
+            if (resultCode != SecretChecker.loginRequestCode &&
+                intent.getBooleanExtra(SecretChecker.fromPasskey, false)) {
+                setResult(RESULT_CANCELED)
+                finish()
+                return
+            }
             receivedIntent?.let {
                 if (receivedIntent.getBooleanExtra(SecretChecker.fromAutofill, false)) {
                     Log.i(LOG_PREFIX + "LST", "onActivityResult from autofill")
@@ -1738,8 +1846,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
     }
 
     private fun refreshMenuLockItem(lockItem: MenuItem) {
-        val secret = SecretChecker.getOrAskForSecret(this)
-        if (secret.isDenied()) {
+        if (Session.isDenied()) {
             lockItem.setIcon(R.drawable.ic_lock_outline_white_24dp)
         } else {
             lockItem.setIcon(R.drawable.ic_lock_open_white_24dp)

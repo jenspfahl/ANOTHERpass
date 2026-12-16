@@ -187,6 +187,9 @@ object VaultExportService {
             credential.otpData?.encOtpAuthUri?.let {
                 credentialAsJson.addProperty(EncCredential.ATTRIB_OTP_DATA, it.toBase64String())
             }
+            credential.passkeyData?.encPasskeyConfig?.let {
+                credentialAsJson.addProperty(EncCredential.ATTRIB_PASSKEY_DATA, it.toBase64String())
+            }
 
             credentialsAsJson.add(credentialAsJson)
         }

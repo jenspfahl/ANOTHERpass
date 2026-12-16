@@ -266,6 +266,9 @@ class ImportVaultFileOverrideVaultFragment : BaseFragment() {
         val externalOtp = externalCredential.otpData?.encOtpAuthUri?.let {
             SecretService.decryptCommonString(masterSecretKey, it)
         }
+        val externalPasskey = externalCredential.passkeyData?.encPasskeyConfig?.let {
+            SecretService.decryptCommonString(masterSecretKey, it)
+        }
 
         val existingCredential = existingCredentials.find { it.id == externalCredential.id }
             ?: return false
@@ -283,6 +286,9 @@ class ImportVaultFileOverrideVaultFragment : BaseFragment() {
         val existingOtp = existingCredential.otpData?.encOtpAuthUri?.let {
             SecretService.decryptCommonString(masterSecretKey, it)
         }
+        val existingPasskey = existingCredential.passkeyData?.encPasskeyConfig?.let {
+            SecretService.decryptCommonString(masterSecretKey, it)
+        }
         val contentEquals = externalName == existingName
                 && externalPasswd.isEqual(existingPasswd)
                 && externalUser == existingUser
@@ -293,6 +299,7 @@ class ImportVaultFileOverrideVaultFragment : BaseFragment() {
                 && externalLabelIds == existingLabelIds
                 && externalCredential.passwordData.isObfuscated == existingCredential.passwordData.isObfuscated
                 && externalOtp == existingOtp
+                && externalPasskey == existingPasskey
 
 
         externalPasswd.clear()

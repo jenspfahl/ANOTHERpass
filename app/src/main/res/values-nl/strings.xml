@@ -795,6 +795,8 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
   <string name="command_latest">Laat recent gewijzigde toegangsgegevens zien</string>
   <string name="command_veiled">Filter verborgen inloggegevens</string>
   <string name="command_otp">Filter credentials with One-Time-Passwords</string>
+  <string name="command_passkey">Filter inloggegevens met Passkeys</string>
+  <string name="command_passkey_rp">Filter passkey-inloggegevens op Relying Party ID</string>
   <string name="command_marked">Filter marked credentials</string>
 
 
@@ -1033,5 +1035,12 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
   <string name="show_number_keyboard_for_login">Use numeric keyboard for PIN</string>
   <string name="show_common_keyboard_for_login">Use common keyboard for PIN</string>
     <string name="specify_the_length_of_the_pin">Specify the length of the PIN</string>
+
+    <string name="pref_header_passkeys">Passkeys</string>
+    <string name="pref_passkey_direct_selection_title">Passkeys direct tonen in systeemkiezer</string>
+    <string name="pref_passkey_direct_selection_summary">Indien ingeschakeld worden overeenkomende passkeys direct in de Android-systeemkiezer getoond. Schakel uit om de inloggegevens in ANOTHERpass te kiezen.</string>
+    <string name="action_select_passkey_title">Passkey kiezen in ANOTHERpass</string>
+    <string name="passkey_auth_select_credential">Selecteer het item voor %1$s om in te loggen met passkey</string>
+    <string name="passkey_auth_no_matching_credential">Geen overeenkomende passkey gevonden voor %1$s</string>
 
 </resources>

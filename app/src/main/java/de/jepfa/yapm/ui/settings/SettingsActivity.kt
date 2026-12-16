@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputFilter
@@ -394,6 +395,22 @@ class SettingsActivity : SecureActivity(),
             }
             val mask = ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
             return ai.flags and mask == 0
+        }
+    }
+
+    class PasskeySettingsFragment : PreferenceFragmentCompat() {
+        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+            preferenceManager.preferenceDataStore = EncryptedPreferenceDataStore.getInstance(requireContext())
+            setPreferencesFromResource(R.xml.passkey_preferences, rootKey)
+
+            findPreference<SwitchPreferenceCompat>(PreferenceService.PREF_PASSKEY_DIRECT_SELECTION)?.let { pref ->
+                pref.isEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                pref.isChecked = PreferenceService.getAsBool(
+                    PreferenceService.PREF_PASSKEY_DIRECT_SELECTION,
+                    true,
+                    this.context,
+                )
+            }
         }
     }
 

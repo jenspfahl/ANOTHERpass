@@ -829,6 +829,8 @@
     <string name="command_latest">显示最近修改的凭据</string>
     <string name="command_veiled">筛选模糊化的凭据</string>
     <string name="command_otp">筛选具有一次性密码的凭据</string>
+    <string name="command_passkey">筛选具有通行密钥的凭据</string>
+    <string name="command_passkey_rp">按 Relying Party ID 筛选通行密钥凭据</string>
     <string name="command_marked">筛选标记的凭据</string>
 
     <!-- 用户名模板（电子邮件别名） -->
@@ -1067,4 +1069,11 @@
     <!-- 信息 -->
     <string name="more_info">更多信息</string>
     <string name="password_strength_info">如果密码是作为“伪短语”生成的，则用于暴力破解的组合是不同的。但是，由于没有关于存储密码生成的信息，因此组合是按普通密码计算的。</string>
+
+    <string name="pref_header_passkeys">通行密钥</string>
+    <string name="pref_passkey_direct_selection_title">在系统选择器中直接显示通行密钥</string>
+    <string name="pref_passkey_direct_selection_summary">启用后，将在 Android 凭据选择器中直接显示匹配的通行密钥账户。关闭后则需在 ANOTHERpass 内选择凭据。</string>
+    <string name="action_select_passkey_title">在 ANOTHERpass 中选择通行密钥</string>
+    <string name="passkey_auth_select_credential">选择用于 %1$s 通行密钥登录的凭据</string>
+    <string name="passkey_auth_no_matching_credential">未找到与 %1$s 匹配的通行密钥</string>
 </resources>

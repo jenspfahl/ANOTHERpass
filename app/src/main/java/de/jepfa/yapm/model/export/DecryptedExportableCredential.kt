@@ -62,6 +62,7 @@ data class DecryptedExportableCredential(
                 encExpiresAt,
             ),
             if (encOtpAuthUri != null) OtpData(encOtpAuthUri) else null,
+            null,
             a?:false,
         )
     }

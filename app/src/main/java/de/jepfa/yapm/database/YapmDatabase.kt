@@ -16,7 +16,7 @@ import de.jepfa.yapm.database.entity.EncUsernameTemplateEntity
 import de.jepfa.yapm.database.entity.EncWebExtensionEntity
 import java.util.*
 
-const val DB_VERSION = 10
+const val DB_VERSION = 11
 
 @Database(
     entities = [EncCredentialEntity::class, EncLabelEntity::class, EncUsernameTemplateEntity::class, EncWebExtensionEntity::class],
@@ -97,7 +97,11 @@ abstract class YapmDatabase : RoomDatabase() {
                                 database.execSQL("ALTER TABLE EncCredentialEntity ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0")
                             }
                         }
-
+                        val migration10to11 = object : Migration(10, 11) {
+                            override fun migrate(database: SupportSQLiteDatabase) {
+                                database.execSQL("ALTER TABLE EncCredentialEntity ADD COLUMN passkeyData TEXT")
+                            }
+                        }
                         INSTANCE = Room.databaseBuilder(
                             context.applicationContext,
                             YapmDatabase::class.java, "yapm_database"
@@ -112,6 +116,7 @@ abstract class YapmDatabase : RoomDatabase() {
                             migration7to8,
                             migration8to9,
                             migration9to10,
+                            migration10to11,
                         )
                         .build()
                     }

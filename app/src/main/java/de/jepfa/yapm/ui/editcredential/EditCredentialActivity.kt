@@ -59,7 +59,7 @@ class EditCredentialActivity : AutofillPushBackActivityBase(), RequestFlows {
                 suggestedWebSite = splitted.getOrNull(2)
                 suggestedUser = splitted.getOrNull(3)
             }
-            else if (isOpenedFromWebExtension()) {
+            else if (isOpenedFromWebExtension() || action == Constants.ACTION_PREFILLED_FROM_PASSKEY) {
                 suggestedCredentialName = intent.getStringExtra("name")
                 suggestedWebSite = intent.getStringExtra("domain")
                 suggestedUser = intent.getStringExtra("user")

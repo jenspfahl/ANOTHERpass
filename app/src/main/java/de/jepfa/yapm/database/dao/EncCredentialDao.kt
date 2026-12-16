@@ -33,4 +33,7 @@ interface EncCredentialDao {
     @Query("SELECT * FROM EncCredentialEntity ORDER BY id")
     fun getAllSync(): List<EncCredentialEntity>
 
+    @Query("SELECT * FROM EncCredentialEntity WHERE passkeyData IS NOT NULL ORDER BY id")
+    fun getAllWithPasskeySync(): List<EncCredentialEntity>
+
 }

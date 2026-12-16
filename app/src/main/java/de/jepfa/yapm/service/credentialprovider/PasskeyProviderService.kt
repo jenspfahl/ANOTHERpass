@@ -1,8 +1,7 @@
 package de.jepfa.yapm.service.credentialprovider
 
 
-import android.app.PendingIntent
-import android.content.Intent
+import android.annotation.SuppressLint
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.OutcomeReceiver
@@ -12,21 +11,31 @@ import androidx.credentials.exceptions.ClearCredentialException
 import androidx.credentials.exceptions.CreateCredentialException
 import androidx.credentials.exceptions.CreateCredentialUnknownException
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialUnknownException
+import androidx.credentials.provider.AuthenticationAction
 import androidx.credentials.provider.BeginCreateCredentialRequest
 import androidx.credentials.provider.BeginCreateCredentialResponse
-import androidx.credentials.provider.BeginCreatePasswordCredentialRequest
 import androidx.credentials.provider.BeginCreatePublicKeyCredentialRequest
 import androidx.credentials.provider.BeginGetCredentialRequest
 import androidx.credentials.provider.BeginGetCredentialResponse
+import androidx.credentials.provider.BeginGetPublicKeyCredentialOption
 import androidx.credentials.provider.CreateEntry
 import androidx.credentials.provider.CredentialProviderService
 import androidx.credentials.provider.ProviderClearCredentialStateRequest
+import androidx.credentials.provider.PublicKeyCredentialEntry
 import androidx.credentials.webauthn.PublicKeyCredentialCreationOptions
-import de.jepfa.yapm.ui.SecureActivity
-import de.jepfa.yapm.ui.credential.ListCredentialsActivity
+import androidx.credentials.webauthn.PublicKeyCredentialRequestOptions
+import de.jepfa.yapm.R
+import de.jepfa.yapm.model.session.Session
+import de.jepfa.yapm.service.PreferenceService
+import de.jepfa.yapm.ui.passkey.PasskeyAuthActivity
+import de.jepfa.yapm.ui.passkey.PasskeyListCredentialsActivity
 import de.jepfa.yapm.util.Constants
-import de.jepfa.yapm.util.getAppNameFromPackage
-import de.jepfa.yapm.util.toastText
+import de.jepfa.yapm.util.Constants.LOG_PREFIX
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -36,17 +45,92 @@ class PasskeyProviderService: CredentialProviderService() {
         cancellationSignal: CancellationSignal,
         callback: OutcomeReceiver<Void?, ClearCredentialException>
     ) {
-        //TODO
-        toastText(this, "clear creds")
+        callback.onResult(null)
     }
 
+    @SuppressLint("RestrictedApi")
     override fun onBeginGetCredentialRequest(
         request: BeginGetCredentialRequest,
         cancellationSignal: CancellationSignal,
         callback: OutcomeReceiver<BeginGetCredentialResponse, GetCredentialException>
     ) {
-        //TODO
-        toastText(this, "get creds")
+        val publicKeyOption = request.beginGetCredentialOptions
+            .firstOrNull { it is BeginGetPublicKeyCredentialOption } as? BeginGetPublicKeyCredentialOption
+        if (publicKeyOption == null) {
+            callback.onResult(BeginGetCredentialResponse())
+            return
+        }
+
+        val directSelection = PreferenceService.getAsBool(
+            PreferenceService.PREF_PASSKEY_DIRECT_SELECTION,
+            true,
+            this,
+        )
+        if (!directSelection) {
+            val rpId = try {
+                PublicKeyCredentialRequestOptions(publicKeyOption.requestJson).rpId.takeIf { it.isNotBlank() }
+            } catch (_: Exception) {
+                null
+            }
+            val listPendingIntent = PasskeyService.createPasskeyPendingIntent(
+                context = this,
+                activityClass = PasskeyListCredentialsActivity::class.java,
+                action = Constants.ACTION_GET_PASSKEY_FROM_LIST,
+                requestCode = PasskeyService.REQ_CODE_FOR_GET_PASSKEY_FROM_LIST,
+            )
+            callback.onResult(
+                BeginGetCredentialResponse(
+                    credentialEntries = listOf(
+                        PublicKeyCredentialEntry(
+                            context = this,
+                            username = getString(R.string.action_select_passkey_title),
+                            pendingIntent = listPendingIntent,
+                            beginGetPublicKeyCredentialOption = publicKeyOption,
+                            displayName = rpId ?: getString(R.string.app_name),
+                        )
+                    )
+                )
+            )
+            return
+        }
+
+        val job = CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val masterKey = if (Session.isDenied()) null else Session.getMasterKeySK()
+                val response = if (masterKey == null) {
+                    val unlockPendingIntent = PasskeyService.createPasskeyPendingIntent(
+                        context = this@PasskeyProviderService,
+                        activityClass = PasskeyAuthActivity::class.java,
+                        action = Constants.ACTION_UNLOCK_FOR_PASSKEY,
+                        requestCode = PasskeyService.REQ_CODE_FOR_UNLOCK_PASSKEY,
+                    )
+                    BeginGetCredentialResponse(
+                        authenticationActions = listOf(
+                            AuthenticationAction(
+                                title = getString(R.string.login_required_first),
+                                pendingIntent = unlockPendingIntent,
+                            )
+                        )
+                    )
+                } else {
+                    val entries = PasskeyService.buildPasskeyCredentialEntries(
+                        context = this@PasskeyProviderService,
+                        request = request,
+                        key = masterKey,
+                    )
+                    BeginGetCredentialResponse(credentialEntries = entries)
+                }
+                callback.onResult(response)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(LOG_PREFIX + "PK", "Failed to process BeginGetCredentialRequest", e)
+                callback.onError(GetCredentialUnknownException(e.message))
+            }
+        }
+        cancellationSignal.setOnCancelListener {
+            job.cancel()
+        }
     }
 
     override fun onBeginCreateCredentialRequest(
@@ -68,16 +152,13 @@ class PasskeyProviderService: CredentialProviderService() {
                 // Request is passkey type
                 return handleCreatePasskeyQuery(request)
             }
-            is BeginCreatePasswordCredentialRequest -> {
-                // Request is password type
-                return handleCreatePasswordQuery(request)
-            }
             else -> Log.w("PK", "Unknown request: $request")
         }
         // Request not supported
         return null
     }
 
+    @SuppressLint("RestrictedApi")
     private fun handleCreatePasskeyQuery(
         request: BeginCreatePublicKeyCredentialRequest
     ): BeginCreateCredentialResponse {
@@ -88,51 +169,16 @@ class PasskeyProviderService: CredentialProviderService() {
         createEntries.add(
             CreateEntry(
                  creationOptions.rp.name, // or getAppNameFromPackage(request.callingAppInfo?.packageName, this)
-                createNewPendingIntent(Constants.ACTION_CREATE_PASSKEY, REQ_CODE_FOR_CREATE_PASSKEY)
+                PasskeyService.createPasskeyPendingIntent(
+                    context = this,
+                    activityClass = PasskeyListCredentialsActivity::class.java,
+                    action = Constants.ACTION_CREATE_PASSKEY,
+                    requestCode = PasskeyService.REQ_CODE_FOR_CREATE_PASSKEY,
+                )
             )
         )
 
         return BeginCreateCredentialResponse(createEntries)
-    }
-
-    private fun handleCreatePasswordQuery(
-        request: BeginCreatePasswordCredentialRequest
-    ): BeginCreateCredentialResponse {
-        val createEntries: MutableList<CreateEntry> = mutableListOf()
-
-        // Adding two create entries - one for storing credentials to the 'Personal'
-        // account, and one for storing them to the 'Family' account. These
-        // accounts are local to this sample app only.
-        createEntries.add(
-            CreateEntry(
-                getAppNameFromPackage(request.callingAppInfo?.packageName, this) ?: "",
-                createNewPendingIntent(Constants.ACTION_CREATE_PASSWORD, REQ_CODE_FOR_CREATE_PASSWORD)
-            )
-        )
-
-        return BeginCreateCredentialResponse(createEntries)
-    }
-
-    private fun createNewPendingIntent(action: String, requestCode: Int): PendingIntent {
-        val intent = Intent(this, ListCredentialsActivity::class.java)
-            .setPackage(packageName)
-            .setAction(action)
-
-        intent.putExtra(SecureActivity.SecretChecker.fromPasskey, true)
-
-        return PendingIntent.getActivity(
-            applicationContext, requestCode,
-            intent,
-            (
-                    PendingIntent.FLAG_MUTABLE
-                            or PendingIntent.FLAG_UPDATE_CURRENT
-                    )
-        )
-    }
-
-    companion object {
-        const val REQ_CODE_FOR_CREATE_PASSKEY = 100_000_000
-        const val REQ_CODE_FOR_CREATE_PASSWORD = 500_000_000
     }
 
 }

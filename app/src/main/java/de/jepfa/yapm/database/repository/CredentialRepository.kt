@@ -60,6 +60,10 @@ class CredentialRepository(private val encCredentialDao: EncCredentialDao) {
         return encCredentialDao.getAllSync().map {mapToCredential(it)}
     }
 
+    fun getAllWithPasskeySync(): List<EncCredential> {
+        return encCredentialDao.getAllWithPasskeySync().map { mapToCredential(it) }
+    }
+
     fun getAllByUidsSync(uids: List<UUID>): List<EncCredential> {
         return encCredentialDao.getByUidsSync(uids.map { it.toString() }).map {mapToCredential(it)}
     }
@@ -82,6 +86,7 @@ class CredentialRepository(private val encCredentialDao: EncCredentialDao) {
                 entity.isObfuscated,
                 entity.isLastPasswordObfuscated,
                 entity.otpData,
+                entity.passkeyData,
                 entity.modifyTimestamp,
                 entity.pinned,
             )
@@ -101,6 +106,7 @@ class CredentialRepository(private val encCredentialDao: EncCredentialDao) {
                 encCredential.passwordData.isObfuscated,
                 encCredential.passwordData.isLastPasswordObfuscated,
                 encCredential.otpData?.encOtpAuthUri,
+                encCredential.passkeyData?.encPasskeyConfig,
                 encCredential.timeData.modifyTimestamp ?: encCredential.id?.toLong() ?: 0,
                 encCredential.pinned,
             )

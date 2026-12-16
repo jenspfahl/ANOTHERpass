@@ -44,6 +44,12 @@
         app:title="@string/pref_header_autofill" />
 
     <Preference
+        app:fragment="de.jepfa.yapm.ui.settings.SettingsActivity$PasskeySettingsFragment"
+        app:icon="@drawable/passkey_24"
+        app:key="passkey_header"
+        app:title="@string/pref_header_passkeys" />
+
+    <Preference
         app:fragment="de.jepfa.yapm.ui.settings.SettingsActivity$ReminderSettingsFragment"
         app:icon="@drawable/outline_notifications_none_24"
         app:key="reminder_header"

@@ -160,6 +160,8 @@ object PreferenceService {
     const val PREF_AUTOFILL_EXCLUSION_LIST = PREF_PREFIX + "autofill_exclusion_list"
     const val PREF_AUTOFILL_DEACTIVATION_DURATION = PREF_PREFIX + "autofill_deactivation_duration"
 
+    const val PREF_PASSKEY_DIRECT_SELECTION = PREF_PREFIX + "passkey_direct_selection"
+
     const val PREF_MASK_PASSWORD = PREF_PREFIX + "mask_password"
     const val PREF_ENABLE_COPY_PASSWORD = PREF_PREFIX + "enable_copy_password"
     const val ACTION_TEST_COPY_PASSWORD = ACTION_PREFIX + "test_copy_password"

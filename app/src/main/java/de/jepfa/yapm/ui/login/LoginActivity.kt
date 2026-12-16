@@ -68,6 +68,7 @@ class LoginActivity : NfcBaseActivity() {
 
         val isFromAutofill = intent.getBooleanExtra(SecretChecker.fromAutofill, false)
         val isFromNotification = intent.getBooleanExtra(SecretChecker.fromNotification, false)
+        val isFromPasskey = intent.getBooleanExtra(SecretChecker.fromPasskey, false)
         loginAttempts = PreferenceService.getAsInt(STATE_LOGIN_ATTEMPTS,  this)
 
         super.onCreate(null)
@@ -90,7 +91,7 @@ class LoginActivity : NfcBaseActivity() {
         }
         else {
 
-            if (!isFromAutofill && !isFromNotification && Session.isLoggedOut()) {
+            if (!isFromAutofill && !isFromNotification && !isFromPasskey && Session.isLoggedOut()) {
                 val introShowed = PreferenceService.getAsBool(STATE_INTRO_SHOWED, this)
                 if (!introShowed) {
                     val intent = Intent(this, IntroActivity::class.java)
@@ -321,8 +322,9 @@ class LoginActivity : NfcBaseActivity() {
         PreferenceService.delete(STATE_LOGIN_ATTEMPTS, this)
 
         val isFromAutofill = intent.getBooleanExtra(SecretChecker.fromAutofill, false)
+        val isFromPasskey = intent.getBooleanExtra(SecretChecker.fromPasskey, false)
         Log.i(LOG_PREFIX + "LST", "login done, fromAutofill=$isFromAutofill")
-        if (isFromAutofill) {
+        if (isFromAutofill || isFromPasskey) {
             setResult(SecretChecker.loginRequestCode, intent)
         }
         else {

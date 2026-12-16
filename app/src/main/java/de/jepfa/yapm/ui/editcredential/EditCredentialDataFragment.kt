@@ -457,6 +457,7 @@ class EditCredentialDataFragment : SecureFragment() {
                 encExpiresAt,
             ),
             editCredentialActivity.current?.otpData ?: editCredentialActivity.original?.otpData,
+            editCredentialActivity.current?.passkeyData ?: editCredentialActivity.original?.passkeyData,
             editCredentialActivity.current?.pinned ?: editCredentialActivity.original?.pinned ?: false,
         )
         editCredentialActivity.current = credentialToSave

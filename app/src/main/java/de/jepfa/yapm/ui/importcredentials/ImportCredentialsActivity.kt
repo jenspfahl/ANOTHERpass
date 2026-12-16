@@ -201,6 +201,7 @@ class ImportCredentialsActivity : SecureActivity() {
                 encExpiresAt,
             ),
             if (otpAuthUri != null) OtpData(otpAuthUri) else null,
+            null,
             false,
         )
     }

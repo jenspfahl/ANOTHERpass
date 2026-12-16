@@ -834,6 +834,8 @@
     <string name="command_latest">Show latest modified credential</string>
     <string name="command_veiled">Filter obfuscated credentials</string>
     <string name="command_otp">Filter credentials with One-Time-Passwords</string>
+    <string name="command_passkey">Filter credentials with Passkeys</string>
+    <string name="command_passkey_rp">Filter passkey credentials by Relying Party ID</string>
     <string name="command_marked">Filter marked credentials</string>
 
     <string name="with_email_alias">Declare the username as email address with a generic alias part</string>
@@ -1074,5 +1076,11 @@
     <string name="show_common_keyboard_for_login">Use common keyboard for PIN</string>
     <string name="specify_the_length_of_the_pin">Specify the length of the PIN</string>
 
+    <string name="pref_header_passkeys">Passkeys</string>
+    <string name="pref_passkey_direct_selection_title">Show passkeys directly in system picker</string>
+    <string name="pref_passkey_direct_selection_summary">If enabled, matching passkey accounts are shown directly in Android\'s credential selector. Turn off to select the credential inside ANOTHERpass instead.</string>
+    <string name="action_select_passkey_title">Select passkey in ANOTHERpass</string>
+    <string name="passkey_auth_select_credential">Select the credential for %1$s to sign in with passkey</string>
+    <string name="passkey_auth_no_matching_credential">No matching passkey found for %1$s</string>
 
 </resources>

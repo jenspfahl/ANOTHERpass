@@ -168,6 +168,9 @@ object ChangeVaultEncryptionUseCase: InputUseCase<ChangeVaultEncryptionUseCase.I
                     credential.otpData?.let {
                         OtpData(reencryptString(it.encOtpAuthUri, oldMasterSK, newMasterSK))
                     },
+                    credential.passkeyData?.let {
+                        PasskeyData(reencryptString(it.encPasskeyConfig, oldMasterSK, newMasterSK))
+                    },
                     credential.pinned,
                 )
                 app.credentialRepository.update(updated)

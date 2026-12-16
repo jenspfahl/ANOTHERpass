@@ -18,9 +18,19 @@ abstract class SecureActivity : BaseActivity() {
     @Volatile
     protected var checkSession = true
 
+    @Volatile
+    internal var waitingForLoginResult = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         checkSecret()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == SecretChecker.loginRequestCode) {
+            waitingForLoginResult = false
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -37,7 +47,9 @@ abstract class SecureActivity : BaseActivity() {
         super.onResume()
         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         closeOverlayDialogs()
-        checkSecret()
+        if (!isFinishing) {
+            checkSecret()
+        }
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
@@ -107,13 +119,14 @@ abstract class SecureActivity : BaseActivity() {
                     activity.closeOverlayDialogs()
                 }
 
-                if (!isLoginIntended()) {
+                if (!activity.waitingForLoginResult && !isLoginIntended()) {
                     val intent = Intent(activity, LoginActivity::class.java)
                     intent.putExtras(incomingIntent)
                     intent.putExtra(fromSecretChecker, true)
                     intent.action = incomingIntent.action
                     if (incomingIntent.getBooleanExtra(fromAutofill, false)
                         || incomingIntent.getBooleanExtra(fromPasskey, false)) {
+                        activity.waitingForLoginResult = true
                         activity.startActivityForResult(intent, loginRequestCode)
                         activity.lock()
                     }
