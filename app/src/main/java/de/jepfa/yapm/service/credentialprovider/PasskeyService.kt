@@ -62,8 +62,6 @@ object PasskeyService {
             credentialId = credentialId,
             rpId = creationOptions.rp.id,
             userId = creationOptions.user.id,
-            userName = creationOptions.user.name,
-            userDisplayName = creationOptions.user.displayName,
         )
     }
 
@@ -238,10 +236,11 @@ object PasskeyService {
                 allowCredentialIds = allowCredentialIds,
             )
 
-            matching.forEachIndexed { index, (credential, config) ->
+            matching.forEachIndexed { index, (credential, _) ->
                 val credentialName = SecretService.decryptCommonString(key, credential.name)
+                val credentialUser = SecretService.decryptCommonString(key, credential.user)
+                val entryUsername = credentialUser.ifEmpty { "?" }
                 val displayName = credentialName.takeIf { it.isNotBlank() }
-                    ?: config.userDisplayName.takeIf { it.isNotBlank() && it != config.userName }
                 val requestCode = REQ_CODE_FOR_GET_PASSKEY_BASE + (credential.id ?: index)
                 val pendingIntent = createPasskeyPendingIntent(
                     context = context,
@@ -253,7 +252,7 @@ object PasskeyService {
                 entries.add(
                     PublicKeyCredentialEntry(
                         context = context,
-                        username = config.userName,
+                        username = entryUsername,
                         pendingIntent = pendingIntent,
                         beginGetPublicKeyCredentialOption = option,
                         displayName = displayName,
@@ -336,9 +335,11 @@ object PasskeyService {
                 return null
             }
             val credentialName = SecretService.decryptCommonString(key, credential.name)
+            val credentialUser = SecretService.decryptCommonString(key, credential.user)
             val website = SecretService.decryptCommonString(key, credential.website)
             val cxfJson = config.toCxfJsonString(
                 keyPair = passkeyKeyPair.keyPair,
+                userName = credentialUser,
                 itemTitle = credentialName,
                 website = website,
             )
@@ -355,11 +356,13 @@ object PasskeyService {
         passkeyConfigOverride: PasskeyConfig? = null,
     ): Intent? {
         val (config, cxfJson) = buildCxfJson(key, credential, passkeyConfigOverride) ?: return null
+        val credentialUser = SecretService.decryptCommonString(key, credential.user)
+        val qrHeader = if (credentialUser.isNotBlank()) "${config.rpId} ($credentialUser)" else config.rpId
 
         val tempKey = SecretService.getAndroidSecretKey(AndroidKey.ALIAS_KEY_TRANSPORT, context)
         val encHead = SecretService.encryptCommonString(tempKey, context.getString(R.string.passkey_config_headline))
         val encSub = SecretService.encryptCommonString(tempKey, context.getString(R.string.passkey_exported_desc))
-        val encQrcHeader = SecretService.encryptCommonString(tempKey, "${config.rpId} (${config.userName})")
+        val encQrcHeader = SecretService.encryptCommonString(tempKey, qrHeader)
         val encQrc = SecretService.encryptCommonString(tempKey, cxfJson)
 
         val qrIntent = Intent(context, QrCodeActivity::class.java)
@@ -386,7 +389,6 @@ object PasskeyService {
     fun packPasskey(
         key: SecretKeyHolder,
         credential: EncCredential,
-        fallbackUserName: String,
     ): String? {
         if (credential.passkeyData == null) {
             return null
@@ -397,7 +399,7 @@ object PasskeyService {
             if (passkeyKeyPair == null) {
                 return null
             }
-            config.toPackedString(passkeyKeyPair.keyPair, fallbackUserName)
+            config.toPackedString(passkeyKeyPair.keyPair)
         } finally {
             passkeyKeyPair?.clear()
         }
@@ -406,33 +408,30 @@ object PasskeyService {
     fun createPasskeyDataFromPacked(
         key: SecretKeyHolder,
         packed: String?,
-        fallbackUserName: String,
     ): PasskeyData? {
-        val (config, passkeyKeyPair) = PasskeyConfig.fromPackedString(packed, fallbackUserName) ?: return null
+        val (config, passkeyKeyPair) = PasskeyConfig.fromPackedString(packed) ?: return null
         return encryptPasskeyConfigAndKeyPair(key, config, passkeyKeyPair)
     }
 
     fun createPasskeyDataFromCxf(
         key: SecretKeyHolder,
         cxfJson: String?,
-        fallbackUserName: String = "",
     ): PasskeyData? {
-        val (config, passkeyKeyPair) = PasskeyConfig.fromCxfJsonString(cxfJson, fallbackUserName) ?: return null
+        val (config, passkeyKeyPair) = PasskeyConfig.fromCxfJsonString(cxfJson) ?: return null
         return encryptPasskeyConfigAndKeyPair(key, config, passkeyKeyPair)
     }
 
     fun createPasskeyDataFromImport(
         key: SecretKeyHolder,
         rawPasskey: String?,
-        fallbackUserName: String = "",
     ): PasskeyData? {
         if (rawPasskey.isNullOrBlank()) {
             return null
         }
         return if (rawPasskey.trimStart().startsWith("{")) {
-            createPasskeyDataFromCxf(key, rawPasskey, fallbackUserName)
+            createPasskeyDataFromCxf(key, rawPasskey)
         } else {
-            createPasskeyDataFromPacked(key, rawPasskey, fallbackUserName)
+            createPasskeyDataFromPacked(key, rawPasskey)
         }
     }
 

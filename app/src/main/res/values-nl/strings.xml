@@ -1044,10 +1044,8 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
     <string name="passkey_auth_select_credential">Selecteer het item voor %1$s om in te loggen met passkey</string>
     <string name="passkey_auth_no_matching_credential">Geen overeenkomende passkey gevonden voor %1$s</string>
     <string name="configure_passkey">Passkey configureren</string>
-    <string name="passkey_config_explanation">Hier kun je de passkey-gegevens bekijken en de gebruikersnaam en weergavenaam wijzigen. Je kunt ook de publieke en privésleutel bekijken — behandel deze als een wachtwoord.</string>
+    <string name="passkey_config_explanation">Hier kun je de passkey-gegevens bekijken. Je kunt ook de publieke en privésleutel bekijken — behandel deze als een wachtwoord.</string>
     <string name="passkey_rp_id">Relying Party (rpId)</string>
-    <string name="passkey_user_name">Gebruikersnaam</string>
-    <string name="passkey_user_display_name">Weergavenaam</string>
     <string name="passkey_user_id">Gebruikers-ID</string>
     <string name="passkey_credential_id">Credential-ID</string>
     <string name="passkey_public_key">Publieke sleutel (PEM)</string>

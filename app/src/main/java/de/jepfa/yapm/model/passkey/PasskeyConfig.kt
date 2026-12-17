@@ -51,8 +51,6 @@ data class PasskeyConfig(
     val credentialId: String,
     val rpId: String,
     val userId: String,
-    val userName: String,
-    val userDisplayName: String,
 ) {
 
     fun toJsonString(keyPair: KeyPair): String {
@@ -65,8 +63,6 @@ data class PasskeyConfig(
             json.addProperty(FIELD_PUBLIC_KEY, encodeUrlSafeBase64(publicKeyEncoded))
             json.addProperty(FIELD_RP_ID, rpId)
             json.addProperty(FIELD_USER_ID, userId)
-            json.addProperty(FIELD_USER_NAME, userName)
-            json.addProperty(FIELD_USER_DISPLAY_NAME, userDisplayName)
             return json.toString()
         } finally {
             privateKeyEncoded.fill(0)
@@ -80,6 +76,7 @@ data class PasskeyConfig(
      */
     fun toCxfJsonString(
         keyPair: KeyPair,
+        userName: String = "",
         itemTitle: String = rpId,
         website: String? = null,
         accountId: String = userId,
@@ -98,7 +95,7 @@ data class PasskeyConfig(
                 addProperty("credentialId", credentialId)
                 addProperty("rpId", rpId)
                 addProperty("username", userName)
-                addProperty("userDisplayName", userDisplayName)
+                addProperty("userDisplayName", userName)
                 addProperty("userHandle", userId)
                 addProperty("key", encodeUrlSafeBase64(privateKeyEncoded))
             }
@@ -142,34 +139,21 @@ data class PasskeyConfig(
     }
 
     /**
-     * Packs metadata and EC keypair into a compact Base64url string for QR export (ECR/PCR).
-     * For standard P-256 keys, stores only the 32-byte private scalar and omits redundant
-     * username/displayName values when they match [fallbackUserName] or [userName].
+     * Packs passkey identifiers and EC keypair into a compact Base64url string for QR export (ECR/PCR).
+     * For standard P-256 keys, stores only the 32-byte private scalar.
      */
-    fun toPackedString(
-        keyPair: KeyPair,
-        fallbackUserName: String = "",
-    ): String {
+    fun toPackedString(keyPair: KeyPair): String {
         val out = ByteArrayOutputStream()
         val credentialIdBytes = decodeUrlSafeBase64(credentialId)
         val userIdBytes = decodeUrlSafeBase64(userId)
         val rpIdBytes = rpId.toByteArray(Charsets.UTF_8)
-
-        val omitUserName = fallbackUserName.isNotBlank() && userName == fallbackUserName
-        val displayNameEqualsUserName = userDisplayName == userName
 
         val p256Scalar = extractP256ScalarBytes(keyPair.private)
         var privateKeyFallback = ByteArray(0)
         var publicKeyFallback = ByteArray(0)
         var rawOut = ByteArray(0)
         return try {
-            var flags = PACK_VERSION_1
-            if (omitUserName) {
-                flags = flags or PACK_FLAG_OMIT_USER_NAME
-            }
-            if (displayNameEqualsUserName) {
-                flags = flags or PACK_FLAG_DISPLAY_NAME_EQUALS_USER_NAME
-            }
+            var flags = PACK_VERSION_1 or PACK_FLAG_OMIT_USER_NAME or PACK_FLAG_DISPLAY_NAME_EQUALS_USER_NAME
             if (p256Scalar == null) {
                 flags = flags or PACK_FLAG_FALLBACK_FULL_KEYS
             }
@@ -178,12 +162,6 @@ data class PasskeyConfig(
             writeLengthPrefixed(out, credentialIdBytes)
             writeLengthPrefixed(out, userIdBytes)
             writeLengthPrefixed(out, rpIdBytes)
-            if (!omitUserName) {
-                writeLengthPrefixed(out, userName.toByteArray(Charsets.UTF_8))
-            }
-            if (!displayNameEqualsUserName) {
-                writeLengthPrefixed(out, userDisplayName.toByteArray(Charsets.UTF_8))
-            }
             if (p256Scalar != null) {
                 out.write(p256Scalar)
             } else {
@@ -225,8 +203,6 @@ data class PasskeyConfig(
         private const val FIELD_PUBLIC_KEY = "publicKey"
         private const val FIELD_RP_ID = "rpId"
         private const val FIELD_USER_ID = "userId"
-        private const val FIELD_USER_NAME = "userName"
-        private const val FIELD_USER_DISPLAY_NAME = "userDisplayName"
 
         private const val PACK_VERSION_MASK = 0xF0
         private const val PACK_VERSION_1 = 0x10
@@ -248,15 +224,11 @@ data class PasskeyConfig(
             credentialId: Key,
             rpId: String,
             userId: ByteArray,
-            userName: String,
-            userDisplayName: String,
         ): PasskeyConfig {
             return PasskeyConfig(
                 credentialId = encodeUrlSafeBase64(credentialId.data),
                 rpId = rpId,
                 userId = encodeUrlSafeBase64(userId),
-                userName = userName,
-                userDisplayName = userDisplayName,
             )
         }
 
@@ -269,13 +241,10 @@ data class PasskeyConfig(
                 val credentialId = obj.get(FIELD_CREDENTIAL_ID)?.asString ?: return null
                 val rpId = obj.get(FIELD_RP_ID)?.asString ?: return null
                 val userId = obj.get(FIELD_USER_ID)?.asString ?: return null
-                val userName = obj.get(FIELD_USER_NAME)?.asString ?: return null
-                val userDisplayName = obj.get(FIELD_USER_DISPLAY_NAME)?.asString ?: ""
 
                 if (credentialId.isBlank()
                     || rpId.isBlank()
                     || userId.isBlank()
-                    || userName.isBlank()
                 ) {
                     return null
                 }
@@ -284,8 +253,6 @@ data class PasskeyConfig(
                     credentialId = credentialId,
                     rpId = rpId,
                     userId = userId,
-                    userName = userName,
-                    userDisplayName = userDisplayName,
                 )
             } catch (_: Exception) {
                 null
@@ -352,10 +319,7 @@ data class PasskeyConfig(
          * Restores [PasskeyConfig] and its [PasskeyKeyPair] from a compact string created by [toPackedString].
          * Callers must invoke [PasskeyKeyPair.clear] once the key pair is no longer needed.
          */
-        fun fromPackedString(
-            packed: String?,
-            fallbackUserName: String = "",
-        ): Pair<PasskeyConfig, PasskeyKeyPair>? {
+        fun fromPackedString(packed: String?): Pair<PasskeyConfig, PasskeyKeyPair>? {
             if (packed.isNullOrBlank()) {
                 return null
             }
@@ -404,21 +368,16 @@ data class PasskeyConfig(
                 val credentialIdBytes = readLengthPrefixed() ?: return null
                 val userIdBytes = readLengthPrefixed() ?: return null
                 val rpIdBytes = readLengthPrefixed() ?: return null
-                val userName = if ((flags and PACK_FLAG_OMIT_USER_NAME) != 0) {
-                    fallbackUserName
-                } else {
-                    val nameBytes = readLengthPrefixed() ?: return null
-                    String(nameBytes, Charsets.UTF_8)
+                // Skip legacy userName / userDisplayName bytes if encoded by an earlier version
+                if ((flags and PACK_FLAG_OMIT_USER_NAME) == 0) {
+                    readLengthPrefixed() ?: return null
                 }
-                val userDisplayName = if ((flags and PACK_FLAG_DISPLAY_NAME_EQUALS_USER_NAME) != 0) {
-                    userName
-                } else {
-                    val displayBytes = readLengthPrefixed() ?: return null
-                    String(displayBytes, Charsets.UTF_8)
+                if ((flags and PACK_FLAG_DISPLAY_NAME_EQUALS_USER_NAME) == 0) {
+                    readLengthPrefixed() ?: return null
                 }
 
                 val rpId = String(rpIdBytes, Charsets.UTF_8)
-                if (credentialIdBytes.isEmpty() || userIdBytes.isEmpty() || rpId.isBlank() || userName.isBlank()) {
+                if (credentialIdBytes.isEmpty() || userIdBytes.isEmpty() || rpId.isBlank()) {
                     return null
                 }
 
@@ -445,8 +404,6 @@ data class PasskeyConfig(
                     credentialId = encodeUrlSafeBase64(credentialIdBytes),
                     rpId = rpId,
                     userId = encodeUrlSafeBase64(userIdBytes),
-                    userName = userName,
-                    userDisplayName = userDisplayName,
                 )
                 config to PasskeyKeyPair(keyPair)
             } catch (_: Exception) {
@@ -473,10 +430,7 @@ data class PasskeyConfig(
          * (CXF) JSON string. Callers must invoke [PasskeyKeyPair.clear] once the key pair is no
          * longer needed.
          */
-        fun fromCxfJsonString(
-            cxfJson: String?,
-            fallbackUserName: String = "",
-        ): Pair<PasskeyConfig, PasskeyKeyPair>? {
+        fun fromCxfJsonString(cxfJson: String?): Pair<PasskeyConfig, PasskeyKeyPair>? {
             if (cxfJson.isNullOrBlank()) {
                 return null
             }
@@ -485,7 +439,7 @@ data class PasskeyConfig(
                 if (!parsed.isJsonObject) {
                     return null
                 }
-                val (credObj, accountUsername, scopeUrl) =
+                val (credObj, scopeUrl) =
                     findCxfPasskeyCredential(parsed.asJsonObject) ?: return null
 
                 val rawCredentialId = credObj.getNonBlankString("credentialId") ?: return null
@@ -495,12 +449,6 @@ data class PasskeyConfig(
                 val rpId = credObj.getNonBlankString("rpId")
                     ?: extractHostFromUrl(scopeUrl)
                     ?: return null
-                val userName = credObj.getNonBlankString("username")
-                    ?: credObj.getNonBlankString("userName")
-                    ?: accountUsername?.takeIf { it.isNotBlank() }
-                    ?: fallbackUserName.takeIf { it.isNotBlank() }
-                    ?: rpId
-                val userDisplayName = credObj.getNonBlankString("userDisplayName") ?: userName
                 val rawKey = credObj.getNonBlankString("key") ?: return null
 
                 val passkeyKeyPair = if (rawKey.contains("BEGIN PRIVATE KEY")) {
@@ -513,8 +461,6 @@ data class PasskeyConfig(
                     credentialId = normalizeBase64Url(rawCredentialId),
                     rpId = rpId,
                     userId = normalizeBase64Url(rawUserHandle),
-                    userName = userName,
-                    userDisplayName = userDisplayName,
                 )
                 config to passkeyKeyPair
             } catch (_: Exception) {
@@ -558,44 +504,42 @@ data class PasskeyConfig(
             }
         }
 
-        private fun findCxfPasskeyCredential(root: JsonObject): Triple<JsonObject, String?, String?>? {
+        private fun findCxfPasskeyCredential(root: JsonObject): Pair<JsonObject, String?>? {
             val accounts = root.get("accounts")?.takeIf { it.isJsonArray }?.asJsonArray
             if (accounts != null) {
                 for (accountElem in accounts) {
                     val accountObj = accountElem.takeIf { it.isJsonObject }?.asJsonObject ?: continue
-                    val accountUsername = accountObj.getNonBlankString("username")
                     val items = accountObj.get("items")?.takeIf { it.isJsonArray }?.asJsonArray ?: continue
-                    findPasskeyInItems(items, accountUsername)?.let { return it }
+                    findPasskeyInItems(items)?.let { return it }
                 }
             }
 
             val rootItems = root.get("items")?.takeIf { it.isJsonArray }?.asJsonArray
             if (rootItems != null) {
-                findPasskeyInItems(rootItems, null)?.let { return it }
+                findPasskeyInItems(rootItems)?.let { return it }
             }
 
             val rootCreds = root.get("credentials")?.takeIf { it.isJsonArray }?.asJsonArray
             if (rootCreds != null) {
-                findPasskeyInCredentials(rootCreds)?.let { return Triple(it, null, null) }
+                findPasskeyInCredentials(rootCreds)?.let { return it to null }
             }
 
             if (isPasskeyCxfCredential(root)) {
-                return Triple(root, null, null)
+                return root to null
             }
             return null
         }
 
         private fun findPasskeyInItems(
             items: JsonArray,
-            accountUsername: String?,
-        ): Triple<JsonObject, String?, String?>? {
+        ): Pair<JsonObject, String?>? {
             for (itemElem in items) {
                 val itemObj = itemElem.takeIf { it.isJsonObject }?.asJsonObject ?: continue
                 val scopeUrl = itemObj.get("scope")?.takeIf { it.isJsonObject }?.asJsonObject
                     ?.get("urls")?.takeIf { it.isJsonArray }?.asJsonArray
                     ?.firstOrNull()?.takeIf { it.isJsonPrimitive }?.asString
                 val creds = itemObj.get("credentials")?.takeIf { it.isJsonArray }?.asJsonArray ?: continue
-                findPasskeyInCredentials(creds)?.let { return Triple(it, accountUsername, scopeUrl) }
+                findPasskeyInCredentials(creds)?.let { return it to scopeUrl }
             }
             return null
         }

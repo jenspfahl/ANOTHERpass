@@ -26,8 +26,6 @@ class PasskeyServiceTest {
             credentialId = Key(ByteArray(32) { it.toByte() }),
             rpId = "webauthn.io",
             userId = byteArrayOf(1, 2, 3, 4),
-            userName = "jens",
-            userDisplayName = "Jens",
         )
         val json = config.toJsonString(keyPair)
 
@@ -49,9 +47,9 @@ class PasskeyServiceTest {
     fun testExtractAllowCredentialIdsAndFiltering() {
         val credId1 = Key(byteArrayOf(1, 2, 3, 4, 5))
         val credId2 = Key(byteArrayOf(6, 7, 8, 9, 10))
-        val config1 = PasskeyConfig.create(credId1, "webauthn.io", byteArrayOf(1), "alice", "Alice")
-        val config2 = PasskeyConfig.create(credId2, "webauthn.io", byteArrayOf(2), "bob", "Bob")
-        val configOther = PasskeyConfig.create(credId1, "example.com", byteArrayOf(3), "charlie", "Charlie")
+        val config1 = PasskeyConfig.create(credId1, "webauthn.io", byteArrayOf(1))
+        val config2 = PasskeyConfig.create(credId2, "webauthn.io", byteArrayOf(2))
+        val configOther = PasskeyConfig.create(credId1, "example.com", byteArrayOf(3))
 
         val passkeys = listOf(
             dummyCredential(1) to config1,

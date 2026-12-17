@@ -1075,10 +1075,8 @@
     <string name="passkey_auth_select_credential">Wähle den Eintrag für %1$s zum Anmelden mit Passkey aus</string>
     <string name="passkey_auth_no_matching_credential">Kein passender Passkey für %1$s gefunden</string>
     <string name="configure_passkey">Passkey konfigurieren</string>
-    <string name="passkey_config_explanation">Hier kannst du die Passkey-Details einsehen sowie den Benutzernamen und Anzeigenamen ändern. Du kannst auch den öffentlichen und privaten Schlüssel anzeigen — behandle sie wie ein Passwort.</string>
+    <string name="passkey_config_explanation">Hier kannst du die Passkey-Details einsehen. Du kannst auch den öffentlichen und privaten Schlüssel anzeigen — behandle sie wie ein Passwort.</string>
     <string name="passkey_rp_id">Relying Party (rpId)</string>
-    <string name="passkey_user_name">Benutzername</string>
-    <string name="passkey_user_display_name">Anzeigename</string>
     <string name="passkey_user_id">Benutzer-ID</string>
     <string name="passkey_credential_id">Passkey-ID</string>
     <string name="passkey_public_key">Öffentlicher Schlüssel (PEM)</string>

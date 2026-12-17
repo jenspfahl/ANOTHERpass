@@ -1,6 +1,11 @@
 package de.jepfa.yapm.model.export
 
+import android.app.PendingIntent
 import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import androidx.credentials.provider.BeginGetPublicKeyCredentialOption
+import androidx.credentials.provider.PublicKeyCredentialEntry
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
 import androidx.test.platform.app.InstrumentationRegistry
@@ -56,8 +61,6 @@ class PasskeyExportImportTest {
     private fun createTestCredential(
         key: SecretKeyHolder,
         accountUser: String,
-        passkeyUserName: String,
-        passkeyDisplayName: String,
     ): Triple<EncCredential, PasskeyConfig, java.security.KeyPair> {
         val uid = UUID.randomUUID()
         val credentialId = SecretService.generateRandomKey(32, null)
@@ -67,8 +70,6 @@ class PasskeyExportImportTest {
             credentialId = credentialId,
             rpId = "webauthn.io",
             userId = userId,
-            userName = passkeyUserName,
-            userDisplayName = passkeyDisplayName,
         )
         val encPasskeyData = PasskeyData(
             SecretService.encryptCommonString(key, config.toJsonString(keyPair))
@@ -130,10 +131,8 @@ class PasskeyExportImportTest {
         val (credential, expectedConfig, originalKeyPair) = createTestCredential(
             key = key,
             accountUser = "jens",
-            passkeyUserName = "jens",
-            passkeyDisplayName = "Jens Display",
         )
-        val packed = PasskeyService.packPasskey(key, credential, "jens")
+        val packed = PasskeyService.packPasskey(key, credential)
         Assert.assertNotNull(packed)
 
         // 1. ECR2 export -> ExportContainer -> Decrypt -> DecryptedExportableCredential.fromJson -> toEncCredential
@@ -190,20 +189,18 @@ class PasskeyExportImportTest {
         val restoredFromPcr = parsedPcrModel.toEncCredential(key)
         assertRestoredPasskeyMatches(key, restoredFromPcr, expectedConfig, originalKeyPair)
 
-        // 3. Distinct passkey userName != credential.user & displayName == userName via PCR
+        // 3. Blank EncCredential.user via PCR
         val (cred2, config2, keyPair2) = createTestCredential(
             key = key,
-            accountUser = "vault_user",
-            passkeyUserName = "alice_passkey",
-            passkeyDisplayName = "alice_passkey",
+            accountUser = "",
         )
-        val packed2 = PasskeyService.packPasskey(key, cred2, "vault_user")
+        val packed2 = PasskeyService.packPasskey(key, cred2)
         Assert.assertNotNull(packed2)
         val pcr2 = PlainShareableCredential(
             ui = cred2.uid?.toBase64String(),
             n = "WebAuthn Demo",
             aI = "notes",
-            u = "vault_user",
+            u = "",
             p = Password("secret123"),
             w = "https://webauthn.io",
             e = null,
@@ -230,14 +227,10 @@ class PasskeyExportImportTest {
         val (cred1, expectedConfig1, originalKeyPair1) = createTestCredential(
             key = key,
             accountUser = "jens",
-            passkeyUserName = "jens",
-            passkeyDisplayName = "Jens Display",
         )
         val (cred2, expectedConfig2, originalKeyPair2) = createTestCredential(
             key = key,
-            accountUser = "vault_user",
-            passkeyUserName = "alice_pk",
-            passkeyDisplayName = "alice_pk",
+            accountUser = "",
         )
 
         // 1. CSV export (CXF JSON) -> parseCsv -> passkey column -> createPasskeyDataFromImport
@@ -257,19 +250,11 @@ class PasskeyExportImportTest {
             .getAsJsonArray("credentials")[0].asJsonObject
         Assert.assertEquals("passkey", cxfCred1.get("type").asString)
 
-        val csvPasskey1 = PasskeyService.createPasskeyDataFromImport(
-            key,
-            csvPasskeyCol1,
-            csvRows[0]["username"] ?: "",
-        )
+        val csvPasskey1 = PasskeyService.createPasskeyDataFromImport(key, csvPasskeyCol1)
         val csvRestored1 = cred1.copy(passkeyData = csvPasskey1)
         assertRestoredPasskeyMatches(key, csvRestored1, expectedConfig1, originalKeyPair1)
 
-        val csvPasskey2 = PasskeyService.createPasskeyDataFromImport(
-            key,
-            csvRows[1]["passkey"],
-            csvRows[1]["username"] ?: "",
-        )
+        val csvPasskey2 = PasskeyService.createPasskeyDataFromImport(key, csvRows[1]["passkey"])
         val csvRestored2 = cred2.copy(passkeyData = csvPasskey2)
         assertRestoredPasskeyMatches(key, csvRestored2, expectedConfig2, originalKeyPair2)
 
@@ -292,18 +277,10 @@ class PasskeyExportImportTest {
         Assert.assertNotNull(kdbxRecords)
         Assert.assertEquals(2, kdbxRecords!!.size)
 
-        val kdbxPasskey1 = PasskeyService.createPasskeyDataFromPacked(
-            key,
-            kdbxRecords[0].passkey,
-            kdbxRecords[0].userName ?: "",
-        )
+        val kdbxPasskey1 = PasskeyService.createPasskeyDataFromPacked(key, kdbxRecords[0].passkey)
         assertRestoredPasskeyMatches(key, cred1.copy(passkeyData = kdbxPasskey1), expectedConfig1, originalKeyPair1)
 
-        val kdbxPasskey2 = PasskeyService.createPasskeyDataFromPacked(
-            key,
-            kdbxRecords[1].passkey,
-            kdbxRecords[1].userName ?: "",
-        )
+        val kdbxPasskey2 = PasskeyService.createPasskeyDataFromPacked(key, kdbxRecords[1].passkey)
         assertRestoredPasskeyMatches(key, cred2.copy(passkeyData = kdbxPasskey2), expectedConfig2, originalKeyPair2)
 
         // 3. External KeePassXC-style entry: NO Password field, padded standard Base64 IDs, no custom displayName
@@ -317,8 +294,6 @@ class PasskeyExportImportTest {
             credentialId = de.jepfa.yapm.model.secret.Key(extCredIdBytes),
             rpId = "github.com",
             userId = extUserIdBytes,
-            userName = "octocat",
-            userDisplayName = "octocat",
         )
 
         val extDb = KeePassDatabase.Ver4x.create(
@@ -355,12 +330,32 @@ class PasskeyExportImportTest {
         Assert.assertNotNull(extRecords)
         Assert.assertEquals(1, extRecords!!.size)
         Assert.assertEquals("", extRecords[0].plainPassword)
+        Assert.assertEquals("octocat", extRecords[0].userName)
 
-        val extRestoredPasskey = PasskeyService.createPasskeyDataFromPacked(
-            key,
-            extRecords[0].passkey,
-            extRecords[0].userName ?: "",
-        )
+        val extRestoredPasskey = PasskeyService.createPasskeyDataFromPacked(key, extRecords[0].passkey)
         assertRestoredPasskeyMatches(key, cred1.copy(passkeyData = extRestoredPasskey), extExpectedConfig, extKeyPair)
+
+        // 4. Verify blank EncCredential.user (" ") does not throw in PublicKeyCredentialEntry
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val pi = PendingIntent.getActivity(
+                context,
+                999,
+                Intent(context, de.jepfa.yapm.ui.passkey.PasskeyAuthActivity::class.java),
+                PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            val option = BeginGetPublicKeyCredentialOption(
+                Bundle(),
+                "opt-1",
+                """{"challenge":"abc","rpId":"webauthn.io"}""",
+            )
+            val blankUserEntry = PublicKeyCredentialEntry(
+                context = context,
+                username = " ",
+                pendingIntent = pi,
+                beginGetPublicKeyCredentialOption = option,
+                displayName = "WebAuthn Demo",
+            )
+            Assert.assertEquals(" ", blankUserEntry.username)
+        }
     }
 }

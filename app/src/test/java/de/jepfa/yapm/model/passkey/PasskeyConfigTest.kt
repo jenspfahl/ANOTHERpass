@@ -33,8 +33,6 @@ class PasskeyConfigTest {
             credentialId = Key(credentialIdBytes),
             rpId = "webauthn.io",
             userId = userIdBytes,
-            userName = "alice@example.com",
-            userDisplayName = "Alice",
         )
 
         val json = original.toJsonString(keyPair)
@@ -113,12 +111,11 @@ class PasskeyConfigTest {
             credentialId = Key(credentialIdBytes),
             rpId = "webauthn.io",
             userId = userIdBytes,
-            userName = "alice@example.com",
-            userDisplayName = "Alice",
         )
 
         val cxfJson = config.toCxfJsonString(
             keyPair = keyPair,
+            userName = "alice@example.com",
             itemTitle = "Webauthn Test",
             website = "https://webauthn.io",
             timestampSeconds = 1700000000L,
@@ -145,7 +142,7 @@ class PasskeyConfigTest {
         Assert.assertEquals(config.credentialId, cred.get("credentialId").asString)
         Assert.assertEquals("webauthn.io", cred.get("rpId").asString)
         Assert.assertEquals("alice@example.com", cred.get("username").asString)
-        Assert.assertEquals("Alice", cred.get("userDisplayName").asString)
+        Assert.assertEquals("alice@example.com", cred.get("userDisplayName").asString)
         Assert.assertEquals(config.userId, cred.get("userHandle").asString)
 
         val decodedPkcs8 = Base64.getUrlDecoder().decode(cred.get("key").asString)
@@ -162,26 +159,24 @@ class PasskeyConfigTest {
         val credentialIdBytes = ByteArray(32) { (it + 7).toByte() }
         val userIdBytes = "webauthn-user-id".toByteArray()
 
-        val redundantMetadataConfig = PasskeyConfig.create(
+        val compactConfig = PasskeyConfig.create(
             credentialId = Key(credentialIdBytes),
             rpId = "webauthn.io",
             userId = userIdBytes,
-            userName = "jens",
-            userDisplayName = "jens",
         )
 
-        val fullJsonSize = redundantMetadataConfig.toJsonString(keyPair).length
-        val packedCompact = redundantMetadataConfig.toPackedString(keyPair, fallbackUserName = "jens")
+        val fullJsonSize = compactConfig.toJsonString(keyPair).length
+        val packedCompact = compactConfig.toPackedString(keyPair)
 
         Assert.assertTrue(
             "Expected packed passkey (${packedCompact.length} chars) to be much smaller than raw JSON ($fullJsonSize chars)",
             packedCompact.length < 150 && packedCompact.length * 2 < fullJsonSize
         )
 
-        val restored = PasskeyConfig.fromPackedString(packedCompact, fallbackUserName = "jens")
+        val restored = PasskeyConfig.fromPackedString(packedCompact)
         Assert.assertNotNull(restored)
         val (restoredConfig, restoredKeyPair) = restored!!
-        Assert.assertEquals(redundantMetadataConfig, restoredConfig)
+        Assert.assertEquals(compactConfig, restoredConfig)
         Assert.assertArrayEquals(keyPair.public.encoded, restoredKeyPair.keyPair.public.encoded)
         Assert.assertEquals(
             (keyPair.private as ECPrivateKey).s,
@@ -206,20 +201,6 @@ class PasskeyConfigTest {
         Assert.assertArrayEquals(keyPair.public.encoded, reloadedKeyPair.keyPair.public.encoded)
         reloadedKeyPair.clear()
         restoredKeyPair.clear()
-
-        // Distinct userName + userDisplayName with underscores, spaces, and Unicode
-        val customConfig = PasskeyConfig.create(
-            credentialId = Key(credentialIdBytes),
-            rpId = "sub_domain.example.com",
-            userId = userIdBytes,
-            userName = "alice_123|test",
-            userDisplayName = "Alice Display \uD83D\uDD11",
-        )
-        val packedCustom = customConfig.toPackedString(keyPair, fallbackUserName = "different_account")
-        val restoredCustom = PasskeyConfig.fromPackedString(packedCustom, fallbackUserName = "different_account")
-        Assert.assertNotNull(restoredCustom)
-        Assert.assertEquals(customConfig, restoredCustom!!.first)
-        restoredCustom.second.clear()
 
         // Invalid packed payloads return null
         Assert.assertNull(PasskeyConfig.fromPackedString(null))
@@ -316,13 +297,12 @@ class PasskeyConfigTest {
             credentialId = Key(credIdBytes),
             rpId = "example.org",
             userId = userIdBytes,
-            userName = "bob@example.org",
-            userDisplayName = "Bob Example",
         )
 
         // 1. Roundtrip from toCxfJsonString
         val cxfJson = originalConfig.toCxfJsonString(
             keyPair = keyPair,
+            userName = "bob@example.org",
             itemTitle = "Example Account",
             website = "https://app.example.org/login",
         )
@@ -337,7 +317,7 @@ class PasskeyConfigTest {
         )
         restoredKeyPair.clear()
 
-        // 2. External CXF with padded standard Base64, rpId inferred from scope.urls, username inferred from account
+        // 2. External CXF with padded standard Base64 and rpId inferred from scope.urls
         val stdCredId = Base64.getEncoder().encodeToString(credIdBytes)
         val stdUserHandle = Base64.getEncoder().encodeToString(userIdBytes)
         val stdKey = Base64.getEncoder().encodeToString(keyPair.private.encoded)
@@ -367,8 +347,6 @@ class PasskeyConfigTest {
         Assert.assertEquals(originalConfig.credentialId, extConfig.credentialId)
         Assert.assertEquals("auth.example.com", extConfig.rpId)
         Assert.assertEquals(originalConfig.userId, extConfig.userId)
-        Assert.assertEquals("bob@example.org", extConfig.userName)
-        Assert.assertEquals("bob@example.org", extConfig.userDisplayName)
         Assert.assertArrayEquals(keyPair.public.encoded, extKeyPair.keyPair.public.encoded)
         extKeyPair.clear()
 

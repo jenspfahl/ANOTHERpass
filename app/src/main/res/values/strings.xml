@@ -1084,10 +1084,8 @@
     <string name="passkey_auth_select_credential">Select the credential for %1$s to sign in with passkey</string>
     <string name="passkey_auth_no_matching_credential">No matching passkey found for %1$s</string>
     <string name="configure_passkey">Configure Passkey</string>
-    <string name="passkey_config_explanation">Here you can inspect the passkey details and change the user name and display name. You can also view the public and private key — treat them like a password.</string>
+    <string name="passkey_config_explanation">Here you can inspect the passkey details. You can also view the public and private key — treat them like a password.</string>
     <string name="passkey_rp_id">Relying Party (rpId)</string>
-    <string name="passkey_user_name">User Name</string>
-    <string name="passkey_user_display_name">Display Name</string>
     <string name="passkey_user_id">User ID</string>
     <string name="passkey_credential_id">Credential ID</string>
     <string name="passkey_public_key">Public Key (PEM)</string>

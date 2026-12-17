@@ -739,8 +739,6 @@ class ListCredentialAdapter(
                 }
                 val passkeyConfig = PasskeyService.decryptPasskeyConfig(key, credential) ?: return false
                 return containsValue(passkeyConfig.rpId, searchString)
-                    || containsValue(passkeyConfig.userName, searchString)
-                    || containsValue(passkeyConfig.userDisplayName, searchString)
                     || containsValue(passkeyConfig.credentialId, searchString)
             }
 

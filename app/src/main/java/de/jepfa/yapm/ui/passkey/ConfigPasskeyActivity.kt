@@ -5,7 +5,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
-import android.widget.Button
 import android.widget.EditText
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -14,8 +13,6 @@ import de.jepfa.yapm.model.encrypted.EncCredential
 import de.jepfa.yapm.model.encrypted.EncCredential.Companion.EXTRA_CREDENTIAL_PASSKEY_DATA
 import de.jepfa.yapm.model.encrypted.Encrypted
 import de.jepfa.yapm.model.passkey.PasskeyConfig
-import de.jepfa.yapm.model.passkey.PasskeyKeyPair
-import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.model.session.Session
 import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.secret.SecretService
@@ -28,13 +25,10 @@ import de.jepfa.yapm.util.toastText
 class ConfigPasskeyActivity : SecureActivity() {
 
     private lateinit var rpIdEditText: EditText
-    private lateinit var userNameEditText: EditText
-    private lateinit var userDisplayNameEditText: EditText
     private lateinit var userIdEditText: EditText
     private lateinit var credentialIdEditText: EditText
     private lateinit var publicKeyEditText: EditText
     private lateinit var privateKeyEditText: EditText
-    private lateinit var saveButton: Button
 
     private var currentCredential: EncCredential? = null
     private var passkeyConfig: PasskeyConfig? = null
@@ -58,13 +52,10 @@ class ConfigPasskeyActivity : SecureActivity() {
         correctInsetsAndStatusBar(findViewById(R.id.config_passkey_screen))
 
         rpIdEditText = findViewById(R.id.edit_passkey_rp_id)
-        userNameEditText = findViewById(R.id.edit_passkey_user_name)
-        userDisplayNameEditText = findViewById(R.id.edit_passkey_user_display_name)
         userIdEditText = findViewById(R.id.edit_passkey_user_id)
         credentialIdEditText = findViewById(R.id.edit_passkey_credential_id)
         publicKeyEditText = findViewById(R.id.edit_passkey_public_key)
         privateKeyEditText = findViewById(R.id.edit_passkey_private_key)
-        saveButton = findViewById(R.id.button_save)
 
         configureReadOnlySelectableField(rpIdEditText)
         configureReadOnlySelectableField(userIdEditText)
@@ -77,11 +68,7 @@ class ConfigPasskeyActivity : SecureActivity() {
             }
         }
 
-        saveButton.setOnClickListener {
-            saveChanges()
-        }
-
-        loadPasskeyFromIntent(populateEditableFields = savedInstanceState == null)
+        loadPasskeyFromIntent()
     }
 
     override fun onStop() {
@@ -89,7 +76,7 @@ class ConfigPasskeyActivity : SecureActivity() {
         hidePrivateKey()
     }
 
-    private fun loadPasskeyFromIntent(populateEditableFields: Boolean) {
+    private fun loadPasskeyFromIntent() {
         val credential = EncCredential.fromIntent(intent)
         currentCredential = credential
         val key = masterSecretKey
@@ -106,10 +93,6 @@ class ConfigPasskeyActivity : SecureActivity() {
 
         passkeyConfig = config
         rpIdEditText.setText(config.rpId)
-        if (populateEditableFields) {
-            userNameEditText.setText(config.userName)
-            userDisplayNameEditText.setText(config.userDisplayName)
-        }
         userIdEditText.setText(config.userId)
         credentialIdEditText.setText(config.credentialId)
 
@@ -161,18 +144,6 @@ class ConfigPasskeyActivity : SecureActivity() {
             privateKeyEditText.isFocusableInTouchMode = false
             privateKeyEditText.isLongClickable = false
             privateKeyEditText.setText(R.string.passkey_private_key_masked)
-        }
-    }
-
-    private fun saveChanges() {
-        withValidatedPasskeyKeyPair { _, key, updatedConfig, passkeyKeyPair ->
-            val json = updatedConfig.toJsonString(passkeyKeyPair.keyPair)
-            val encPasskeyData = SecretService.encryptCommonString(key, json)
-
-            val data = Intent()
-            data.putEncryptedExtra(EXTRA_CREDENTIAL_PASSKEY_DATA, encPasskeyData)
-            setResult(RESULT_OK, data)
-            finish()
         }
     }
 
@@ -246,65 +217,33 @@ class ConfigPasskeyActivity : SecureActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    private fun getValidatedEditedConfig(): Triple<EncCredential, SecretKeyHolder, PasskeyConfig>? {
-        val userName = userNameEditText.text.toString().trim()
-        if (userName.isBlank()) {
-            userNameEditText.requestFocus()
-            toastText(this, R.string.error_field_required)
-            return null
-        }
-        val userDisplayName = userDisplayNameEditText.text.toString().trim()
-
+    private fun withCxfExportPayload(
+        block: (EncCredential, de.jepfa.yapm.model.secret.SecretKeyHolder, PasskeyConfig, String) -> Unit
+    ) {
         val credential = currentCredential
         val config = passkeyConfig
         val key = masterSecretKey
         if (credential == null || config == null || key == null) {
             toastText(this, R.string.passkey_cannot_load_config)
-            return null
+            return
         }
-
-        return Triple(
-            credential,
-            key,
-            config.copy(
-                userName = userName,
-                userDisplayName = userDisplayName,
-            ),
-        )
-    }
-
-    private fun withValidatedPasskeyKeyPair(
-        block: (EncCredential, SecretKeyHolder, PasskeyConfig, PasskeyKeyPair) -> Unit
-    ) {
-        val (credential, key, updatedConfig) = getValidatedEditedConfig() ?: return
-
-        val passkeyKeyPair = PasskeyService.decryptPasskeyKeyPair(key, credential)
-        try {
-            if (passkeyKeyPair == null) {
-                toastText(this, R.string.passkey_cannot_load_config)
-                return
-            }
-            block(credential, key, updatedConfig, passkeyKeyPair)
-        } finally {
-            passkeyKeyPair?.clear()
-        }
-    }
-
-    private fun withCxfExportPayload(
-        block: (PasskeyConfig, String) -> Unit
-    ) {
-        val (credential, key, updatedConfig) = getValidatedEditedConfig() ?: return
-        val result = PasskeyService.buildCxfJson(key, credential, updatedConfig)
+        val result = PasskeyService.buildCxfJson(key, credential, config)
         if (result == null) {
             toastText(this, R.string.passkey_cannot_load_config)
             return
         }
-        block(result.first, result.second)
+        block(credential, key, result.first, result.second)
     }
 
     private fun exportAsCxfQrCode() {
-        val (credential, key, updatedConfig) = getValidatedEditedConfig() ?: return
-        val qrIntent = PasskeyService.createCxfQrCodeIntent(this, key, credential, updatedConfig)
+        val credential = currentCredential
+        val config = passkeyConfig
+        val key = masterSecretKey
+        if (credential == null || config == null || key == null) {
+            toastText(this, R.string.passkey_cannot_load_config)
+            return
+        }
+        val qrIntent = PasskeyService.createCxfQrCodeIntent(this, key, credential, config)
         if (qrIntent == null) {
             toastText(this, R.string.passkey_cannot_load_config)
             return
@@ -313,12 +252,6 @@ class ConfigPasskeyActivity : SecureActivity() {
     }
 
     private fun confirmCxfExport(titleResId: Int, onConfirmed: (PasskeyConfig) -> Unit) {
-        val userName = userNameEditText.text.toString().trim()
-        if (userName.isBlank()) {
-            userNameEditText.requestFocus()
-            toastText(this, R.string.error_field_required)
-            return
-        }
         val config = passkeyConfig
         if (config == null) {
             toastText(this, R.string.passkey_cannot_load_config)
@@ -346,7 +279,7 @@ class ConfigPasskeyActivity : SecureActivity() {
     }
 
     private fun writeCxfToUri(uri: Uri) {
-        withCxfExportPayload { _, cxfJson ->
+        withCxfExportPayload { _, _, _, cxfJson ->
             val bytes = cxfJson.toByteArray(Charsets.UTF_8)
             val saved = try {
                 contentResolver.openOutputStream(uri)?.use { out ->
@@ -362,10 +295,12 @@ class ConfigPasskeyActivity : SecureActivity() {
     }
 
     private fun shareCxfJson() {
-        withCxfExportPayload { updatedConfig, cxfJson ->
+        withCxfExportPayload { credential, key, config, cxfJson ->
+            val credentialUser = SecretService.decryptCommonString(key, credential.user)
+            val subject = if (credentialUser.isNotBlank()) "${config.rpId} ($credentialUser)" else config.rpId
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "${updatedConfig.rpId} (${updatedConfig.userName})")
+                putExtra(Intent.EXTRA_SUBJECT, subject)
                 putExtra(Intent.EXTRA_TEXT, cxfJson)
             }
             startActivity(Intent.createChooser(shareIntent, getString(R.string.passkey_share_cxf)))
@@ -373,7 +308,7 @@ class ConfigPasskeyActivity : SecureActivity() {
     }
 
     private fun copyCxfJson() {
-        withCxfExportPayload { _, cxfJson ->
+        withCxfExportPayload { _, _, _, cxfJson ->
             ClipboardUtil.copy("Passkey CXF", cxfJson, this, isSensible = true)
             toastText(this, R.string.copied_to_clipboard)
         }

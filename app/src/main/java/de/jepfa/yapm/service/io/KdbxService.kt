@@ -36,7 +36,6 @@ object KdbxService {
     const val KPEX_PASSKEY_USER_HANDLE = "KPEX_PASSKEY_USER_HANDLE"
     const val KPEX_PASSKEY_USERNAME = "KPEX_PASSKEY_USERNAME"
     const val KPEX_PASSKEY_PRIVATE_KEY_PEM = "KPEX_PASSKEY_PRIVATE_KEY_PEM"
-    const val ATTR_PASSKEY_USER_DISPLAY_NAME = "KPEX_PASSKEY_USER_DISPLAY_NAME"
 
     private val credentialFactory: (String) -> Credentials = {
         Credentials.from(EncryptedValue.fromString(it)) //TODO use fromBinary
@@ -90,7 +89,7 @@ object KdbxService {
                             ))
                         }
 
-                        fields = addPasskeyFields(fields, secretKey, encCredential)
+                        fields = addPasskeyFields(fields, secretKey, encCredential, user)
 
                         Entry(
                             encCredential.uid ?: UUID.randomUUID(),
@@ -155,12 +154,15 @@ object KdbxService {
 
                             val modifiedAt = if (times?.lastModificationTime != null) Date.from(times.lastModificationTime) else null
 
+                            val recordUserName = fields.userName?.content?.takeIf { it.isNotBlank() }
+                                ?: fields[KPEX_PASSKEY_USERNAME]?.content
+
                             val record = CredentialFileRecord(
                                 it.uuid,
                                 count,
                                 fields.title?.content!!,
                                 fields.url?.content,
-                                fields.userName?.content,
+                                recordUserName,
                                 fields.password?.content.orEmpty(),
                                 fields.notes?.content.orEmpty(),
                                 if (expiresAt?.time == 0L) null else expiresAt,
@@ -196,6 +198,7 @@ object KdbxService {
         fields: EntryFields,
         secretKey: SecretKeyHolder,
         encCredential: EncCredential,
+        userName: String,
     ): EntryFields {
         if (encCredential.passkeyData == null) {
             return fields
@@ -204,16 +207,12 @@ object KdbxService {
         val passkeyKeyPair = PasskeyService.decryptPasskeyKeyPair(secretKey, encCredential) ?: return fields
         return try {
             val privateKeyPem = PasskeyConfig.formatPrivateKeyPem(passkeyKeyPair.keyPair.private)
-            var updated = fields
+            fields
                 .plus(KPEX_PASSKEY_CREDENTIAL_ID to EntryValue.Plain(passkeyConfig.credentialId))
                 .plus(KPEX_PASSKEY_RELYING_PARTY to EntryValue.Plain(passkeyConfig.rpId))
                 .plus(KPEX_PASSKEY_USER_HANDLE to EntryValue.Plain(passkeyConfig.userId))
-                .plus(KPEX_PASSKEY_USERNAME to EntryValue.Plain(passkeyConfig.userName))
+                .plus(KPEX_PASSKEY_USERNAME to EntryValue.Plain(userName))
                 .plus(KPEX_PASSKEY_PRIVATE_KEY_PEM to EntryValue.Encrypted(EncryptedValue.fromString(privateKeyPem)))
-            if (passkeyConfig.userDisplayName.isNotEmpty() && passkeyConfig.userDisplayName != passkeyConfig.userName) {
-                updated = updated.plus(ATTR_PASSKEY_USER_DISPLAY_NAME to EntryValue.Plain(passkeyConfig.userDisplayName))
-            }
-            updated
         } finally {
             passkeyKeyPair.clear()
         }
@@ -227,20 +226,12 @@ object KdbxService {
 
         val passkeyKeyPair = PasskeyConfig.keyPairFromPrivateKeyPem(privateKeyPem) ?: return null
         return try {
-            val entryUserName = fields.userName?.content.orEmpty()
-            val userName = fields[KPEX_PASSKEY_USERNAME]?.content?.takeIf { it.isNotBlank() }
-                ?: entryUserName.takeIf { it.isNotBlank() }
-                ?: rpId
-            val userDisplayName = fields[ATTR_PASSKEY_USER_DISPLAY_NAME]?.content ?: userName
-
             val config = PasskeyConfig(
                 credentialId = PasskeyConfig.normalizeBase64Url(credentialId),
                 rpId = rpId,
                 userId = PasskeyConfig.normalizeBase64Url(userHandle),
-                userName = userName,
-                userDisplayName = userDisplayName,
             )
-            config.toPackedString(passkeyKeyPair.keyPair, entryUserName)
+            config.toPackedString(passkeyKeyPair.keyPair)
         } finally {
             passkeyKeyPair.clear()
         }

@@ -33,7 +33,7 @@ data class PlainShareableCredential(val ui: String?, // uid
         val encExpiresAt = if (e != null) SecretService.encryptLong(key, e) else SecretService.encryptLong(key, 0L)
         val encLabels = SecretService.encryptCommonString(key, "")
         val encOtpAuthUri = createFromPacked(o, n, u)?.let {  SecretService.encryptCommonString(key, it.toString()) }
-        val passkeyData = PasskeyService.createPasskeyDataFromPacked(key, pk, u)
+        val passkeyData = PasskeyService.createPasskeyDataFromPacked(key, pk)
 
         p.clear()
         return EncCredential(

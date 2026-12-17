@@ -185,7 +185,7 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
                     SecretService.decryptCommonString(key, it.encOtpAuthUri)
                 }
                 val decryptedUser = SecretService.decryptCommonString(key, credential.user)
-                val packedPasskey = PasskeyService.packPasskey(key, credential, decryptedUser)
+                val packedPasskey = PasskeyService.packPasskey(key, credential)
                 val pinned = credential.pinned
 
                 val decryptedExportableCredential = DecryptedExportableCredential(
@@ -218,7 +218,7 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
                     SecretService.decryptCommonString(key, it.encOtpAuthUri)
                 }
                 val decryptedUser = SecretService.decryptCommonString(key, credential.user)
-                val packedPasskey = PasskeyService.packPasskey(key, credential, decryptedUser)
+                val packedPasskey = PasskeyService.packPasskey(key, credential)
 
                 val shortPlainCredential = PlainShareableCredential(
                     credential.uid?.toBase64String(),

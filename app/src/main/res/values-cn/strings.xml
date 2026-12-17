@@ -1078,10 +1078,8 @@
     <string name="passkey_auth_select_credential">选择用于 %1$s 通行密钥登录的凭据</string>
     <string name="passkey_auth_no_matching_credential">未找到与 %1$s 匹配的通行密钥</string>
     <string name="configure_passkey">配置通行密钥</string>
-    <string name="passkey_config_explanation">在此处您可以查看通行密钥详情并更改用户名和显示名称。您还可以查看公钥和私钥——请像对待密码一样谨慎保管它们。</string>
+    <string name="passkey_config_explanation">在此处您可以查看通行密钥详情。您还可以查看公钥和私钥——请像对待密码一样谨慎保管它们。</string>
     <string name="passkey_rp_id">依赖方 (rpId)</string>
-    <string name="passkey_user_name">用户名</string>
-    <string name="passkey_user_display_name">显示名称</string>
     <string name="passkey_user_id">用户 ID</string>
     <string name="passkey_credential_id">凭据 ID</string>
     <string name="passkey_public_key">公钥 (PEM)</string>

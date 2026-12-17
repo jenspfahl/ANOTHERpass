@@ -175,7 +175,7 @@ class ImportCredentialsActivity : SecureActivity() {
         val encWebsite = SecretService.encryptCommonString(key, record.url ?: "")
         val encExpiresAt = SecretService.encryptLong(key, record.expiresAt?.time ?: 0L)
         val otpAuthUri = record.otpAuth?.let { SecretService.encryptCommonString(key, it) }
-        val passkeyData = PasskeyService.createPasskeyDataFromImport(key, record.passkey, record.userName ?: "")
+        val passkeyData = PasskeyService.createPasskeyDataFromImport(key, record.passkey)
 
         val allowedLabelCountFromOutside = max(0, Constants.MAX_LABELS_PER_CREDENTIAL - labelNames.size)
 
