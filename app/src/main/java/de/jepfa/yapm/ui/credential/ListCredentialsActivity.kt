@@ -950,6 +950,9 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                 }
             }
         }
+        if (!Session.isDenied() && !credentialViewModel.allCredentials.hasActiveObservers()) {
+            refreshCredentials()
+        }
         updateSearchFieldWithAutofillSuggestion(intent, refreshCredentials = true)
 
         val navMenuAlwaysCollapsed = PreferenceService.getAsBool(
@@ -1259,7 +1262,11 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                         // Wait until searchItem is available (onPrepareOptionsMenu) so search and snackbar run once
                         if (startSearchFor(creationOptions.rp.name, true)) {
                             intent.action = null // one shot, don't trigger again
-                            listCredentialAdapter?.notifyDataSetChanged()
+                            if (refreshCredentials || !credentialViewModel.allCredentials.hasActiveObservers()) {
+                                refreshCredentials()
+                            } else {
+                                listCredentialAdapter?.notifyDataSetChanged()
+                            }
 
                             showPasskeySnackbar(
                                 "Select the credential for ${creationOptions.rp.name} to add the passkey to or create a new credential first",
@@ -1293,7 +1300,11 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                         // Wait until searchItem is available (onPrepareOptionsMenu) so search and snackbar run once
                         if (startSearchFor(searchQuery, true)) {
                             intent.action = null // one shot, don't trigger again
-                            listCredentialAdapter?.notifyDataSetChanged()
+                            if (refreshCredentials || !credentialViewModel.allCredentials.hasActiveObservers()) {
+                                refreshCredentials()
+                            } else {
+                                listCredentialAdapter?.notifyDataSetChanged()
+                            }
 
                             showPasskeySnackbar(
                                 getString(R.string.passkey_auth_select_credential, requestOptions.rpId),
