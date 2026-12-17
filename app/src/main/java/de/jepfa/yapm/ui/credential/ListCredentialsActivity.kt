@@ -495,9 +495,9 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
 
         val quickSearch = PreferenceService.getAsBool(PreferenceService.PREF_QUICK_SEARCH_ON_FAB, this)
 
-        if (quickSearch) {
+        if (quickSearch && !isInPasskeyCreateMode() && !isInPasskeyAuthMode()) {
             fab.setImageResource(R.drawable.ic_search_white_24dp)
-            updateQuickSearchOnFab(quickSearch)
+            updateQuickSearchOnFab(true)
         }
 
         listCredentialAdapter = ListCredentialAdapter(this, recyclerView)
@@ -516,7 +516,8 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                 toggle.isDrawerIndicatorEnabled = false
                 toggle.setHomeAsUpIndicator(R.drawable.ic_baseline_arrow_back_24_white)
             }
-            else if (PreferenceService.getAsBool(PreferenceService.PREF_QUICK_SEARCH_ON_FAB, this)) {
+            else if (PreferenceService.getAsBool(PreferenceService.PREF_QUICK_SEARCH_ON_FAB, this)
+                && !isInPasskeyCreateMode() && !isInPasskeyAuthMode()) {
                 fab.setImageResource(R.drawable.ic_search_white_24dp)
                 updateQuickSearchOnFab(true)
             }
@@ -1298,6 +1299,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                                 getString(R.string.passkey_auth_select_credential, requestOptions.rpId),
                             ) {
                                 pendingPasskeyAuth = null
+                                Session.lock()
                                 setResult(RESULT_CANCELED)
                                 finish()
                             }
@@ -1433,7 +1435,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             clientDataHash
         ).toString()
 
-        toastText(this@ListCredentialsActivity, responseJsonString)
+        toastText(this@ListCredentialsActivity, getString(R.string.passkey_registered, creationOptions.rp.name))
         Log.d("PK", responseJsonString)
 
 

@@ -1087,6 +1087,7 @@
     <string name="passkey_private_key_masked">********************************</string>
     <string name="passkey_remove_config_title">移除通行密钥</string>
     <string name="passkey_remove_config_message">确定要从“%1$s”移除通行密钥吗？</string>
+    <string name="passkey_registered">已成功注册“%1$s”的通行密钥。</string>
     <string name="passkey_cannot_load_config">无法加载通行密钥配置</string>
     <string name="passkey_config_headline">通行密钥导出 (CXF)</string>
     <string name="passkey_exported_desc">此二维码包含 FIDO 凭据交换格式 (CXF) 数据，其中包含用于身份验证的全部信息（包括未加密的私钥）。请妥善保管。</string>

@@ -1053,6 +1053,7 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
     <string name="passkey_private_key_masked">********************************</string>
     <string name="passkey_remove_config_title">Passkey verwijderen</string>
     <string name="passkey_remove_config_message">Weet je zeker dat je de passkey van \'%1$s\' wilt verwijderen?</string>
+    <string name="passkey_registered">Passkey voor \'%1$s\' succesvol geregistreerd.</string>
     <string name="passkey_cannot_load_config">Kan passkey-configuratie niet laden</string>
     <string name="passkey_config_headline">Passkey-export (CXF)</string>
     <string name="passkey_exported_desc">Deze QR-code bevat het FIDO Credential Exchange Format (CXF) met alle gegevens die nodig zijn om te verifiëren, inclusief de onversleutelde privésleutel. Ga er zorgvuldig mee om.</string>

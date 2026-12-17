@@ -1093,6 +1093,7 @@
     <string name="passkey_private_key_masked">********************************</string>
     <string name="passkey_remove_config_title">Remove Passkey</string>
     <string name="passkey_remove_config_message">Do you really want to remove the passkey from \'%1$s\'?</string>
+    <string name="passkey_registered">Passkey for \'%1$s\' successfully registered.</string>
     <string name="passkey_cannot_load_config">Cannot load passkey configuration</string>
     <string name="passkey_config_headline">Passkey export (CXF)</string>
     <string name="passkey_exported_desc">This QR code contains the FIDO Credential Exchange Format (CXF) payload with all data needed to authenticate, including the unencrypted private key. Handle it carefully.</string>

@@ -1084,6 +1084,7 @@
     <string name="passkey_private_key_masked">********************************</string>
     <string name="passkey_remove_config_title">Passkey entfernen</string>
     <string name="passkey_remove_config_message">Möchtest du den Passkey von \'%1$s\' wirklich entfernen?</string>
+    <string name="passkey_registered">Passkey für \'%1$s\' erfolgreich registriert.</string>
     <string name="passkey_cannot_load_config">Passkey-Konfiguration kann nicht geladen werden</string>
     <string name="passkey_config_headline">Passkey-Export (CXF)</string>
     <string name="passkey_exported_desc">Dieser QR-Code enthält die FIDO Credential Exchange Format (CXF)-Daten mit allen zur Anmeldung nötigen Informationen einschließlich des unverschlüsselten privaten Schlüssels. Bitte sorgsam behandeln.</string>
