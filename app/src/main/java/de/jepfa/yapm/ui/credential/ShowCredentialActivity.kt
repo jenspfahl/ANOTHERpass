@@ -34,6 +34,7 @@ import de.jepfa.yapm.model.secret.Password
 import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.model.session.Session
 import de.jepfa.yapm.service.PreferenceService
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.PreferenceService.PREF_ENABLE_COPY_PASSWORD
 import de.jepfa.yapm.service.PreferenceService.PREF_ENABLE_OVERLAY_FEATURE
 import de.jepfa.yapm.service.PreferenceService.PREF_MASK_PASSWORD
@@ -83,6 +84,8 @@ class ShowCredentialActivity : SecureActivity() {
     private lateinit var userTextView: TextView
     private lateinit var websiteTextView: TextView
     private lateinit var expiresAtTextView: TextView
+    private lateinit var passkeyView: LinearLayout
+    private lateinit var passkeyRpIdTextView: TextView
     private lateinit var additionalInfoTextView: TextView
     private lateinit var expandAdditionalInfoImageView: ImageView
     private var optionsMenu: Menu? = null
@@ -127,6 +130,8 @@ class ShowCredentialActivity : SecureActivity() {
         userTextView = findViewById(R.id.user)
         websiteTextView = findViewById(R.id.website)
         expiresAtTextView = findViewById(R.id.expires_at)
+        passkeyView = findViewById(R.id.passkey_view)
+        passkeyRpIdTextView = findViewById(R.id.passkey_rp_id)
 
         additionalInfoTextView = findViewById(R.id.additional_info)
         val additionalInfoScrollView = findViewById<ScrollView>(R.id.additional_info_scroll_view)
@@ -182,7 +187,8 @@ class ShowCredentialActivity : SecureActivity() {
 
                 }
             },
-            masked = PreferenceService.getAsBool(PREF_MASK_PASSWORD, this))
+            masked = PreferenceService.getAsBool(PREF_MASK_PASSWORD, this),
+            collapseWhenHidden = true)
 
 
         if (mode != Mode.NORMAL) {
@@ -650,29 +656,20 @@ class ShowCredentialActivity : SecureActivity() {
                 }
             }
 
-            val userImageView: ImageView = findViewById(R.id.user_image)
-            if (user.isEmpty()) {
-                userImageView.visibility = View.GONE
-                userTextView.visibility = View.GONE
-            }
-            else {
-                userImageView.visibility = View.VISIBLE
-                userTextView.visibility = View.VISIBLE
-            }
+            val userView: View = findViewById(R.id.user_view)
+            userView.visibility = if (user.isEmpty()) View.GONE else View.VISIBLE
             userTextView.text = user
 
-            val websiteImageView: ImageView = findViewById(R.id.website_image)
+            val websiteView: View = findViewById(R.id.website_view)
             websiteTextView.text = website
             if (website.isEmpty()) {
-                websiteImageView.visibility = View.GONE
-                websiteTextView.visibility = View.GONE
+                websiteView.visibility = View.GONE
             } else {
-                websiteImageView.visibility = View.VISIBLE
-                websiteTextView.visibility = View.VISIBLE
+                websiteView.visibility = View.VISIBLE
                 linkify(websiteTextView)
             }
 
-            val expiresAtImageView: ImageView = findViewById(R.id.expires_at_image)
+            val expiresAtView: View = findViewById(R.id.expires_at_view)
             if (expiresAt != null && expiresAt > 0) {
                 val expiryDate = Date(expiresAt)
                 if (!credentialExpired) {
@@ -690,11 +687,18 @@ class ShowCredentialActivity : SecureActivity() {
                     defaultTextColor = expiresAtTextView.textColors
                     expiresAtTextView.setTextColor(getColor(R.color.Red))
                 }
-                expiresAtImageView.visibility = View.VISIBLE
-                expiresAtTextView.visibility = View.VISIBLE
+                expiresAtView.visibility = View.VISIBLE
             } else {
-                expiresAtImageView.visibility = View.GONE
-                expiresAtTextView.visibility = View.GONE
+                expiresAtView.visibility = View.GONE
+            }
+
+            val passkeyConfig = PasskeyService.decryptPasskeyConfig(key, credential)
+            if (passkeyConfig != null) {
+                passkeyRpIdTextView.text = passkeyConfig.rpId
+                passkeyView.visibility = View.VISIBLE
+            } else {
+                passkeyRpIdTextView.text = ""
+                passkeyView.visibility = View.GONE
             }
 
             additionalInfoTextView.text = additionalInfo

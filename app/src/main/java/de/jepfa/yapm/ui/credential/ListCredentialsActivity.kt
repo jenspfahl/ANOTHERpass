@@ -164,11 +164,8 @@ import de.jepfa.yapm.util.PermissionChecker.verifyNotificationPermissions
 import de.jepfa.yapm.util.SEARCH_COMMAND_END
 import de.jepfa.yapm.util.SearchCommand
 import de.jepfa.yapm.util.addFormattedLine
-import de.jepfa.yapm.util.coseEncode
 import de.jepfa.yapm.util.createAndAddLabelChip
 import de.jepfa.yapm.util.dateTimeToNiceString
-import de.jepfa.yapm.util.sha256
-import de.jepfa.yapm.util.toBase64StringUrlSafe
 import de.jepfa.yapm.util.toastText
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.RequestConnectionPoint
@@ -177,11 +174,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.future.asCompletableFuture
 import kotlinx.coroutines.launch
 import org.json.JSONObject
-import java.math.BigInteger
 import java.security.KeyPair
-import java.security.MessageDigest
-import java.security.PublicKey
-import java.security.interfaces.ECPublicKey
 import java.util.UUID
 
 

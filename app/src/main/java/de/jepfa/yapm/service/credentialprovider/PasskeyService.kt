@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
@@ -19,17 +20,23 @@ import androidx.credentials.webauthn.FidoPublicKeyCredential
 import androidx.credentials.webauthn.PublicKeyCredentialCreationOptions
 import androidx.credentials.webauthn.PublicKeyCredentialRequestOptions
 import com.google.gson.JsonParser
+import de.jepfa.yapm.R
 import de.jepfa.yapm.model.encrypted.EncCredential
+import de.jepfa.yapm.model.encrypted.PasskeyData
 import de.jepfa.yapm.model.passkey.PasskeyConfig
 import de.jepfa.yapm.model.passkey.PasskeyKeyPair
 import de.jepfa.yapm.model.secret.Key
 import de.jepfa.yapm.model.secret.SecretKeyHolder
+import de.jepfa.yapm.service.secret.AndroidKey
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.SecureActivity
 import de.jepfa.yapm.ui.YapmApp
+import de.jepfa.yapm.ui.nfc.NfcActivity
 import de.jepfa.yapm.ui.passkey.PasskeyAuthActivity
+import de.jepfa.yapm.ui.qrcode.QrCodeActivity
 import de.jepfa.yapm.util.Constants
 import de.jepfa.yapm.util.coseEncode
+import de.jepfa.yapm.util.putEncryptedExtra
 import de.jepfa.yapm.util.sha256
 import de.jepfa.yapm.util.toBase64StringUrlSafe
 import org.json.JSONObject
@@ -37,7 +44,6 @@ import java.security.KeyPair
 import java.security.PrivateKey
 import java.security.Signature
 import java.security.interfaces.ECPublicKey
-import java.util.Base64
 
 object PasskeyService {
 
@@ -315,11 +321,131 @@ object PasskeyService {
     }
 
     private fun normalizeBase64Url(encoded: String): String {
-        val normalizedInput = encoded.replace('+', '-').replace('/', '_').trimEnd('=')
+        return PasskeyConfig.normalizeBase64Url(encoded)
+    }
+
+    fun buildCxfJson(
+        key: SecretKeyHolder,
+        credential: EncCredential,
+        passkeyConfigOverride: PasskeyConfig? = null,
+    ): Pair<PasskeyConfig, String>? {
+        val config = passkeyConfigOverride ?: decryptPasskeyConfig(key, credential) ?: return null
+        val passkeyKeyPair = decryptPasskeyKeyPair(key, credential)
         return try {
-            PasskeyConfig.encodeUrlSafeBase64(Base64.getUrlDecoder().decode(normalizedInput))
-        } catch (_: Exception) {
-            normalizedInput
+            if (passkeyKeyPair == null) {
+                return null
+            }
+            val credentialName = SecretService.decryptCommonString(key, credential.name)
+            val website = SecretService.decryptCommonString(key, credential.website)
+            val cxfJson = config.toCxfJsonString(
+                keyPair = passkeyKeyPair.keyPair,
+                itemTitle = credentialName,
+                website = website,
+            )
+            config to cxfJson
+        } finally {
+            passkeyKeyPair?.clear()
+        }
+    }
+
+    fun createCxfQrCodeIntent(
+        context: Context,
+        key: SecretKeyHolder,
+        credential: EncCredential,
+        passkeyConfigOverride: PasskeyConfig? = null,
+    ): Intent? {
+        val (config, cxfJson) = buildCxfJson(key, credential, passkeyConfigOverride) ?: return null
+
+        val tempKey = SecretService.getAndroidSecretKey(AndroidKey.ALIAS_KEY_TRANSPORT, context)
+        val encHead = SecretService.encryptCommonString(tempKey, context.getString(R.string.passkey_config_headline))
+        val encSub = SecretService.encryptCommonString(tempKey, context.getString(R.string.passkey_exported_desc))
+        val encQrcHeader = SecretService.encryptCommonString(tempKey, "${config.rpId} (${config.userName})")
+        val encQrc = SecretService.encryptCommonString(tempKey, cxfJson)
+
+        val qrIntent = Intent(context, QrCodeActivity::class.java)
+        credential.id?.let { qrIntent.putExtra(EncCredential.EXTRA_CREDENTIAL_ID, it) }
+        qrIntent.putEncryptedExtra(QrCodeActivity.EXTRA_HEADLINE, encHead)
+        qrIntent.putEncryptedExtra(QrCodeActivity.EXTRA_SUBTEXT, encSub)
+        qrIntent.putEncryptedExtra(QrCodeActivity.EXTRA_QRCODE_HEADER, encQrcHeader)
+        qrIntent.putEncryptedExtra(QrCodeActivity.EXTRA_QRCODE, encQrc)
+        qrIntent.putExtra(QrCodeActivity.EXTRA_COLOR, Color.RED)
+        qrIntent.putExtra(NfcActivity.EXTRA_WITH_APP_RECORD, true)
+        return qrIntent
+    }
+
+    fun exportPasskeyAsCxf(
+        key: SecretKeyHolder,
+        credential: EncCredential,
+    ): String? {
+        if (credential.passkeyData == null) {
+            return null
+        }
+        return buildCxfJson(key, credential)?.second
+    }
+
+    fun packPasskey(
+        key: SecretKeyHolder,
+        credential: EncCredential,
+        fallbackUserName: String,
+    ): String? {
+        if (credential.passkeyData == null) {
+            return null
+        }
+        val config = decryptPasskeyConfig(key, credential) ?: return null
+        val passkeyKeyPair = decryptPasskeyKeyPair(key, credential)
+        return try {
+            if (passkeyKeyPair == null) {
+                return null
+            }
+            config.toPackedString(passkeyKeyPair.keyPair, fallbackUserName)
+        } finally {
+            passkeyKeyPair?.clear()
+        }
+    }
+
+    fun createPasskeyDataFromPacked(
+        key: SecretKeyHolder,
+        packed: String?,
+        fallbackUserName: String,
+    ): PasskeyData? {
+        val (config, passkeyKeyPair) = PasskeyConfig.fromPackedString(packed, fallbackUserName) ?: return null
+        return encryptPasskeyConfigAndKeyPair(key, config, passkeyKeyPair)
+    }
+
+    fun createPasskeyDataFromCxf(
+        key: SecretKeyHolder,
+        cxfJson: String?,
+        fallbackUserName: String = "",
+    ): PasskeyData? {
+        val (config, passkeyKeyPair) = PasskeyConfig.fromCxfJsonString(cxfJson, fallbackUserName) ?: return null
+        return encryptPasskeyConfigAndKeyPair(key, config, passkeyKeyPair)
+    }
+
+    fun createPasskeyDataFromImport(
+        key: SecretKeyHolder,
+        rawPasskey: String?,
+        fallbackUserName: String = "",
+    ): PasskeyData? {
+        if (rawPasskey.isNullOrBlank()) {
+            return null
+        }
+        return if (rawPasskey.trimStart().startsWith("{")) {
+            createPasskeyDataFromCxf(key, rawPasskey, fallbackUserName)
+        } else {
+            createPasskeyDataFromPacked(key, rawPasskey, fallbackUserName)
+        }
+    }
+
+    private fun encryptPasskeyConfigAndKeyPair(
+        key: SecretKeyHolder,
+        config: PasskeyConfig,
+        passkeyKeyPair: PasskeyKeyPair,
+    ): PasskeyData {
+        return try {
+            val json = config.toJsonString(passkeyKeyPair.keyPair)
+            PasskeyData(SecretService.encryptCommonString(key, json))
+        } finally {
+            passkeyKeyPair.clear()
         }
     }
 

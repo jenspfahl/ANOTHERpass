@@ -333,6 +333,7 @@
     <string name="export_enc_credential_record">导出整个加密的凭据记录</string>
     <string name="export_plain_credential_record">导出明文凭据以共享</string>
     <string name="export_otp_config">导出一次性密码配置</string>
+    <string name="export_passkey_config">导出通行密钥 (CXF)</string>
     <string name="head_export_plain_passwd">"\'%1$s\' 的明文密码</string>
     <string name="sub_export_plain_passwd">妥善保管此二维码，因为它包含真实的明文密码！</string>
     <string name="head_export_enc_credential_record">"\'%1$s\' 的加密凭据记录 (ECR)</string>
@@ -1076,4 +1077,25 @@
     <string name="action_select_passkey_title">在 ANOTHERpass 中选择通行密钥</string>
     <string name="passkey_auth_select_credential">选择用于 %1$s 通行密钥登录的凭据</string>
     <string name="passkey_auth_no_matching_credential">未找到与 %1$s 匹配的通行密钥</string>
+    <string name="configure_passkey">配置通行密钥</string>
+    <string name="passkey_config_explanation">在此处您可以查看通行密钥详情并更改用户名和显示名称。您还可以查看公钥和私钥——请像对待密码一样谨慎保管它们。</string>
+    <string name="passkey_rp_id">依赖方 (rpId)</string>
+    <string name="passkey_user_name">用户名</string>
+    <string name="passkey_user_display_name">显示名称</string>
+    <string name="passkey_user_id">用户 ID</string>
+    <string name="passkey_credential_id">凭据 ID</string>
+    <string name="passkey_public_key">公钥 (PEM)</string>
+    <string name="passkey_private_key">私钥 (PKCS#8 PEM)</string>
+    <string name="passkey_private_key_masked">********************************</string>
+    <string name="passkey_remove_config_title">移除通行密钥</string>
+    <string name="passkey_remove_config_message">确定要从“%1$s”移除通行密钥吗？</string>
+    <string name="passkey_cannot_load_config">无法加载通行密钥配置</string>
+    <string name="passkey_config_headline">通行密钥导出 (CXF)</string>
+    <string name="passkey_exported_desc">此二维码包含 FIDO 凭据交换格式 (CXF) 数据，其中包含用于身份验证的全部信息（包括未加密的私钥）。请妥善保管。</string>
+    <string name="passkey_export_cxf_file">保存 CXF 文件</string>
+    <string name="passkey_share_cxf">分享 CXF</string>
+    <string name="passkey_copy_cxf">复制 CXF</string>
+    <string name="passkey_cxf_file_saved">CXF 文件已保存</string>
+    <string name="passkey_cxf_file_save_failed">无法保存 CXF 文件</string>
+    <string name="passkey_export_cxf_file_warning">这将导出包含未加密私钥的 FIDO 凭据交换格式 (CXF) JSON 数据，请妥善处理、保存和传输。</string>
 </resources>

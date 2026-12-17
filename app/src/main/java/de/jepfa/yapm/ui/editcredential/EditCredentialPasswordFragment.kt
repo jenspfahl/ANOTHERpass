@@ -19,8 +19,10 @@ import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.encrypted.EncCredential
 import de.jepfa.yapm.model.encrypted.EncCredential.Companion.EXTRA_CREDENTIAL_OTP_DATA
+import de.jepfa.yapm.model.encrypted.EncCredential.Companion.EXTRA_CREDENTIAL_PASSKEY_DATA
 import de.jepfa.yapm.model.encrypted.Encrypted
 import de.jepfa.yapm.model.encrypted.OtpData
+import de.jepfa.yapm.model.encrypted.PasskeyData
 import de.jepfa.yapm.model.secret.Key
 import de.jepfa.yapm.model.secret.Password
 import de.jepfa.yapm.model.secret.SecretKeyHolder
@@ -41,6 +43,7 @@ import de.jepfa.yapm.service.secretgenerator.pin.PinGeneratorSpec
 import de.jepfa.yapm.ui.SecureFragment
 import de.jepfa.yapm.ui.credential.ConfigOtpActivity
 import de.jepfa.yapm.ui.credential.DeobfuscationDialog
+import de.jepfa.yapm.ui.passkey.ConfigPasskeyActivity
 import de.jepfa.yapm.usecase.credential.ShowPasswordStrengthUseCase
 import de.jepfa.yapm.usecase.vault.LockVaultUseCase
 import de.jepfa.yapm.util.ClipboardUtil
@@ -67,6 +70,16 @@ class EditCredentialPasswordFragment : SecureFragment() {
                 else {
                     currentCredential.otpData = OtpData(encOtpData)
                 }
+            }
+            val encPasskeyData = result.data?.getEncryptedExtra(EXTRA_CREDENTIAL_PASSKEY_DATA)
+            if (encPasskeyData != null) {
+                if (encPasskeyData.isEmpty()) {
+                    currentCredential.passkeyData = null
+                }
+                else {
+                    currentCredential.passkeyData = PasskeyData(encPasskeyData)
+                }
+                editCredentialActivity.invalidateOptionsMenu()
             }
         }
     }
@@ -588,6 +601,14 @@ class EditCredentialPasswordFragment : SecureFragment() {
 
             return true
         }
+        if (id == R.id.menu_configure_passkey) {
+            if (currentCredential.passkeyData != null) {
+                val intent = Intent(editCredentialActivity, ConfigPasskeyActivity::class.java)
+                currentCredential.applyExtras(intent)
+                startForResult.launch(intent)
+            }
+            return true
+        }
         if (id == R.id.menu_detach_credential) {
 
             masterSecretKey?.let{ key ->
@@ -736,6 +757,9 @@ class EditCredentialPasswordFragment : SecureFragment() {
         if (inAutofillMode || !enableOverlayFeature) {
             menu.findItem(R.id.menu_detach_credential)?.isVisible = false
         }
+
+        val hasPasskey = editCredentialActivity.current?.passkeyData != null
+        menu.findItem(R.id.menu_configure_passkey)?.isVisible = hasPasskey
 
         updateObfuscationMenuItems(editCredentialActivity.current)
         updateRestoreLastPasswordMenuItems(editCredentialActivity.current)

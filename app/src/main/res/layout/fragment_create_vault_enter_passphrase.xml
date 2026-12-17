@@ -63,7 +63,7 @@
                         <TextView
                             android:id="@+id/button_seed_manually"
                             android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
+                            android:layout_height="wrap_content"
                             android:layout_marginTop="16dp"
                             android:layout_marginBottom="32dp"
                             android:textAlignment="center"

@@ -8,6 +8,7 @@ import de.jepfa.yapm.model.encrypted.TimeData
 import de.jepfa.yapm.model.otp.OtpConfig.Companion.createFromPacked
 import de.jepfa.yapm.model.secret.Password
 import de.jepfa.yapm.model.secret.SecretKeyHolder
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.util.DebugInfo
 import de.jepfa.yapm.util.toUUIDFromBase64String
@@ -20,7 +21,8 @@ data class PlainShareableCredential(val ui: String?, // uid
                                     val p: Password, // password
                                     val w: String, // website
                                     val e: Long?, // Date.getTime()
-                                    val o: String? // shortened OTP
+                                    val o: String?, // shortened OTP
+                                    val pk: String? = null // packed passkey
 ) {
     fun toEncCredential(key: SecretKeyHolder): EncCredential {
         val encName = SecretService.encryptCommonString(key, n)
@@ -31,6 +33,7 @@ data class PlainShareableCredential(val ui: String?, // uid
         val encExpiresAt = if (e != null) SecretService.encryptLong(key, e) else SecretService.encryptLong(key, 0L)
         val encLabels = SecretService.encryptCommonString(key, "")
         val encOtpAuthUri = createFromPacked(o, n, u)?.let {  SecretService.encryptCommonString(key, it.toString()) }
+        val passkeyData = PasskeyService.createPasskeyDataFromPacked(key, pk, u)
 
         p.clear()
         return EncCredential(
@@ -52,7 +55,7 @@ data class PlainShareableCredential(val ui: String?, // uid
                 encExpiresAt,
             ),
             if (encOtpAuthUri != null) OtpData(encOtpAuthUri) else null,
-            null,
+            passkeyData,
             false,
         )
     }
@@ -67,6 +70,7 @@ data class PlainShareableCredential(val ui: String?, // uid
         const val ATTRIB_WEBSITE = "w"
         const val ATTRIB_EXPIRES_AT = "e"
         const val ATTRIB_OTP = "o"
+        const val ATTRIB_PASSKEY = "pk"
 
         fun fromJson(json: JsonElement): PlainShareableCredential? {
             try {
@@ -80,6 +84,7 @@ data class PlainShareableCredential(val ui: String?, // uid
                     jsonObject.get(ATTRIB_WEBSITE).asString,
                     jsonObject.get(ATTRIB_EXPIRES_AT)?.asLong,
                     jsonObject.get(ATTRIB_OTP)?.asString,
+                    jsonObject.get(ATTRIB_PASSKEY)?.asString,
                 )
             } catch (e: Exception) {
                 DebugInfo.logException("PCR", "cannot parse json container", e)

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menu_export_passkey"
+        android:icon="@drawable/ic_baseline_qr_code_24_white"
+        android:title="@string/action_export"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/menu_delete_passkey"
+        android:icon="@drawable/ic_baseline_delete_24_white"
+        android:title="@string/passkey_remove_config_title"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/menu_export_passkey_cxf_file"
+        android:title="@string/passkey_export_cxf_file"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_share_passkey_cxf"
+        android:title="@string/passkey_share_cxf"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_copy_passkey_cxf"
+        android:title="@string/passkey_copy_cxf"
+        app:showAsAction="never" />
+</menu>

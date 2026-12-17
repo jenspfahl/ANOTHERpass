@@ -338,6 +338,7 @@
     <string name="export_enc_credential_record">Export whole encrypted credential</string>
     <string name="export_plain_credential_record">Export plain credential to share</string>
     <string name="export_otp_config">Export One-Time-Password configuration</string>
+    <string name="export_passkey_config">Export Passkey (CXF)</string>
     <string name="head_export_plain_passwd">"The plain password of '%1$s'</string>
     <string name="sub_export_plain_passwd">Keep this QR code safe since it contains a real plain password!</string>
     <string name="head_export_enc_credential_record">"Encrypted Credential Record (ECR) of '%1$s'</string>
@@ -1082,5 +1083,26 @@
     <string name="action_select_passkey_title">Select passkey in ANOTHERpass</string>
     <string name="passkey_auth_select_credential">Select the credential for %1$s to sign in with passkey</string>
     <string name="passkey_auth_no_matching_credential">No matching passkey found for %1$s</string>
+    <string name="configure_passkey">Configure Passkey</string>
+    <string name="passkey_config_explanation">Here you can inspect the passkey details and change the user name and display name. You can also view the public and private key — treat them like a password.</string>
+    <string name="passkey_rp_id">Relying Party (rpId)</string>
+    <string name="passkey_user_name">User Name</string>
+    <string name="passkey_user_display_name">Display Name</string>
+    <string name="passkey_user_id">User ID</string>
+    <string name="passkey_credential_id">Credential ID</string>
+    <string name="passkey_public_key">Public Key (PEM)</string>
+    <string name="passkey_private_key">Private Key (PKCS#8 PEM)</string>
+    <string name="passkey_private_key_masked">********************************</string>
+    <string name="passkey_remove_config_title">Remove Passkey</string>
+    <string name="passkey_remove_config_message">Do you really want to remove the passkey from \'%1$s\'?</string>
+    <string name="passkey_cannot_load_config">Cannot load passkey configuration</string>
+    <string name="passkey_config_headline">Passkey export (CXF)</string>
+    <string name="passkey_exported_desc">This QR code contains the FIDO Credential Exchange Format (CXF) payload with all data needed to authenticate, including the unencrypted private key. Handle it carefully.</string>
+    <string name="passkey_export_cxf_file">Save CXF file</string>
+    <string name="passkey_share_cxf">Share CXF</string>
+    <string name="passkey_copy_cxf">Copy CXF</string>
+    <string name="passkey_cxf_file_saved">CXF file saved</string>
+    <string name="passkey_cxf_file_save_failed">Could not save CXF file</string>
+    <string name="passkey_export_cxf_file_warning">This exports the FIDO Credential Exchange Format (CXF) JSON payload including the unencrypted private key. Handle, store, and transfer it carefully.</string>
 
 </resources>

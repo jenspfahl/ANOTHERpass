@@ -330,6 +330,7 @@
     <string name="export_enc_credential_record">Exportiere Zugangsdaten verschlüsselt</string>
     <string name="export_plain_credential_record">Exportiere Zugangsdaten zum Teilen</string>
     <string name="export_otp_config">Exportiere Einmalpasswort-Konfiguration</string>
+    <string name="export_passkey_config">Exportiere Passkey (CXF)</string>
     <string name="head_export_plain_passwd">Das Zugangsdaten-Passwort von \'%1$s\'</string>
     <string name="sub_export_plain_passwd">Bewahre diesen QR-Code sicher auf, da es ein echtes Passwort enthält!</string>
     <string name="head_export_enc_credential_record">Verschlüsselte Zugangsdaten für \'%1$s\'</string>
@@ -1073,5 +1074,26 @@
     <string name="action_select_passkey_title">Passkey in ANOTHERpass auswählen</string>
     <string name="passkey_auth_select_credential">Wähle den Eintrag für %1$s zum Anmelden mit Passkey aus</string>
     <string name="passkey_auth_no_matching_credential">Kein passender Passkey für %1$s gefunden</string>
+    <string name="configure_passkey">Passkey konfigurieren</string>
+    <string name="passkey_config_explanation">Hier kannst du die Passkey-Details einsehen sowie den Benutzernamen und Anzeigenamen ändern. Du kannst auch den öffentlichen und privaten Schlüssel anzeigen — behandle sie wie ein Passwort.</string>
+    <string name="passkey_rp_id">Relying Party (rpId)</string>
+    <string name="passkey_user_name">Benutzername</string>
+    <string name="passkey_user_display_name">Anzeigename</string>
+    <string name="passkey_user_id">Benutzer-ID</string>
+    <string name="passkey_credential_id">Passkey-ID</string>
+    <string name="passkey_public_key">Öffentlicher Schlüssel (PEM)</string>
+    <string name="passkey_private_key">Privater Schlüssel (PKCS#8 PEM)</string>
+    <string name="passkey_private_key_masked">********************************</string>
+    <string name="passkey_remove_config_title">Passkey entfernen</string>
+    <string name="passkey_remove_config_message">Möchtest du den Passkey von \'%1$s\' wirklich entfernen?</string>
+    <string name="passkey_cannot_load_config">Passkey-Konfiguration kann nicht geladen werden</string>
+    <string name="passkey_config_headline">Passkey-Export (CXF)</string>
+    <string name="passkey_exported_desc">Dieser QR-Code enthält die FIDO Credential Exchange Format (CXF)-Daten mit allen zur Anmeldung nötigen Informationen einschließlich des unverschlüsselten privaten Schlüssels. Bitte sorgsam behandeln.</string>
+    <string name="passkey_export_cxf_file">CXF-Datei speichern</string>
+    <string name="passkey_share_cxf">CXF teilen</string>
+    <string name="passkey_copy_cxf">CXF kopieren</string>
+    <string name="passkey_cxf_file_saved">CXF-Datei gespeichert</string>
+    <string name="passkey_cxf_file_save_failed">CXF-Datei konnte nicht gespeichert werden</string>
+    <string name="passkey_export_cxf_file_warning">Hierbei werden die FIDO Credential Exchange Format (CXF)-JSON-Daten einschließlich des unverschlüsselten privaten Schlüssels exportiert. Bitte sorgsam behandeln, aufbewahren und übertragen.</string>
 
 </resources>

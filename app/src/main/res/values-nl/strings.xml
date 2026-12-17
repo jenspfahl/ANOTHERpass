@@ -321,6 +321,7 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="export_enc_credential_record">Exportreferenties versleuteld</string>
   <string name="export_plain_credential_record">Exporteer inloggegevens voor delen</string>
   <string name="export_otp_config">Export One-Time-Password configuration</string>
+  <string name="export_passkey_config">Passkey exporteren (CXF)</string>
   <string name="head_export_plain_passwd">Het referentiewachtwoord van \'%1$s\'</string>
   <string name="sub_export_plain_passwd">Bewaar deze QR-code goed, want deze bevat een echt wachtwoord!</string>
   <string name="head_export_enc_credential_record">Gecodeerde inloggegevens voor \'%1$s\'</string>
@@ -1042,5 +1043,26 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
     <string name="action_select_passkey_title">Passkey kiezen in ANOTHERpass</string>
     <string name="passkey_auth_select_credential">Selecteer het item voor %1$s om in te loggen met passkey</string>
     <string name="passkey_auth_no_matching_credential">Geen overeenkomende passkey gevonden voor %1$s</string>
+    <string name="configure_passkey">Passkey configureren</string>
+    <string name="passkey_config_explanation">Hier kun je de passkey-gegevens bekijken en de gebruikersnaam en weergavenaam wijzigen. Je kunt ook de publieke en privésleutel bekijken — behandel deze als een wachtwoord.</string>
+    <string name="passkey_rp_id">Relying Party (rpId)</string>
+    <string name="passkey_user_name">Gebruikersnaam</string>
+    <string name="passkey_user_display_name">Weergavenaam</string>
+    <string name="passkey_user_id">Gebruikers-ID</string>
+    <string name="passkey_credential_id">Credential-ID</string>
+    <string name="passkey_public_key">Publieke sleutel (PEM)</string>
+    <string name="passkey_private_key">Privésleutel (PKCS#8 PEM)</string>
+    <string name="passkey_private_key_masked">********************************</string>
+    <string name="passkey_remove_config_title">Passkey verwijderen</string>
+    <string name="passkey_remove_config_message">Weet je zeker dat je de passkey van \'%1$s\' wilt verwijderen?</string>
+    <string name="passkey_cannot_load_config">Kan passkey-configuratie niet laden</string>
+    <string name="passkey_config_headline">Passkey-export (CXF)</string>
+    <string name="passkey_exported_desc">Deze QR-code bevat het FIDO Credential Exchange Format (CXF) met alle gegevens die nodig zijn om te verifiëren, inclusief de onversleutelde privésleutel. Ga er zorgvuldig mee om.</string>
+    <string name="passkey_export_cxf_file">CXF-bestand opslaan</string>
+    <string name="passkey_share_cxf">CXF delen</string>
+    <string name="passkey_copy_cxf">CXF kopiëren</string>
+    <string name="passkey_cxf_file_saved">CXF-bestand opgeslagen</string>
+    <string name="passkey_cxf_file_save_failed">Kan CXF-bestand niet opslaan</string>
+    <string name="passkey_export_cxf_file_warning">Hiermee worden de FIDO Credential Exchange Format (CXF)-JSON-gegevens geëxporteerd inclusief de onversleutelde privésleutel. Ga hier zorgvuldig mee om.</string>
 
 </resources>

@@ -7,6 +7,7 @@ import com.opencsv.CSVReaderHeaderAware
 import com.opencsv.CSVWriter
 import de.jepfa.yapm.model.encrypted.EncCredential
 import de.jepfa.yapm.model.secret.SecretKeyHolder
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.label.LabelService
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.util.DebugInfo
@@ -65,7 +66,7 @@ object CsvService {
             val writer = CSVWriter(outputWriter)
 
             // adding header to csv
-            val header = arrayOf("name", "url", "username", "password", "description", "labels", "expiresOn", "otp")
+            val header = arrayOf("name", "url", "username", "password", "description", "labels", "expiresOn", "otp", "passkey")
             writer.writeNext(header)
 
             // add data to csv
@@ -84,10 +85,11 @@ object CsvService {
                 val otpAuth = encCredential.otpData?.let {
                     SecretService.decryptCommonString(secretKey, it.encOtpAuthUri)
                 } ?: ""
+                val cxfPasskey = PasskeyService.exportPasskeyAsCxf(secretKey, encCredential) ?: ""
 
 
                 val data = arrayOf(name, website, user, password.toRawFormattedPassword().toString(),
-                    additionalInfo, labelsAsString, expiresAtAsString, otpAuth)
+                    additionalInfo, labelsAsString, expiresAtAsString, otpAuth, cxfPasskey)
                 writer.writeNext(data)
                 password.clear()
             }
