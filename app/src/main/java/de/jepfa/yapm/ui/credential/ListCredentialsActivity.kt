@@ -940,6 +940,15 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
     override fun onResume() {
         super.onResume()
         Log.i(LOG_PREFIX + "LST", "onResume")
+        if (!Session.isDenied() && LabelService.defaultHolder.isEmpty()) {
+            masterSecretKey?.let { key ->
+                labelViewModel.allLabels.value?.let { labels ->
+                    LabelService.defaultHolder.initLabels(key, labels.toSet())
+                    LabelFilter.initState(this, LabelService.defaultHolder.getAllLabels())
+                    refreshCredentials()
+                }
+            }
+        }
         updateSearchFieldWithAutofillSuggestion(intent, refreshCredentials = true)
 
         val navMenuAlwaysCollapsed = PreferenceService.getAsBool(

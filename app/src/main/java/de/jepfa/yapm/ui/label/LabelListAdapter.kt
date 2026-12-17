@@ -12,16 +12,23 @@ import de.jepfa.yapm.util.createLabelChip
 import java.util.*
 
 class LabelListAdapter(context: Context,
-                       labels: MutableList<Label>
+                       private val labels: MutableList<Label>
 ) : ArrayAdapter<Label>(
     context, R.layout.content_dynamic_labels_list, labels
 ) {
-    private var labels: List<Label>
     private val filteredLabels: MutableList<Label> = ArrayList()
     private var labelFilter: LabelFilter? = null
 
-    init {
-        this.labels = labels
+    fun updateLabels(newLabels: List<Label>) {
+        synchronized(labels) {
+            setNotifyOnChange(false)
+            clear()
+            addAll(newLabels)
+            filteredLabels.clear()
+            filteredLabels.addAll(newLabels.sortedBy { it.name })
+            setNotifyOnChange(true)
+        }
+        notifyDataSetChanged()
     }
 
     override fun getCount(): Int {
@@ -70,15 +77,22 @@ class LabelListAdapter(context: Context,
 
         override fun performFiltering(constraint: CharSequence?): FilterResults {
             filteredList.clear()
+            val snapshot = synchronized(originalList) {
+                ArrayList(originalList)
+            }
             val results = FilterResults()
-            if (constraint == null || constraint.length == 0) {
-                filteredList.addAll(originalList)
+            if (constraint == null || constraint.isEmpty()) {
+                filteredList.addAll(snapshot)
             } else {
                 val filterPattern =
                     constraint.toString().lowercase(Locale.getDefault()).trim { it <= ' ' }
-                for (label in originalList) {
-                    if (label.name.lowercase(Locale.getDefault()).contains(filterPattern)) {
-                        filteredList.add(label)
+                if (filterPattern.isEmpty()) {
+                    filteredList.addAll(snapshot)
+                } else {
+                    for (label in snapshot) {
+                        if (label.name.lowercase(Locale.getDefault()).contains(filterPattern)) {
+                            filteredList.add(label)
+                        }
                     }
                 }
             }

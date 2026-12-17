@@ -51,6 +51,7 @@ class EditCredentialDataFragment : SecureFragment() {
     private var plainUsernameTemplates: List<EncUsernameTemplate> = emptyList()
     private lateinit var editCredentialActivity: EditCredentialActivity
     private lateinit var labelEditViewExtender: LabelEditViewExtender
+    private var persistedLabelsRestored = false
 
     private lateinit var editCredentialNameView: EditText
     private lateinit var editCredentialUserView: AutoCompleteTextView
@@ -180,7 +181,7 @@ class EditCredentialDataFragment : SecureFragment() {
             true
         }
 
-        labelEditViewExtender = LabelEditViewExtender(editCredentialActivity, view)
+        labelEditViewExtender = LabelEditViewExtender(editCredentialActivity, view, viewLifecycleOwner)
 
         //fill UI
         val current = editCredentialActivity.current
@@ -195,7 +196,7 @@ class EditCredentialDataFragment : SecureFragment() {
         else if (editCredentialActivity.isUpdate()) {
             editCredentialActivity.hideKeyboard(editCredentialNameView)
 
-            editCredentialActivity.load().observe(editCredentialActivity) { orig ->
+            editCredentialActivity.load().observe(viewLifecycleOwner) { orig ->
                 editCredentialActivity.original = orig
                 masterSecretKey?.let { key ->
                     editCredentialActivity.updateTitle(orig)
@@ -248,6 +249,20 @@ class EditCredentialDataFragment : SecureFragment() {
             }
             editCredentialActivity.suggestedUser?.let {
                 editCredentialUserView.setText(it)
+            }
+        }
+
+        editCredentialActivity.labelViewModel.allLabels.observe(viewLifecycleOwner) { labels ->
+            masterSecretKey?.let { key ->
+                LabelService.defaultHolder.initLabels(key, labels.toSet())
+                if (!persistedLabelsRestored && !LabelService.defaultHolder.isEmpty()) {
+                    val target = editCredentialActivity.current ?: editCredentialActivity.original
+                    if (target != null) {
+                        val allLabelsForCredential = LabelService.defaultHolder.decryptLabelsForCredential(key, target)
+                        labelEditViewExtender.addPersistedLabels(allLabelsForCredential)
+                        persistedLabelsRestored = true
+                    }
+                }
             }
         }
 
@@ -407,6 +422,9 @@ class EditCredentialDataFragment : SecureFragment() {
         val allLabelsForCredential = LabelService.defaultHolder.decryptLabelsForCredential(key, current)
 
         labelEditViewExtender.addPersistedLabels(allLabelsForCredential)
+        if (!LabelService.defaultHolder.isEmpty()) {
+            persistedLabelsRestored = true
+        }
 
 
     }
