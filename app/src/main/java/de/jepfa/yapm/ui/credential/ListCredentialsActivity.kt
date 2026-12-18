@@ -495,7 +495,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
 
         val quickSearch = PreferenceService.getAsBool(PreferenceService.PREF_QUICK_SEARCH_ON_FAB, this)
 
-        if (quickSearch && !isInPasskeyCreateMode() && !isInPasskeyAuthMode()) {
+        if (quickSearch) {
             fab.setImageResource(R.drawable.ic_search_white_24dp)
             updateQuickSearchOnFab(true)
         }
@@ -516,8 +516,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                 toggle.isDrawerIndicatorEnabled = false
                 toggle.setHomeAsUpIndicator(R.drawable.ic_baseline_arrow_back_24_white)
             }
-            else if (PreferenceService.getAsBool(PreferenceService.PREF_QUICK_SEARCH_ON_FAB, this)
-                && !isInPasskeyCreateMode() && !isInPasskeyAuthMode()) {
+            else if (PreferenceService.getAsBool(PreferenceService.PREF_QUICK_SEARCH_ON_FAB, this)) {
                 fab.setImageResource(R.drawable.ic_search_white_24dp)
                 updateQuickSearchOnFab(true)
             }
@@ -630,7 +629,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                     .show()
 
             }
-            else if (quickSearch && !isInPasskeyCreateMode() && !isInPasskeyAuthMode()) {
+            else if (quickSearch) {
                 startSearchFor("", commit = false)
             }
             else {
@@ -1379,6 +1378,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             result,
             GetCredentialResponse(PublicKeyCredential(assertionJsonString)),
         )
+        Session.lock()
         setResult(RESULT_OK, result)
         finish()
     }
@@ -1459,6 +1459,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             result,
             createPublicKeyCredResponse
         )
+        Session.lock()
         setResult(RESULT_OK, result)
         finish()
     }
