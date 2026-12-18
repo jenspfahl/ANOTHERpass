@@ -1,10 +1,15 @@
 package de.jepfa.yapm.service.io
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import androidx.documentfile.provider.DocumentFile
+import com.google.android.material.snackbar.Snackbar
 import de.jepfa.yapm.R
 import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.service.PreferenceService.DATA_VAULT_AUTO_EXPORTED_AT
@@ -12,7 +17,10 @@ import de.jepfa.yapm.service.PreferenceService.PREF_INCLUDE_MASTER_KEY_IN_AUTO_B
 import de.jepfa.yapm.service.PreferenceService.PREF_INCLUDE_MASTER_KEY_IN_BACKUP_FILE
 import de.jepfa.yapm.service.PreferenceService.PREF_INCLUDE_SETTINGS_IN_AUTO_BACKUP_FILE
 import de.jepfa.yapm.service.PreferenceService.PREF_INCLUDE_SETTINGS_IN_BACKUP_FILE
+import de.jepfa.yapm.service.PreferenceService.PREF_REMINDER_DURATION
 import de.jepfa.yapm.ui.YapmApp
+import de.jepfa.yapm.ui.credential.ListCredentialsActivity
+import de.jepfa.yapm.util.Constants
 import de.jepfa.yapm.util.toastText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +58,11 @@ object AutoBackupService {
         }
     }
 
-    fun autoExportVault(context: Context, postHandler: (Boolean) -> Unit) {
+    fun autoExportVault(
+        context: Context,
+        showFailureSnackbar: Boolean = true,
+        postHandler: (Boolean) -> Unit,
+    ) {
         CoroutineScope(Dispatchers.IO).launch {
             backupFileCreationMutex.withLock {
                 Log.d("IOM", "work")
@@ -63,16 +75,49 @@ object AutoBackupService {
                 Log.d("IOM", "done")
 
                 CoroutineScope(Dispatchers.Main).launch {
-                    if (success)
+                    if (success) {
                         toastText(context, R.string.auto_export_done)
-                    else
+                    } else if (!showFailureSnackbar || !showFailureSnackbar(context)) {
                         toastText(context, R.string.auto_export_failed)
+                    }
 
                     postHandler(success)
                 }
             }
 
         }
+    }
+
+    private fun showFailureSnackbar(context: Context): Boolean {
+        val app = context.applicationContext as? YapmApp
+        val activity = app?.getCurrentResumedActivity()
+            ?: (context as? Activity)?.takeUnless { it.isFinishing || it.isDestroyed }
+            ?: return false
+
+        val anchorView = activity.findViewById<View>(R.id.content_list_credentials)
+            ?: activity.findViewById<ViewGroup>(android.R.id.content)?.getChildAt(0)
+            ?: activity.findViewById<View>(android.R.id.content)
+            ?: return false
+
+        val duration = PreferenceService.getAsInt(PREF_REMINDER_DURATION, activity)
+            .takeIf { it != 0 } ?: 10_000
+
+        val snackbar = Snackbar.make(
+            anchorView,
+            R.string.auto_export_failed,
+            duration,
+        )
+        snackbar.view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
+            ?.apply {
+                maxLines = 3
+            }
+        snackbar.setAction(R.string.configure) {
+            val intent = Intent(activity, ListCredentialsActivity::class.java)
+            intent.action = Constants.ACTION_OPEN_AUTO_BACKUP_DIALOG
+            activity.startActivity(intent)
+        }
+        snackbar.show()
+        return true
     }
 
     private fun autoExportVaultSync(context: Context): Boolean {

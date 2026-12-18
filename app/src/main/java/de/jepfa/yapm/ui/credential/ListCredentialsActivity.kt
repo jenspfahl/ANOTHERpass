@@ -23,6 +23,7 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.util.Base64
 import android.util.Log
+import android.view.GestureDetector
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
@@ -162,6 +163,7 @@ import de.jepfa.yapm.util.IpConverter
 import de.jepfa.yapm.util.PermissionChecker
 import de.jepfa.yapm.util.PermissionChecker.verifyNotificationPermissions
 import de.jepfa.yapm.util.SEARCH_COMMAND_END
+import de.jepfa.yapm.util.SEARCH_COMMAND_START
 import de.jepfa.yapm.util.SearchCommand
 import de.jepfa.yapm.util.addFormattedLine
 import de.jepfa.yapm.util.createAndAddLabelChip
@@ -983,6 +985,11 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
 
         val view: View = findViewById(R.id.content_list_credentials)
 
+        if (!Session.isDenied() && intent?.action == Constants.ACTION_OPEN_AUTO_BACKUP_DIALOG) {
+            intent.action = null
+            openAutoBackupDialog()
+        }
+
         // wait until ViewModel is fully loaded
         if (!HttpCredentialRequestHandler.isProgressing()) {
             view.postDelayed({
@@ -1082,6 +1089,35 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
 
         searchView.suggestionsAdapter = cursorAdapter
 
+        val gestureDetector = GestureDetector(
+            this,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDoubleTapEvent(e: MotionEvent): Boolean {
+                    if (e.actionMasked == MotionEvent.ACTION_UP) {
+                        searchPlate.postDelayed({
+                            val currentQuery = searchPlate.text?.toString() ?: ""
+                            if (!currentQuery.startsWith(SEARCH_COMMAND_START) ||
+                                SearchCommand.entries.none { it.getCmd().startsWith(currentQuery, ignoreCase = true) }
+                            ) {
+                                searchView.setQuery(SEARCH_COMMAND_START, false)
+                                searchPlate.setSelection(SEARCH_COMMAND_START.length)
+                                updateSearchSuggestionsCursor(SEARCH_COMMAND_START, cursorAdapter)
+                            } else {
+                                updateSearchSuggestionsCursor(currentQuery, cursorAdapter)
+                            }
+                            searchPlate.showDropDown()
+                        }, 50L)
+                        return true
+                    }
+                    return false
+                }
+            }
+        )
+        searchPlate.setOnTouchListener { _, event ->
+            gestureDetector.onTouchEvent(event)
+            false
+        }
+
 
 
         searchView.setOnSuggestionListener(object: SearchView.OnSuggestionListener {
@@ -1107,20 +1143,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
 
             override fun onQueryTextChange(query: String?): Boolean {
                 listCredentialAdapter?.filter?.filter(query)
-
-                val cursor = MatrixCursor(arrayOf(BaseColumns._ID, SearchManager.SUGGEST_COLUMN_TEXT_1, SearchManager.SUGGEST_COLUMN_TEXT_2))
-                query?.let { q ->
-                    SearchCommand.entries
-                     //   .sortedBy { it.getCmd() }
-                        .forEachIndexed { index, command ->
-                        val cmd = command.getCmd()
-                        if (cmd.startsWith(q, ignoreCase = true)) {
-                            cursor.addRow(arrayOf(index, cmd, command.getDescription(this@ListCredentialsActivity)))
-                        }
-                    }
-                }
-
-                cursorAdapter.changeCursor(cursor)
+                updateSearchSuggestionsCursor(query, cursorAdapter)
 
                 return false
             }
@@ -1179,6 +1202,24 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
         return true
     }
 
+    private fun updateSearchSuggestionsCursor(
+        query: String?,
+        cursorAdapter: androidx.cursoradapter.widget.SimpleCursorAdapter,
+    ) {
+        val cursor = MatrixCursor(
+            arrayOf(BaseColumns._ID, SearchManager.SUGGEST_COLUMN_TEXT_1, SearchManager.SUGGEST_COLUMN_TEXT_2)
+        )
+        query?.let { q ->
+            SearchCommand.entries.forEachIndexed { index, command ->
+                val cmd = command.getCmd()
+                if (cmd.startsWith(q, ignoreCase = true)) {
+                    cursor.addRow(arrayOf(index, cmd, command.getDescription(this@ListCredentialsActivity)))
+                }
+            }
+        }
+        cursorAdapter.changeCursor(cursor)
+    }
+
     private fun updateQuickSearchOnFab(quickSearchEnabled: Boolean) {
         if (quickSearchEnabled) {
             searchItem?.setVisible(false)
@@ -1195,7 +1236,8 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
         super.onNewIntent(intent)
         Log.i(LOG_PREFIX + "LST", "onNewIntent: action=${intent?.action}")
         updateSearchFieldWithAutofillSuggestion(intent)
-        if (intent.action == Constants.ACTION_OPEN_AUTOFILL_DIALOG) {
+        if (intent.action == Constants.ACTION_OPEN_AUTO_BACKUP_DIALOG) {
+            intent.action = null
             openAutoBackupDialog()
         }
     }
@@ -2225,7 +2267,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
 
                 syncNowButton.setOnClickListener {
                     toastText(this, getString(R.string.auto_export_started))
-                    AutoBackupService.autoExportVault(this) {
+                    AutoBackupService.autoExportVault(this, showFailureSnackbar = false) {
                         lastExportedTextView.text = getLastExportedMessage()
                     }
                 }

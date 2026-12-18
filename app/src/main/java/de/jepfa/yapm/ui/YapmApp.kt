@@ -1,7 +1,9 @@
 package de.jepfa.yapm.ui
 
+import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.os.Bundle
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import com.yariksoffice.lingver.Lingver
@@ -13,9 +15,9 @@ import de.jepfa.yapm.database.repository.WebExtensionRepository
 import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.service.secret.AndroidKey
 import de.jepfa.yapm.service.secret.SecretService
+import java.lang.ref.WeakReference
 import java.util.*
 import kotlin.collections.ArrayList
-import kotlin.collections.HashSet
 
 class YapmApp : Application() {
 
@@ -25,8 +27,34 @@ class YapmApp : Application() {
     val usernameTemplateRepository by lazy { UsernameTemplateRepository(database!!.usernameTemplateDao()) }
     val webExtensionRepository by lazy { WebExtensionRepository(database!!.webExtensionDao()) }
 
+    private var currentResumedActivityRef: WeakReference<Activity>? = null
+
+    fun getCurrentResumedActivity(): Activity? {
+        return currentResumedActivityRef?.get()?.takeUnless { it.isFinishing || it.isDestroyed }
+    }
+
     override fun onCreate() {
         super.onCreate()
+
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityResumed(activity: Activity) {
+                currentResumedActivityRef = WeakReference(activity)
+            }
+            override fun onActivityPaused(activity: Activity) {
+                if (currentResumedActivityRef?.get() === activity) {
+                    currentResumedActivityRef = null
+                }
+            }
+            override fun onActivityStopped(activity: Activity) {}
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {
+                if (currentResumedActivityRef?.get() === activity) {
+                    currentResumedActivityRef = null
+                }
+            }
+        })
 
         PreferenceService.initStorage(this.applicationContext)
 

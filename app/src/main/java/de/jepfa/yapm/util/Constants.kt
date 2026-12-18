@@ -38,7 +38,7 @@ object Constants {
     const val ACTION_PAUSE_AUTOFILL = "pauseAutofill"
     const val ACTION_PREFILLED_FROM_EXTENSION = "prefilledFromExtension"
     const val ACTION_PREFILLED_FROM_PASSKEY = "prefilledFromPasskey"
-    const val ACTION_OPEN_AUTOFILL_DIALOG = "openAutofillDialog"
+    const val ACTION_OPEN_AUTO_BACKUP_DIALOG = "openAutoBackupDialog"
     const val ACTION_CREATE_PASSKEY = "createPasskey"
     const val ACTION_GET_PASSKEY = "getPasskey"
     const val ACTION_GET_PASSKEY_FROM_LIST = "getPasskeyFromList"

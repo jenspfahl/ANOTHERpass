@@ -110,7 +110,7 @@ object ReminderService {
         }
         override val action = { activity: SecureActivity ->
             val intent = Intent(activity, ListCredentialsActivity::class.java)
-            intent.action = Constants.ACTION_OPEN_AUTOFILL_DIALOG
+            intent.action = Constants.ACTION_OPEN_AUTO_BACKUP_DIALOG
             activity.startActivity(intent)
         }
     }
