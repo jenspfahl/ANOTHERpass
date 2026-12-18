@@ -25,7 +25,7 @@
         android:text="@string/button_load_vault"
         android:background="@color/colorAccent"
         android:textColor="@color/buttonLabel"
-        android:paddingHorizontal="10dp"
+        android:paddingHorizontal="24dp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

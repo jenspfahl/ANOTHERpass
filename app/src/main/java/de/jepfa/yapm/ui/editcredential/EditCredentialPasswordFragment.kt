@@ -271,6 +271,7 @@ class EditCredentialPasswordFragment : SecureFragment() {
             val input = EditText(getBaseActivity())
             input.inputType = InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
             input.setText(generatedPassword.toRawFormattedPassword(), TextView.BufferType.EDITABLE)
+            input.updatePadding(left = 32, right = 32)
 
             val filters = arrayOf<InputFilter>(LengthFilter(Constants.MAX_CREDENTIAL_PASSWD_LENGTH))
             input.setFilters(filters)

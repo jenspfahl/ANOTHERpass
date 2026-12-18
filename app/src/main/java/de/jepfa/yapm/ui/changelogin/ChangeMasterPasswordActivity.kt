@@ -8,6 +8,7 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.view.updatePadding
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.secret.Password
 import de.jepfa.yapm.model.session.LoginData
@@ -100,6 +101,7 @@ class ChangeMasterPasswordActivity : SecureActivity() {
                 val input = EditText(it.context)
                 input.inputType = InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                 input.setText(generatedPassword.toRawFormattedPassword(), TextView.BufferType.EDITABLE)
+                input.updatePadding(left = 16, right = 16)
 
                 val filters = arrayOf<InputFilter>(InputFilter.LengthFilter(Constants.MAX_CREDENTIAL_PASSWD_LENGTH))
                 input.setFilters(filters)

@@ -35,7 +35,7 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:clickable="true"
-            android:layout_gravity="start"
+            android:layout_gravity="center"
             android:src="@drawable/ic_baseline_qr_code_scanner_24"
             android:focusable="true" />
 
@@ -45,7 +45,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="15dp"
             android:clickable="true"
-            android:layout_gravity="start"
+            android:layout_gravity="center"
             android:src="@drawable/ic_baseline_nfc_24"
             android:focusable="true" />
 
@@ -66,7 +66,7 @@
         android:text="@string/button_import_vault"
         android:background="@color/colorAccent"
         android:textColor="@color/buttonLabel"
-        android:paddingHorizontal="10dp"
+        android:paddingHorizontal="32dp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

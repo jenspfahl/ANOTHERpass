@@ -7,6 +7,7 @@
     <color name="colorAltAccent">#EA0042</color>
     <color name="colorServer">#CF003A</color>
     <color name="buttonLabel">#FFFFFF</color>
+    <color name="windowBackground">#FFEDEDED</color>
 
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
