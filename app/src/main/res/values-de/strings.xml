@@ -464,6 +464,8 @@
     <string name="pref_hide_number_pad_for_login_title">Keine nummerische Tastatur-Option für PIN-Eingabe</string>
     <string name="pref_overlay_enable">Aktiviere Passwörter über anderen Apps einblenden</string>
     <string name="pref_overlay_summary_enable">Ein verschiebbares Passwort-Fenster wird über allen Apps dargestellt, um das Passwort einfach in andere Apps abtippen zu können.</string>
+    <string name="pref_overlay_use_pip">Bild-in-Bild-Modus (PiP) verwenden</string>
+    <string name="pref_overlay_summary_use_pip">Verwendet ein Bild-in-Bild-Fenster für ausgelagerte Passwörter (keine Berechtigung erforderlich, empfohlen ab Android 16). Deaktivieren, um auf das klassische Fenster zurückzufallen.</string>
     <string name="pref_overlay_transparent_overlay">Transparentes Passwort-Fenster</string>
     <string name="pref_overlay_show_user">Zeige auch den Nutzer wenn verfügbar</string>
     <string name="pref_overlay_close_all">Schließe die gesamte App und logge aus wenn Passwort-Fenster geschlossen wird.</string>
@@ -1103,5 +1105,7 @@
     <string name="passkey_cannot_import_cxf">CXF-Passkey konnte nicht importiert werden</string>
     <string name="passkey_overwrite_title">Passkey überschreiben</string>
     <string name="passkey_overwrite_message">Dieser Eintrag besitzt bereits einen Passkey (%1$s). Möchtest du ihn wirklich mit \'%2$s\' überschreiben?</string>
+    <string name="detach_cycle_format">Formatierung</string>
+    <string name="detach_back_to_app">Zurück zu ANOTHERpass</string>
 
 </resources>

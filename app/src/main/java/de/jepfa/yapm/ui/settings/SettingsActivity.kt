@@ -285,14 +285,44 @@ class SettingsActivity : SecureActivity(),
             preferenceManager.preferenceDataStore = EncryptedPreferenceDataStore.getInstance(requireContext())
             setPreferencesFromResource(R.xml.overlay_preferences, rootKey)
 
+            val supportsPip = requireContext().packageManager
+                .hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
             val enableOverlayPref = findPreference<SwitchPreferenceCompat>(
                 PreferenceService.PREF_ENABLE_OVERLAY_FEATURE)
+            val usePipPref = findPreference<SwitchPreferenceCompat>(
+                PreferenceService.PREF_OVERLAY_USE_PIP)
+            val transparentOverlayPref = findPreference<SwitchPreferenceCompat>(
+                PreferenceService.PREF_TRANSPARENT_OVERLAY)
+            val overlaySizePref = findPreference<ListPreference>(
+                PreferenceService.PREF_OVERLAY_SIZE)
 
-            enableOverlayPref?.let {
-                it.setOnPreferenceChangeListener { preference, newValue ->
-                    PreferenceService.putBoolean(PreferenceService.STATE_REQUEST_CREDENTIAL_LIST_ACTIVITY_RELOAD, true, preference.context)
-                    true
-                }
+            usePipPref?.isVisible = supportsPip
+
+            fun updateNonPipPrefs(enableOverlay: Boolean, usePip: Boolean) {
+                val enableLegacyOnly = enableOverlay && !(supportsPip && usePip)
+                transparentOverlayPref?.isEnabled = enableLegacyOnly
+                overlaySizePref?.isEnabled = enableLegacyOnly
+            }
+
+            updateNonPipPrefs(
+                enableOverlayPref?.isChecked ?: true,
+                usePipPref?.isChecked ?: true
+            )
+
+            enableOverlayPref?.setOnPreferenceChangeListener { preference, newValue ->
+                PreferenceService.putBoolean(
+                    PreferenceService.STATE_REQUEST_CREDENTIAL_LIST_ACTIVITY_RELOAD,
+                    true,
+                    preference.context
+                )
+                updateNonPipPrefs(newValue as? Boolean ?: true, usePipPref?.isChecked ?: true)
+                true
+            }
+
+            usePipPref?.setOnPreferenceChangeListener { _, newValue ->
+                updateNonPipPrefs(enableOverlayPref?.isChecked ?: true, newValue as? Boolean ?: true)
+                true
             }
         }
     }
@@ -542,6 +572,6 @@ class EncryptedPreferenceDataStore private constructor(val context: Context) : P
     }
 
     override fun getBoolean(key: String, defValue: Boolean): Boolean {
-        return PreferenceService.getAsBool(key, context)
+        return PreferenceService.getAsBool(key, defValue, context)
     }
 }

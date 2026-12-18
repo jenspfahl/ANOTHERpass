@@ -27,7 +27,7 @@ object PreferenceService {
      * TODO If you add new preference xml files inside #initDefaults, they should be recognised as well.
      * To achieve this, count the version value up here.
      */
-    private const val STATE_DEFAULT_INIT_DONE_VERSION = "DONE_VERSION_27"
+    private const val STATE_DEFAULT_INIT_DONE_VERSION = "DONE_VERSION_28"
 
     private const val ENC_SHARED_PREFERENCES_NAME = "de.jepfa.yapm.enc-preferences"
     private const val SYSTEM_SHARED_PREFERENCES_NAME = "de.jepfa.yapm.sys-preferences"
@@ -138,6 +138,7 @@ object PreferenceService {
     const val PREF_COLORED_PASSWORD = PREF_PREFIX + "colored_passwords"
 
     const val PREF_ENABLE_OVERLAY_FEATURE = PREF_PREFIX + "enable_overlay_feature"
+    const val PREF_OVERLAY_USE_PIP = PREF_PREFIX + "overlay_use_pip"
     const val PREF_TRANSPARENT_OVERLAY = PREF_PREFIX + "transparent_overlay"
     const val PREF_OVERLAY_SHOW_USER = PREF_PREFIX + "overlay_show_user"
     const val PREF_OVERLAY_SIZE = PREF_PREFIX + "overlay_size"

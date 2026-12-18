@@ -7,6 +7,7 @@ import android.view.MotionEvent
 import android.view.WindowManager
 import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.model.session.Session
+import de.jepfa.yapm.service.overlay.DetachActivity
 import de.jepfa.yapm.service.overlay.OverlayShowingService
 import de.jepfa.yapm.ui.login.LoginActivity
 import de.jepfa.yapm.util.ClipboardUtil
@@ -73,6 +74,7 @@ abstract class SecureActivity : BaseActivity() {
     fun closeOverlayDialogs() {
         val intent = Intent(this, OverlayShowingService::class.java)
         stopService(intent)
+        DetachActivity.closeActiveDetach()
     }
 
     @Synchronized

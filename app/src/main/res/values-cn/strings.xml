@@ -462,6 +462,8 @@
     <string name="pref_hide_number_pad_for_login_title">不为 PIN 登录提供数字键盘选项</string>
     <string name="pref_overlay_enable">启用密码叠加对话框功能</string>
     <string name="pref_overlay_summary_enable">密码叠加对话框显示在所有应用之上，以便轻松读取和复制/输入密码</string>
+    <string name="pref_overlay_use_pip">使用画中画 (PiP) 模式</string>
+    <string name="pref_overlay_summary_use_pip">使用系统画中画窗口显示分离的密码（无需悬浮窗权限，推荐 Android 16+ 使用）。关闭后将回退到经典悬浮窗口。</string>
     <string name="pref_overlay_transparent_overlay">透明的密码叠加</string>
     <string name="pref_overlay_show_user">如果存在则显示用户</string>
     <string name="pref_overlay_close_all">当叠加层被关闭时关闭整个应用并注销</string>
@@ -1109,4 +1111,6 @@
     <string name="passkey_cannot_import_cxf">无法导入 CXF 通行密钥</string>
     <string name="passkey_overwrite_title">覆盖通行密钥</string>
     <string name="passkey_overwrite_message">此凭据已包含一个通行密钥 (%1$s)。确定要用 \'%2$s\' 覆盖它吗？</string>
+    <string name="detach_cycle_format">格式</string>
+    <string name="detach_back_to_app">返回 ANOTHERpass</string>
 </resources>

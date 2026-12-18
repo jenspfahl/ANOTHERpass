@@ -465,6 +465,8 @@
 
     <string name="pref_overlay_enable">Activar diálogo superpuesto de contraseña</string>
     <string name="pref_overlay_summary_enable">Muestra una ventana flotante sobre otras apps para leer y copiar contraseñas fácilmente</string>
+    <string name="pref_overlay_use_pip">Usar modo imagen en imagen (PiP)</string>
+    <string name="pref_overlay_summary_use_pip">Usa una ventana de imagen en imagen para contraseñas desacopladas (no requiere permiso de superposición, recomendado para Android 16+). Desactívalo para volver al modo clásico.</string>
     <string name="pref_overlay_transparent_overlay">Ventana superpuesta transparente</string>
     <string name="pref_overlay_show_user">Mostrar usuario si existe</string>
     <string name="pref_overlay_close_all">Cerrar toda la app y cerrar sesión al soltar la ventana superpuesta</string>
@@ -1097,5 +1099,7 @@
     <string name="passkey_cannot_import_cxf">No se pudo importar la passkey CXF</string>
     <string name="passkey_overwrite_title">Sobrescribir Passkey</string>
     <string name="passkey_overwrite_message">Esta credencial ya tiene una passkey (%1$s). ¿Seguro que quieres sobrescribirla con \'%2$s\'?</string>
+    <string name="detach_cycle_format">Formato</string>
+    <string name="detach_back_to_app">Volver a ANOTHERpass</string>
 
 </resources>

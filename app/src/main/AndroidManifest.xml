@@ -233,6 +233,15 @@
         <service
             android:name=".service.overlay.OverlayShowingService"
             android:exported="false" />
+        <activity
+            android:name=".service.overlay.DetachActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:supportsPictureInPicture="true"
+            android:taskAffinity="de.jepfa.yapm.detach"
+            android:theme="@style/Theme.YetAnotherPasswordManager.NoActionBar" />
         <service
             android:name=".service.io.FileIOService"
             android:exported="false" />

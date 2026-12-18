@@ -447,6 +447,8 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="pref_hide_number_pad_for_login_title">Don\'t provide an option numeric keyboard for PIN login</string>
   <string name="pref_overlay_enable">Schakel Wachtwoorden tonen boven andere apps in</string>
   <string name="pref_overlay_summary_enable">Boven alle apps wordt een verplaatsbaar wachtwoordvenster weergegeven, zodat het wachtwoord eenvoudig in andere apps kan worden getypt.</string>
+  <string name="pref_overlay_use_pip">Picture-in-Picture-modus (PiP) gebruiken</string>
+  <string name="pref_overlay_summary_use_pip">Gebruikt een Picture-in-Picture-venster voor losgekoppelde wachtwoorden (geen overlay-toestemming nodig, aanbevolen vanaf Android 16). Schakel uit om terug te vallen op het klassieke venster.</string>
   <string name="pref_overlay_transparent_overlay">Transparant wachtwoordvenster</string>
   <string name="pref_overlay_show_user">Laat ook de gebruiker zien indien beschikbaar</string>
   <string name="pref_overlay_close_all">Sluit de hele app en log uit wanneer het wachtwoordvenster wordt gesloten.</string>
@@ -1073,5 +1075,7 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
     <string name="passkey_cannot_import_cxf">Kan CXF-passkey niet importeren</string>
     <string name="passkey_overwrite_title">Passkey overschrijven</string>
     <string name="passkey_overwrite_message">Deze inloggegevens hebben al een passkey (%1$s). Weet je zeker dat je deze wilt overschrijven met \'%2$s\'?</string>
+    <string name="detach_cycle_format">Opmaak</string>
+    <string name="detach_back_to_app">Terug naar ANOTHERpass</string>
 
 </resources>
