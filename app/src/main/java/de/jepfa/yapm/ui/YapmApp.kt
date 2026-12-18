@@ -80,7 +80,7 @@ class YapmApp : Application() {
 
     companion object {
 
-        val SUPPORTED_LANGUAGES = listOf("en", "de", "nl", "cn")
+        val SUPPORTED_LANGUAGES = listOf("en", "de", "nl", "cn", "es")
 
         fun getDefaultLocale(context: Context): Locale {
             // get default language if chosen

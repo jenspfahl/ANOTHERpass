@@ -433,7 +433,7 @@
     <string name="pref_general_show_labels">在概览列表中显示标签</string>
     <string name="pref_general_show_dividers">在概览列表中显示分隔线</string>
     <string name="pref_general_nav_menu_always_collapsed">始终以折叠的菜单树开始</string>
-    <string name="pref_general_old_status_bar_color">Use old status bar style</string>
+    <string name="pref_general_old_status_bar_color">使用旧状态栏样式</string>
     <string name="pref_general_show_formatted_passwords">显示格式化的密码</string>
     <string name="pref_general_summary_show_formatted_passwords">显示按单词分隔的密码，并使用强调高亮颜色以提高可读性</string>
     <string name="pref_general_colorize_passwords">为显示的密码着色</string>
@@ -663,6 +663,7 @@
     <string name="language_de">德语 (Deutsch)</string>
     <string name="language_nl">荷兰语 (Nederlands)</string>
     <string name="language_cn">中国人</string>
+    <string name="language_es">西班牙语 (Español)</string>
 
     <!-- 大小选项 -->
     <string name="small">小</string>
@@ -1070,6 +1071,9 @@
     <!-- 信息 -->
     <string name="more_info">更多信息</string>
     <string name="password_strength_info">如果密码是作为“伪短语”生成的，则用于暴力破解的组合是不同的。但是，由于没有关于存储密码生成的信息，因此组合是按普通密码计算的。</string>
+
+    <string name="show_number_keyboard_for_login">PIN 码使用数字键盘</string>
+    <string name="show_common_keyboard_for_login">PIN 码使用常规键盘</string>
 
     <string name="pref_header_passkeys">通行密钥</string>
     <string name="pref_passkey_direct_selection_title">在系统选择器中直接显示通行密钥</string>

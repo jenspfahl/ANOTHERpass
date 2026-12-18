@@ -40,8 +40,8 @@
   <string name="CIPHER_BLOWFISH_256_desc">Dit is een alternatief versleutelingsalgoritme met iets betere beveiliging maar minder prestaties.  Er wordt gezegd dat het moeilijker te doorbreken is, maar langzamer dan AES.  Ondersteund vanaf Android 2.3.</string>
   <string name="CIPHER_CHACHACHA20_256_desc">Dit is een relatief nieuw versleutelingsalgoritme met ongeveer dezelfde beveiliging als AES, maar vermoedelijk hogere prestaties.  Ondersteund vanaf Android 9.</string>
 
-  <string name="mark">Mark</string>
-  <string name="unmark">Unmark</string>
+  <string name="mark">Markeren</string>
+  <string name="unmark">Markering opheffen</string>
   <string name="change">Bewerking</string>
   <string name="delete">Verwijderen</string>
   <string name="title_delete_credential">Verwijder inloggegevens</string>
@@ -51,8 +51,8 @@
 
   <string name="title_delete_username_template">Gebruikersnaamsjabloon verwijderen</string>
   <string name="message_delete_username_template">Weet je zeker dat je het gebruikersnaam sjabloon \'%1$s\' verwijdert? Het zal niet meer zichtbaar zijn in de gebruikersnaam suggesties.</string>
-  <string name="title_delete_web_extension">Unlink device</string>
-  <string name="message_delete_web_extension">Do you really want to unlink the linked device \'%1$s\' by deleting it?</string>
+  <string name="title_delete_web_extension">Apparaat ontkoppelen</string>
+  <string name="message_delete_web_extension">Weet je zeker dat je het gekoppelde apparaat \'%1$s\' wilt ontkoppelen door het te verwijderen?</string>
 
   <string name="lock_items">Vergrendel veilig</string>
   <string name="logout">Uitloggen en afsluiten</string>
@@ -72,7 +72,7 @@
   <string name="pin_too_short">De pincode is te kort (minimaal 6 tekens)</string>
   <string name="pin_not_equal">Herhaal de pincode niet meteen</string>
   <string name="password_not_equal">Herhaal het wachtwoord niet meteen</string>
-  <string name="password_too_short">Password is too short (6 chars at least)</string>
+  <string name="password_too_short">Het wachtwoord is te kort (minimaal 6 tekens)</string>
   <string name="pin_wrong">Onjuiste pincode</string>
   <string name="button_create_vault">Kluis maken</string>
   <string name="create_vault_explanation_3">Hier kunt u uw hoofdwachtwoord opnieuw zien.  Exporteer deze als QR-code of naar een NFC-tag door op het bijbehorende pictogram te klikken.  Als u de QR-code exporteert, kunt u deze opslaan als afbeelding of u kunt de QR-code rechtstreeks vanaf het apparaat scannen of fotograferen.  Bewaar het op een veilige plaats!  U heeft deze samen met uw pincode nodig om in te loggen.
@@ -185,7 +185,7 @@ Het scheiden van de gecodeerde hoofdsleutel van het kluisbestand maakt het besta
   <string name="toast_copied_to_clipboard">Wachtwoord gekopieerd naar klembord</string>
   <string name="toast_test_copypaste_password">Testgegevens gekopieerd naar het klembord</string>
   <string name="copy_password_to_clipboard">Kopieer wachtwoord naar klembord</string>
-  <string name="test_copypaste_password"><![CDATA[Test C&P password]]></string>
+  <string name="test_copypaste_password"><![CDATA[Test knippen & plakken wachtwoord]]></string>
   <string name="navigation_drawer_open">Navigatiemenu openen</string>
   <string name="navigation_drawer_close">Navigatiemenu sluiten</string>
   <string name="nav_header_desc">Navigatiebalk</string>
@@ -200,7 +200,7 @@ Het scheiden van de gecodeerde hoofdsleutel van het kluisbestand maakt het besta
   <string name="pref_header_autofill">Ondersteuning voor automatisch aanvullen</string>
   <string name="title_activity_list_label">Beheer Categorieën</string>
   <string name="title_activity_list_username_templates">Sjablonen voor gebruikersnamen</string>
-  <string name="title_activity_list_web_extensions">Linked devices</string>
+  <string name="title_activity_list_web_extensions">Gekoppelde apparaten</string>
   <string name="title_activity_add_web_extensions">Link a devices</string>
   <string name="action_labels">Categorieën</string>
 
@@ -218,7 +218,7 @@ Het scheiden van de gecodeerde hoofdsleutel van het kluisbestand maakt het besta
 
   <string name="title_new_username_template">Nieuw gebruikersnaam sjabloon</string>
   <string name="title_change_username_template">Gebruikersnaam sjabloon bewerken</string>
-  <string name="title_change_web_extension">Change linked device</string>
+  <string name="title_change_web_extension">Gekoppeld apparaat bewerken</string>
 
   <string name="reset_vault">Alles resetten</string>
   <string name="reset_vault_and_delete">Verwijder en reset alles</string>
@@ -246,16 +246,16 @@ Het scheiden van de gecodeerde hoofdsleutel van het kluisbestand maakt het besta
   <string name="button_continue">Doorgaan</string>
   <string name="close">Sluiten</string>
   <string name="restore_last_password">Herstel laatste wachtwoord</string>
-  <string name="preserve_last_password">Preserve previous password</string>
-  <string name="previous_password_deleted">Previous password deleted. Save to apply.</string>
+  <string name="preserve_last_password">Vorig wachtwoord bewaren</string>
+  <string name="previous_password_deleted">Vorig wachtwoord verwijderd. Sla op om toe te passen.</string>
   <string name="edit_password">Verander wachtwoord</string>
   <string name="edit_password_message">Het wachtwoord kan hier handmatig worden gewijzigd, hoewel dit niet wordt aanbevolen.  Gegenereerde wachtwoorden zijn meestal sterker.</string>
   <string name="pref_header_overlay">Toon wachtwoorden bovenop andere apps</string>
   <string name="sort_order">Sorteervolgorde</string>
-  <string name="group_by">Group credentials</string>
-  <string name="credential_group_by_none">No grouping</string>
-  <string name="credential_group_by_name">By credential name (first letter)</string>
-  <string name="credential_group_by_label">By label (Credentials with multiple labels will occur under each single label)</string>
+  <string name="group_by">Inloggegevens groeperen</string>
+  <string name="credential_group_by_none">Niet groeperen</string>
+  <string name="credential_group_by_name">Op naam van inloggegevens (eerste letter)</string>
+  <string name="credential_group_by_label">Op categorie (inloggegevens met meerdere categorieën verschijnen onder elke categorie)</string>
 
   <string name="credential_sort_by">Sorteer toegangsgegevens op</string>
   <string name="credential_sort_by_name_asc">Naam (A..Z)</string>
@@ -264,7 +264,7 @@ Het scheiden van de gecodeerde hoofdsleutel van het kluisbestand maakt het besta
   <string name="credential_sort_by_id">Referentie-ID</string>
   <string name="show_ids">Toon identificatie-ID\'s</string>
   <string name="expired_credentials_on_top">Inloggegevens bovenaan</string>
-  <string name="marked_credentials_on_top">Marked credentials on top</string>
+  <string name="marked_credentials_on_top">Gemarkeerde inloggegevens bovenaan</string>
 
   <string name="tab_pseudo_phrase">Pseudofrase</string>
   <string name="tab_ordinary">Normaal wachtwoord</string>
@@ -320,7 +320,7 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="export_plain_passwd">Wachtwoord voor inloggegevens exporteren</string>
   <string name="export_enc_credential_record">Exportreferenties versleuteld</string>
   <string name="export_plain_credential_record">Exporteer inloggegevens voor delen</string>
-  <string name="export_otp_config">Export One-Time-Password configuration</string>
+  <string name="export_otp_config">Eenmalig wachtwoord-configuratie exporteren</string>
   <string name="export_passkey_config">Passkey exporteren (CXF)</string>
   <string name="head_export_plain_passwd">Het referentiewachtwoord van \'%1$s\'</string>
   <string name="sub_export_plain_passwd">Bewaar deze QR-code goed, want deze bevat een echt wachtwoord!</string>
@@ -418,7 +418,7 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="pref_general_show_labels">Toon categorieën in overzichtslijst</string>
   <string name="pref_general_show_dividers">Toon scheidslijnen in overzichtslijst</string>
   <string name="pref_general_nav_menu_always_collapsed">Begin altijd met de menuboom samengevouwen</string>
-  <string name="pref_general_old_status_bar_color">Use old status bar style</string>
+  <string name="pref_general_old_status_bar_color">Oude statusbalkstijl gebruiken</string>
   <string name="pref_general_show_formatted_passwords">Wachtwoorden opmaken</string>
   <string name="pref_general_summary_show_formatted_passwords">Formatteert wachtwoorden gescheiden als woorden en verschillende kleuren om de leesbaarheid te vergroten</string>
   <string name="pref_general_colorize_passwords">Gebruik verschillende kleuren</string>
@@ -427,8 +427,8 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="pref_general_summary_passwords_multiple_lines">Toon wachtwoorden op meerdere regels om de leesbaarheid nog verder te vergroten</string>
   <string name="pref_general_colorize_qrcodes">Gebruik kleuren om het belang van de QR-code-inhoud te illustreren</string>
   <string name="pref_general_qrcodes_with_header">Druk een korte, inhoudelijke koptekst af bovenaan een QR-code</string>
-  <string name="pref_autofill_open_autofill_config_title">Activate autofill in system settings</string>
-  <string name="pref_autofill_open_autofill_config_summary">Click here to go to the system settings and select ANOTHERpass as Autofill service</string>
+  <string name="pref_autofill_open_autofill_config_title">Automatisch invullen inschakelen in systeeminstellingen</string>
+  <string name="pref_autofill_open_autofill_config_summary">Klik hier om naar de systeeminstellingen te gaan en ANOTHERpass als Autofill-service te selecteren</string>
   <string name="pref_autofill_summary_off_suggest">Bied alleen automatisch aanvullen aan voor uniek herkende gebruikers- of wachtwoordvelden.  Hierdoor kunnen echter enkele velden worden genegeerd die niet duidelijk kunnen worden herkend, bijvoorbeeld in webbrowsers.</string>
   <string name="pref_autofill_summary_on_suggest">Bied automatisch aanvullen aan voor elk tekstveld.</string>
   <string name="pref_autofill_exclude_apps">Negeer Automatisch aanvullen voor deze apps</string>
@@ -478,9 +478,9 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="next_reminder">Volgende herinnering</string>
   <string name="last_reminder">Laatste herinnering</string>
 
-  <string name="auto_export_vault_reminder">Vault could not be exported automatically.</string>
-  <string name="show_auto_export_vault_reminder">Reminder of automatically but failed vault export attempts</string>
-  <string name="summary_show_auto_export_vault_reminder">Show a reminder when the vault could not automatically been exported although configured and becomes out of sync for more than half an hour.</string>
+  <string name="auto_export_vault_reminder">Kluis kon niet automatisch worden geëxporteerd.</string>
+  <string name="show_auto_export_vault_reminder">Herinnering bij mislukte automatische kluisexport</string>
+  <string name="summary_show_auto_export_vault_reminder">Toon een herinnering wanneer de kluis ondanks configuratie niet automatisch kon worden geëxporteerd en meer dan een half uur niet gesynchroniseerd is.</string>
 
   <string name="export_vault_reminder">Vault is gewijzigd en moet worden geëxporteerd.</string>
   <string name="export_mk_reminder">De hoofdsleutel is gewijzigd en moet worden geëxporteerd.</string>
@@ -543,32 +543,32 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="whats_new_in_1_9_bullet_4_head">Pictogram voor adaptieve launcher</string>
   <string name="whats_new_in_1_9_bullet_4_text">De launcherpictogram is aangepast zodat het elke schaal ondersteunt en, nog belangrijker, monochrone thema\'s ondersteunt.</string>
 
-  <string name="whats_new_in_2_0">What\'s new in version 2.0</string>
-  <string name="whats_new_subtext_2_0">This new version can act as a credential server in a local network, which requires internet permission.</string>
-  <string name="whats_new_in_2_0_bullet_1_head">Link other device with the app</string>
-  <string name="whats_new_in_2_0_bullet_1_text">With the new <a href="https://anotherpass.jepfa.de/extension/">ANOTHERpass Browser Extension</a> you can link any device / browser in the same local network with the app, for instance your laptop.</string>
-  <string name="whats_new_in_2_0_bullet_2_head">Access credentials from other devices</string>
-  <string name="whats_new_in_2_0_bullet_2_text">After linking the app you are able to access all credentials of the app\'s vault from the browser extension through an end-to-end-encrypted channel.</string>
-  <string name="whats_new_in_2_0_bullet_3_head">Store your credentials on the other devices</string>
-  <string name="whats_new_in_2_0_bullet_3_text">You can also store any credentials from the app\'s vault inside the extension\'s vault to access them faster.</string>
-  <string name="whats_new_in_2_0_enable_server">Yes, i want to give it a try!</string>
-  <string name="whats_new_in_2_0_disabled_server">OK, the server capability is completely deactivated. You can enable it again in the Settings.</string>
+  <string name="whats_new_in_2_0">Wat is er nieuw in versie 2.0</string>
+  <string name="whats_new_subtext_2_0">Deze nieuwe versie kan fungeren als credentialserver in een lokaal netwerk, waarvoor internettoestemming vereist is.</string>
+  <string name="whats_new_in_2_0_bullet_1_head">Koppel een ander apparaat met de app</string>
+  <string name="whats_new_in_2_0_bullet_1_text">Met de nieuwe <a href="https://anotherpass.jepfa.de/extension/">ANOTHERpass Browser-extensie</a> kun je elk apparaat / elke browser in hetzelfde lokale netwerk koppelen aan de app, bijvoorbeeld je laptop.</string>
+  <string name="whats_new_in_2_0_bullet_2_head">Toegang tot inloggegevens vanaf andere apparaten</string>
+  <string name="whats_new_in_2_0_bullet_2_text">Na het koppelen van de app heb je vanuit de browserextensie via een end-to-end versleuteld kanaal toegang tot alle inloggegevens in de kluis van de app.</string>
+  <string name="whats_new_in_2_0_bullet_3_head">Sla je inloggegevens op de andere apparaten op</string>
+  <string name="whats_new_in_2_0_bullet_3_text">Je kunt ook alle inloggegevens uit de kluis van de app opslaan in de kluis van de extensie om ze sneller te kunnen gebruiken.</string>
+  <string name="whats_new_in_2_0_enable_server">Ja, ik wil het proberen!</string>
+  <string name="whats_new_in_2_0_disabled_server">OK, de serverfunctionaliteit is volledig uitgeschakeld. Je kunt deze weer inschakelen via de Instellingen.</string>
 
-  <string name="whats_new_in_2_1">What\'s new in version 2.1</string>
-  <string name="whats_new_in_2_1_bullet_1_head">Support for One-Time-Passwords</string>
-  <string name="whats_new_in_2_1_bullet_1_text">Now you can import and configure a counter- or time based one-time password for each credential. Similar to other authenticator apps, ANOTHERpass shows the current one-time password together with the credential password. You can also easily export the configuration.</string>
-  <string name="whats_new_in_2_1_bullet_2_head">Login with Argon2</string>
-  <string name="whats_new_in_2_1_bullet_2_text">A new method of the login process called Argon2 can now be used to make cracking your PIN and master password even more difficult. Argon2 is a modern key derivation function (KDF) and allows faster and more secure unlocking of the vault.</string>
-  <string name="whats_new_in_2_1_bullet_3_head">Import and export from and to a Keepass file</string>
-  <string name="whats_new_in_2_1_bullet_3_text">Now you can use your credentials in any Keepass fork! Export all your credentials into a Keepass vault file (KDBX version 4). Or just import any Keepass file into your current ANOTHERpass vault (KDBX version 3 at least).</string>
+  <string name="whats_new_in_2_1">Wat is er nieuw in versie 2.1</string>
+  <string name="whats_new_in_2_1_bullet_1_head">Ondersteuning voor eenmalige wachtwoorden (OTP)</string>
+  <string name="whats_new_in_2_1_bullet_1_text">Nu kun je voor elke invoer een teller- of tijdgebaseerd eenmalig wachtwoord importeren en configureren. Net als andere authenticator-apps toont ANOTHERpass het huidige eenmalige wachtwoord samen met het wachtwoord. Je kunt de configuratie ook eenvoudig exporteren.</string>
+  <string name="whats_new_in_2_1_bullet_2_head">Inloggen met Argon2</string>
+  <string name="whats_new_in_2_1_bullet_2_text">Een nieuwe methode voor het inlogproces genaamd Argon2 kan nu worden gebruikt om het kraken van je pincode en hoofdwachtwoord nog moeilijker te maken. Argon2 is een moderne sleutelafleidingsfunctie (KDF) en maakt het sneller en veiliger om de kluis te ontgrendelen.</string>
+  <string name="whats_new_in_2_1_bullet_3_head">Importeren uit en exporteren naar een Keepass-bestand</string>
+  <string name="whats_new_in_2_1_bullet_3_text">Nu kun je je inloggegevens gebruiken in elke Keepass-fork! Exporteer al je inloggegevens naar een Keepass-kluisbestand (KDBX-versie 4). Of importeer eenvoudig een Keepass-bestand in je huidige ANOTHERpass-kluis (minimaal KDBX-versie 3).</string>
 
-  <string name="whats_new_in_2_2">What\'s new in version 2.2</string>
-  <string name="whats_new_in_2_2_bullet_1_head">Auto-Backup the vault to a destination file</string>
-  <string name="whats_new_in_2_2_bullet_1_text">Instead of manually exporting the vault from time to time to retain a fresh backup, you can now configure a destination file, which is used to automatically export the vault to, every time it has been changed. This file will keep up-to-date and can be stored either locally or remotely (e.g. a remote drive).</string>
-  <string name="whats_new_in_2_2_bullet_2_head">Group your credentials</string>
-  <string name="whats_new_in_2_2_bullet_2_text">To organise all your credentials in a better way, you now have the option to group them by name or by label. This will be helpful to keep the overview of all of your credentials.</string>
-  <string name="whats_new_in_2_2_bullet_3_head">Mark certain credentials</string>
-  <string name="whats_new_in_2_2_bullet_3_text">To make it easier to find the most important credentials in your vault, you can now mark them with a star. Marked credentials are usually displayed on the top of the list, so you can access them quicker.</string>
+  <string name="whats_new_in_2_2">Wat is er nieuw in versie 2.2</string>
+  <string name="whats_new_in_2_2_bullet_1_head">Automatische back-up van de kluis naar een doelbestand</string>
+  <string name="whats_new_in_2_2_bullet_1_text">In plaats van de kluis handmatig te exporteren voor een recente back-up, kun je nu een doelbestand instellen waarnaar de kluis automatisch wordt geëxporteerd bij elke wijziging. Dit bestand blijft up-to-date en kan lokaal of op afstand worden opgeslagen (bijv. een netwerkschijf).</string>
+  <string name="whats_new_in_2_2_bullet_2_head">Groepeer je inloggegevens</string>
+  <string name="whats_new_in_2_2_bullet_2_text">Om al je inloggegevens beter te organiseren, kun je ze nu groeperen op naam of op categorie. Dit helpt om het overzicht over al je inloggegevens te bewaren.</string>
+  <string name="whats_new_in_2_2_bullet_3_head">Markeer belangrijke inloggegevens</string>
+  <string name="whats_new_in_2_2_bullet_3_text">Om de belangrijkste inloggegevens in je kluis gemakkelijker te vinden, kun je ze nu markeren met een ster. Gemarkeerde inloggegevens worden meestal bovenaan de lijst weergegeven zodat je er sneller bij kunt.</string>
 
 
   <string name="intro">Begin met inleiden</string>
@@ -592,13 +592,13 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="intro_5_bullet_3">Sterke codering van ALLE gevoelige gegevens met minimaal 128 bit sleutels.</string>
   <string name="intro_5_bullet_4">ANOTHERpass kan, indien beschikbaar, een geïntegreerde beveiligingschip gebruiken.</string>
 
-  <string name="intro_6_head">Access the vault from different devices</string>
-  <string name="intro_6_subtext">With the <a href="https://anotherpass.jepfa.de/extension/">ANOTHERpass Browser Extension</a> you can access your credentials from each browser on each device in a local network.</string>
-  <string name="intro_6_bullet_1">The app is still the central place of your credentials.</string>
-  <string name="intro_6_bullet_2">You can fetch any credential from the app with the browser extension. You only need to unlock the app.</string>
-  <string name="intro_6_bullet_3">You may want to store fetched credentials locally in the extension / browser to access them faster.</string>
-  <string name="intro_6_bullet_4">All data transferred between the extension and the app is end-to-end encrypted. Locally stored credentials are encrypted with the app\'s master key.</string>
-  <string name="intro_6_bullet_5">If you don\'t want to use the extension, you can completely disable the server capability in the app.</string>
+  <string name="intro_6_head">Toegang tot de kluis vanaf verschillende apparaten</string>
+  <string name="intro_6_subtext">Met de <a href="https://anotherpass.jepfa.de/extension/">ANOTHERpass Browser-extensie</a> heb je vanuit elke browser op elk apparaat in een lokaal netwerk toegang tot je inloggegevens.</string>
+  <string name="intro_6_bullet_1">De app blijft de centrale plek voor je inloggegevens.</string>
+  <string name="intro_6_bullet_2">Je kunt alle inloggegevens uit de app ophalen met de browserextensie. Je hoeft alleen de app te ontgrendelen.</string>
+  <string name="intro_6_bullet_3">Je kunt opgehaalde inloggegevens lokaal in de extensie / browser opslaan voor snellere toegang.</string>
+  <string name="intro_6_bullet_4">Alle gegevens die tussen de extensie en de app worden verzonden zijn end-to-end versleuteld. Lokaal opgeslagen inloggegevens zijn versleuteld met de hoofdsleutel van de app.</string>
+  <string name="intro_6_bullet_5">Als je de extensie niet wilt gebruiken, kun je de serverfunctionaliteit volledig uitschakelen in de app.</string>
 
 
   <string name="credentials_to_be_imported">%1$d van %2$d inloggegevens om te importeren</string>
@@ -641,7 +641,8 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="language_en">Engels (English)</string>
   <string name="language_de">Duits (Deutsch)</string>
   <string name="language_nl">Nederlands</string>
-  <string name="language_cn">Chinese (中国人)</string>
+  <string name="language_cn">Chinees (中国人)</string>
+  <string name="language_es">Spaans (Español)</string>
   <string name="title_missing_overlay_permission">Gebrek aan toestemming</string>
   <string name="head_export_protected_emp">Uw beschermde hoofdwachtwoord</string>
   <string name="message_protect_masterpasswd">Wilt u het geëxporteerde hoofdwachtwoord beveiligen?  Je kunt hem beveiligen met een speciaal gekozen codewoord, wat altijd nodig is als je het hoofdwachtwoord gebruikt.  Dit betekent dat als je ermee wilt inloggen, je dit codewoord (naast je pincode) ook nodig hebt, maar niet als je het hoofdwachtwoord in de app opslaat of een hoofdwachtwoordtoken gebruikt.</string>
@@ -795,10 +796,10 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
   <string name="command_expires">Filter inloggegevens die mogelijk verlopen</string>
   <string name="command_latest">Laat recent gewijzigde toegangsgegevens zien</string>
   <string name="command_veiled">Filter verborgen inloggegevens</string>
-  <string name="command_otp">Filter credentials with One-Time-Passwords</string>
+  <string name="command_otp">Filter inloggegevens met eenmalige wachtwoorden</string>
   <string name="command_passkey">Filter inloggegevens met Passkeys</string>
   <string name="command_passkey_rp">Filter passkey-inloggegevens op Relying Party ID</string>
-  <string name="command_marked">Filter marked credentials</string>
+  <string name="command_marked">Filter gemarkeerde inloggegevens</string>
 
 
   <string name="with_email_alias">De gebruikersnaam als e-mailadres met een generiek aliasnaam</string>
@@ -824,218 +825,219 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
   <string name="csv_column_credential_expiry_date">kolom voor vervaldatum</string>
   <string name="csv_column_credential_additional_info">kolom voor aanvullende informatie</string>
 
-  <string name="keystore_not_ready">KeyStore not ready, please wait a bit and try again</string>
-  <string name="describe_a_bug">You can shortly describe and report the error here.</string>
-  <string name="bug_description_hint">Provide a short description</string>
-  <string name="captured_error_details">Captured error details:</string>
-  <string name="report_a_bug">Report a bug</string>
+  <string name="keystore_not_ready">KeyStore is nog niet gereed, wacht even en probeer opnieuw</string>
+  <string name="describe_a_bug">Je kunt de fout hier kort beschrijven en melden.</string>
+  <string name="bug_description_hint">Geef een korte beschrijving</string>
+  <string name="captured_error_details">Vastgelegde foutdetails:</string>
+  <string name="report_a_bug">Fout melden</string>
 
 
-  <string name="webextension_sort_by_name">By name of the link</string>
-  <string name="webextension_sort_by_id">By Link ID</string>
-  <string name="webextension_sort_by_last_used">By last used</string>
-  <string name="webextension_title">Name of the link</string>
-  <string name="link_webextension_explanation">Link a different device in the same local network by using the <a href="https://anotherpass.jepfa.de/extension/">ANOTHERpass Browser Extension</a>, e.g. your laptop.</string>
-  <string name="link_webextension_step_1">At first, give it a name to organise your linked devices.</string>
-  <string name="link_webextension_step_2">Second, scan the QR code presented by the extension by clicking on this icon. Once done, the Link ID of the extension will be shown instead.</string>
-  <string name="link_webextension_step_3">Last, enter the app\'s handle, IP address or hostname presented below into the extension. (The handle is a shortened IP address.) In case you are the admin of the local network, make the IP address of your phone static or configure a hostname.</string>
-  <string name="edit_link_webextension_description">A link to a device using the ANOTHERpass Browser Extension.</string>
-  <string name="edit_link_webextension_enable">Enable this link</string>
-  <string name="edit_link_webextension_allow_unconfirmed">Allow unconfirmed credential requests</string>
-  <string name="server_sheet_incoming_request_from">Incoming request from</string>
-  <string name="server_sheet_fingerprint">Fingerprint</string>
-  <string name="server_sheet_bypass_future_requests">Allow all future requests for this link</string>
-  <string name="server_request_deny">Deny</string>
-  <string name="server_request_accept">Accept</string>
-  <string name="restore_server_panel">Restore server panel</string>
-  <string name="link_new_device">Link new device</string>
-  <string name="manage_linked_devices">Manage linked devices</string>
-  <string name="hide_control_panel">Hide server panel</string>
-  <string name="show_server_logs">Show server logs</string>
-  <string name="open_server_settings">Open server settings</string>
-  <string name="info_about_linked_devices">Info about linked devices</string>
-  <string name="delete_disabled_linked_devices">Delete disabled links</string>
-  <string name="last_used_at">Lastly used: %1$s</string>
-  <string name="enabled_links_always_on_top">Enabled links always on top</string>
-  <string name="credentials_posted">Credentials posted</string>
-  <string name="local_vault_unlocked">Linked vault unlocked</string>
-  <string name="vault_backup_file_sent">Vault backup file sent</string>
-  <string name="requested_credential_to_sync_not_found">Requested credential to synchronise not found.</string>
-  <string name="request_denied">Request denied</string>
-  <string name="request_denied_and_bypass_revoked">Request denied and bypass revoked</string>
-  <string name="credential_posted">Credential \'%1$s\' posted</string>
-  <string name="selected_credentials_posted">Selected credentials posted</string>
-  <string name="all_credentials_posted">All credentials posted</string>
-  <string name="cancel_request">Cancel request</string>
-  <string name="deny_and_revoke_bypass">Deny and revoke bypass</string>
-  <string name="request_detail_fetch_by_uid">wants to fetch credential with name \'%1$s\'.</string>
-  <string name="request_user_action_fetch_by_uid">Returning credential with name \'%1$s\' …</string>
-  <string name="request_detail_fetch_by_uids">wants to sync all credentials of the extension.</string>
-  <string name="request_user_action_fetch_by_uids">Returning all credentials of the extension …</string>
-  <string name="request_detail_fetch_by_website">wants to fetch credential for \'%1$s\'.</string>
-  <string name="request_user_action_fetch_by_website">Select the credential for \'%1$s\' to fulfill the request.</string>
-  <string name="request_detail_create_by_website">wants to create a new credential for \'%1$s\'.</string>
-  <string name="request_user_action_create_by_website">Create a new credential for \'%1$s\' to fulfill the request.</string>
-  <string name="request_detail_download_vault_backup">wants to download the vault backup file.</string>
-  <string name="request_user_action_download_vault_backup">Returning the vault backup file …</string>
-  <string name="request_detail_client_key">wants to unlock the linked vault.</string>
-  <string name="request_user_action_client_key">Unlocking linked vault …</string>
-  <string name="request_detail_fetch_any">wants to ask for any credential. Please select one.</string>
-  <string name="request_user_action_fetch_any">Select a credential to fulfill the request.</string>
-  <string name="request_detail_fetch_multiple">wants to fetch for multiple credentials.</string>
-  <string name="request_user_action_fetch_multiple">Select all credentials to fetch and click on the Action-button.</string>
-  <string name="request_detail_fetch_all">wants to fetch for ALL (unveiled) credentials!</string>
-  <string name="request_user_action_fetch_all">Fetching all credentials…</string>
-  <string name="swipe_to_cancel">Swipe to cancel</string>
-  <string name="fingerprint">Fingerprint</string>
-  <string name="fingerprint_explanation">Ensure the fingerprint is equal with the fingerprint shown in the browser. If not, deny the request!</string>
-  <string name="server_settings">Server settings</string>
-  <string name="pref_server_capability_title">Enable server capability</string>
-  <string name="pref_server_capability_summary">If enabled, the server UI is displayed and you can turn on and off the server. Disable it if you don\'t want any server capabilities at all (as before version 2).</string>
-  <string name="pref_server_port_title">Port where the server listens</string>
-  <string name="pref_server_port_dialog_title">Port where the server listens</string>
-  <string name="pref_server_port_dialog_message">Ensure the same value is configured in the extension. A change here requires a restart of the server.</string>
-  <string name="pref_server_autostart_title">Autostart when the vault is unlocked</string>
-  <string name="pref_server_autostart_summary">If enabled, the server starts listening every time the vault is unlocked.</string>
-  <string name="pref_server_hide_panel_title">Hide server control panel</string>
-  <string name="pref_server_hide_panel_summary">Hides the panel which gives you access to the server.</string>
-  <string name="server_listening">Listening ...</string>
-  <string name="server_stopped">Stopped</string>
-  <string name="server_starting">Starting ...</string>
-  <string name="server_stopping">Stopping ...</string>
-  <string name="server_responding_to">Responding to %1$s ...</string>
-  <string name="server_no_wifi">No Wifi!</string>
-  <string name="server_wifi_lost_or_unavailable">Wifi lost or unavailable</string>
-  <string name="server_wifi_reconnected">Wifi reconnected</string>
-  <string name="failed_to_start_server">Failed to start server. Is Wifi enabled?</string>
-  <string name="server_started">Server started</string>
-  <string name="failed_to_stop_server">Failed to stop server. Try to restart the app.</string>
-  <string name="server_stopped_msg">Server stopped</string>
+  <string name="webextension_sort_by_name">Op naam van koppeling</string>
+  <string name="webextension_sort_by_id">Op koppelings-ID</string>
+  <string name="webextension_sort_by_last_used">Op laatst gebruikt</string>
+  <string name="webextension_title">Naam van de koppeling</string>
+  <string name="link_webextension_explanation">Koppel een ander apparaat in hetzelfde lokale netwerk met de <a href="https://anotherpass.jepfa.de/extension/">ANOTHERpass Browser-extensie</a>, bijv. je laptop.</string>
+  <string name="link_webextension_step_1">Geef het apparaat eerst een naam om je gekoppelde apparaten te ordenen.</string>
+  <string name="link_webextension_step_2">Scan vervolgens de QR-code van de extensie door op dit pictogram te tikken. Daarna wordt de koppelings-ID van de extensie weergegeven.</string>
+  <string name="link_webextension_step_3">Voer ten slotte de handle, het IP-adres of de hostnaam van de app hieronder in bij de extensie. (De handle is een verkort IP-adres.) Als je beheerder bent van het lokale netwerk, geef je telefoon dan een vast IP-adres of configureer een hostnaam.</string>
+  <string name="edit_link_webextension_description">Een koppeling met een apparaat via de ANOTHERpass Browser-extensie.</string>
+  <string name="edit_link_webextension_enable">Deze koppeling inschakelen</string>
+  <string name="edit_link_webextension_allow_unconfirmed">Onbevestigde inlogaanvragen toestaan</string>
+  <string name="server_sheet_incoming_request_from">Inkomende aanvraag van</string>
+  <string name="server_sheet_fingerprint">Vingerafdruk</string>
+  <string name="server_sheet_bypass_future_requests">Alle toekomstige aanvragen voor deze koppeling toestaan</string>
+  <string name="server_request_deny">Weigeren</string>
+  <string name="server_request_accept">Accepteren</string>
+  <string name="restore_server_panel">Serverpaneel herstellen</string>
+  <string name="link_new_device">Nieuw apparaat koppelen</string>
+  <string name="manage_linked_devices">Gekoppelde apparaten beheren</string>
+  <string name="hide_control_panel">Serverpaneel verbergen</string>
+  <string name="show_server_logs">Serverlogboeken tonen</string>
+  <string name="open_server_settings">Serverinstellingen openen</string>
+  <string name="info_about_linked_devices">Info over gekoppelde apparaten</string>
+  <string name="delete_disabled_linked_devices">Uitgeschakelde koppelingen verwijderen</string>
+  <string name="last_used_at">Laatst gebruikt: %1$s</string>
+  <string name="enabled_links_always_on_top">Ingeschakelde koppelingen altijd bovenaan</string>
+  <string name="credentials_posted">Inloggegevens verzonden</string>
+  <string name="local_vault_unlocked">Gekoppelde kluis ontgrendeld</string>
+  <string name="vault_backup_file_sent">Kluisback-upbestand verzonden</string>
+  <string name="requested_credential_to_sync_not_found">Aangevraagde inloggegevens om te synchroniseren niet gevonden.</string>
+  <string name="request_denied">Aanvraag geweigerd</string>
+  <string name="request_denied_and_bypass_revoked">Aanvraag geweigerd en automatische goedkeuring ingetrokken</string>
+  <string name="credential_posted">Inloggegevens \'%1$s\' verzonden</string>
+  <string name="selected_credentials_posted">Geselecteerde inloggegevens verzonden</string>
+  <string name="all_credentials_posted">Alle inloggegevens verzonden</string>
+  <string name="cancel_request">Aanvraag annuleren</string>
+  <string name="deny_and_revoke_bypass">Weigeren en automatische goedkeuring intrekken</string>
+  <string name="request_detail_fetch_by_uid">wil inloggegevens met naam \'%1$s\' ophalen.</string>
+  <string name="request_user_action_fetch_by_uid">Inloggegevens met naam \'%1$s\' terugsturen …</string>
+  <string name="request_detail_fetch_by_uids">wil alle inloggegevens van de extensie synchroniseren.</string>
+  <string name="request_user_action_fetch_by_uids">Alle inloggegevens van de extensie terugsturen …</string>
+  <string name="request_detail_fetch_by_website">wil inloggegevens voor \'%1$s\' ophalen.</string>
+  <string name="request_user_action_fetch_by_website">Selecteer de inloggegevens voor \'%1$s\' om aan het verzoek te voldoen.</string>
+  <string name="request_detail_create_by_website">wil nieuwe inloggegevens voor \'%1$s\' aanmaken.</string>
+  <string name="request_user_action_create_by_website">Maak nieuwe inloggegevens voor \'%1$s\' aan om aan het verzoek te voldoen.</string>
+  <string name="request_detail_download_vault_backup">wil het kluisback-upbestand downloaden.</string>
+  <string name="request_user_action_download_vault_backup">Kluisback-upbestand terugsturen …</string>
+  <string name="request_detail_client_key">wil de gekoppelde kluis ontgrendelen.</string>
+  <string name="request_user_action_client_key">Gekoppelde kluis ontgrendelen …</string>
+  <string name="request_detail_fetch_any">vraagt om willekeurige inloggegevens. Selecteer er een.</string>
+  <string name="request_user_action_fetch_any">Selecteer inloggegevens om aan het verzoek te voldoen.</string>
+  <string name="request_detail_fetch_multiple">wil meerdere inloggegevens ophalen.</string>
+  <string name="request_user_action_fetch_multiple">Selecteer alle op te halen inloggegevens en tik op de actieknop.</string>
+  <string name="request_detail_fetch_all">wil ALLE (zichtbare) inloggegevens ophalen!</string>
+  <string name="request_user_action_fetch_all">Alle inloggegevens ophalen…</string>
+  <string name="swipe_to_cancel">Veeg om te annuleren</string>
+  <string name="fingerprint">Vingerafdruk</string>
+  <string name="fingerprint_explanation">Controleer of de vingerafdruk overeenkomt met de vingerafdruk in de browser. Zo niet, weiger het verzoek!</string>
+  <string name="server_settings">Serverinstellingen</string>
+  <string name="pref_server_capability_title">Serverfunctionaliteit inschakelen</string>
+  <string name="pref_server_capability_summary">Indien ingeschakeld wordt de serverinterface getoond en kun je de server in- en uitschakelen. Schakel uit als je helemaal geen serverfunctionaliteit wilt (zoals vóór versie 2).</string>
+  <string name="pref_server_port_title">Poort waarop de server luistert</string>
+  <string name="pref_server_port_dialog_title">Poort waarop de server luistert</string>
+  <string name="pref_server_port_dialog_message">Zorg ervoor dat dezelfde waarde in de extensie is ingesteld. Een wijziging hier vereist een herstart van de server.</string>
+  <string name="pref_server_autostart_title">Automatisch starten wanneer de kluis wordt ontgrendeld</string>
+  <string name="pref_server_autostart_summary">Indien ingeschakeld start de server automatisch telkens wanneer de kluis wordt ontgrendeld.</string>
+  <string name="pref_server_hide_panel_title">Serverpaneel verbergen</string>
+  <string name="pref_server_hide_panel_summary">Verbergt het paneel waarmee je toegang hebt tot de server.</string>
+  <string name="server_listening">Luisteren …</string>
+  <string name="server_stopped">Gestopt</string>
+  <string name="server_starting">Starten …</string>
+  <string name="server_stopping">Stoppen …</string>
+  <string name="server_responding_to">Reageren op %1$s …</string>
+  <string name="server_no_wifi">Geen wifi!</string>
+  <string name="server_wifi_lost_or_unavailable">Wifi verbroken of niet beschikbaar</string>
+  <string name="server_wifi_reconnected">Wifi opnieuw verbonden</string>
+  <string name="failed_to_start_server">Kan server niet starten. Is wifi ingeschakeld?</string>
+  <string name="server_started">Server gestart</string>
+  <string name="failed_to_stop_server">Kan server niet stoppen. Probeer de app opnieuw te starten.</string>
+  <string name="server_stopped_msg">Server gestopt</string>
 
-  <string name="server_details_title">Server details</string>
-  <string name="server_address_title">Server addresses</string>
-  <string name="server_address_description">The server is reachable from the browser extension within a local network by the following address alternatives:</string>
-  <string name="server_not_started_hint">The credential server has not been started. To do so, click on the right toggle.</string>
+  <string name="server_details_title">Servergegevens</string>
+  <string name="server_address_title">Serveradressen</string>
+  <string name="server_address_description">De server is binnen een lokaal netwerk vanuit de browserextensie bereikbaar via de volgende alternatieve adressen:</string>
+  <string name="server_not_started_hint">De credentialserver is nog niet gestart. Tik rechts op de schakelaar om hem te starten.</string>
 
-  <string name="scan_qr_code_first">Please scan the QR code first.</string>
-  <string name="please_proceed_with_the_extension">Please proceed with the extension!</string>
-  <string name="device_linked">Device linked</string>
-  <string name="cancel_linking_device_title">Cancel linking device %1$s</string>
-  <string name="cancel_linking_device_message">Going back will cancel the current linking, sure?</string>
-  <string name="unknown_qr_code">Unknown QR code content</string>
-  <string name="relink_device_not_possible">This device link already exists. Delete it first.</string>
-  <string name="action_link_device_details">wants to establish a permanent link with this device. Please verify the fingerprint before accepting!</string>
-  <string name="device_xx_linked">Device link \'%1$s\' enabled</string>
-  <string name="device_xx_unlinked">Device link \'%1$s\' disabled</string>
-  <string name="linking_details">Linking details for %1$s</string>
-  <string name="copy_to_clipboard">Copy to clipboard</string>
-  <string name="copied_to_clipboard">Copied to clipboard</string>
+  <string name="scan_qr_code_first">Scan eerst de QR-code.</string>
+  <string name="please_proceed_with_the_extension">Ga verder in de extensie!</string>
+  <string name="device_linked">Apparaat gekoppeld</string>
+  <string name="cancel_linking_device_title">Koppelen van apparaat %1$s annuleren</string>
+  <string name="cancel_linking_device_message">Teruggaan annuleert de huidige koppeling, weet je het zeker?</string>
+  <string name="unknown_qr_code">Onbekende QR-code-inhoud</string>
+  <string name="relink_device_not_possible">Deze apparaatkoppeling bestaat al. Verwijder deze eerst.</string>
+  <string name="action_link_device_details">wil een permanente koppeling met dit apparaat tot stand brengen. Controleer de vingerafdruk voordat je accepteert!</string>
+  <string name="device_xx_linked">Apparaatkoppeling \'%1$s\' ingeschakeld</string>
+  <string name="device_xx_unlinked">Apparaatkoppeling \'%1$s\' uitgeschakeld</string>
+  <string name="linking_details">Koppelingsgegevens voor %1$s</string>
+  <string name="copy_to_clipboard">Kopiëren naar klembord</string>
+  <string name="copied_to_clipboard">Gekopieerd naar klembord</string>
 
-  <string name="info_about_linked_devices_message">Please note that linked devices cannot be exported to a vault file and imported back. This is due to the fact that the Private Key is stored in a secure environment and cannot never be read by any application. This is a security feature of Android. You have to re-link your devices if you import a vault file into an empty ANOTHERpass vault. To create a new link, go to the server panel menu and click on \'%1$s\'.</string>
-  <string name="delete_disabled_linked_devices_title">Delete all disabled linked devices</string>
-  <string name="delete_disabled_linked_devices_message">Do you really want to delete all disabled but linked devices?</string>
-  <string name="xx_disabled_links_deleted">%1$s disabled links deleted</string>
+  <string name="info_about_linked_devices_message">Houd er rekening mee dat gekoppelde apparaten niet naar een kluisbestand kunnen worden geëxporteerd en weer geïmporteerd. Dit komt doordat de privésleutel in een beveiligde omgeving wordt opgeslagen en nooit door een applicatie kan worden uitgelezen. Dit is een beveiligingsfunctie van Android. Je moet je apparaten opnieuw koppelen als je een kluisbestand importeert in een lege ANOTHERpass-kluis. Ga om een nieuwe koppeling te maken naar het menu van het serverpaneel en tik op \'%1$s\'.</string>
+  <string name="delete_disabled_linked_devices_title">Alle uitgeschakelde gekoppelde apparaten verwijderen</string>
+  <string name="delete_disabled_linked_devices_message">Weet je zeker dat je alle uitgeschakelde maar gekoppelde apparaten wilt verwijderen?</string>
+  <string name="xx_disabled_links_deleted">%1$s uitgeschakelde koppelingen verwijderd</string>
 
 
-  <string name="unknown">Unknown</string>
-  <string name="device_key_storage">Device Key Storage</string>
-  <string name="device_key_storage_strong_box">Security Chip (SE/StrongBox)</string>
-  <string name="device_key_storage_tee">Protected Environment (TEE)</string>
-  <string name="device_key_storage_software">Android OS / Software-based</string>
+  <string name="unknown">Onbekend</string>
+  <string name="device_key_storage">Sleutelopslag van apparaat</string>
+  <string name="device_key_storage_strong_box">Beveiligingschip (SE/StrongBox)</string>
+  <string name="device_key_storage_tee">Beveiligde omgeving (TEE)</string>
+  <string name="device_key_storage_software">Android OS / Softwarematig</string>
 
-  <string name="choose_takeout_file_format">Choose the desired file format:</string>
-  <string name="takeout_file_format_csv">CSV - decrypted!!!</string>
-  <string name="takeout_file_format_kdbx">Keepass/KDBX - encrypted</string>
-  <string name="title_takeout_kdbx_master_password">Please set a master password</string>
-  <string name="message_takeout_kdbx_master_password">A Keepass vault requires a master password, which is used to open the KDBX file.</string>
-  <string name="keepass_password_wrong">Provided password is wrong or KDBX file is corrupt!</string>
-  <string name="title_enter_kdbx_master_password">Open Keepass file</string>
-  <string name="message_enter_kdbx_master_password">Provide the password to open the given Keepass file.</string>
+  <string name="choose_takeout_file_format">Kies het gewenste bestandsformaat:</string>
+  <string name="takeout_file_format_csv">CSV - onversleuteld!!!</string>
+  <string name="takeout_file_format_kdbx">Keepass/KDBX - versleuteld</string>
+  <string name="title_takeout_kdbx_master_password">Stel een hoofdwachtwoord in</string>
+  <string name="message_takeout_kdbx_master_password">Een Keepass-kluis vereist een hoofdwachtwoord om het KDBX-bestand te kunnen openen.</string>
+  <string name="keepass_password_wrong">Het opgegeven wachtwoord is onjuist of het KDBX-bestand is beschadigd!</string>
+  <string name="title_enter_kdbx_master_password">Keepass-bestand openen</string>
+  <string name="message_enter_kdbx_master_password">Geef het wachtwoord op om het opgegeven Keepass-bestand te openen.</string>
 
-  <string name="pref_title_show_extended_search_commands">Suggest search commands when start searching</string>
-  <string name="pref_summary_show_extended_search_commands">Suggest all search commands even if you don\'t start typing with \'!\'.</string>
-  <string name="pref_title_flip_search_and_add_button">Flip search button and action button</string>
-  <string name="pref_summary_flip_search_and_add_button">The Action button originally used to create new credentials is replaced by the Search button on the toolbar. Enable this if you need to search for credentials more often than you need to create new ones.</string>
+  <string name="pref_title_show_extended_search_commands">Zoekopdrachten voorstellen bij het zoeken</string>
+  <string name="pref_summary_show_extended_search_commands">Stel alle zoekopdrachten voor, ook als je niet begint te typen met \'!\'.</string>
+  <string name="pref_title_flip_search_and_add_button">Zoekknop en actieknop omwisselen</string>
+  <string name="pref_summary_flip_search_and_add_button">De actieknop die oorspronkelijk wordt gebruikt om nieuwe inloggegevens aan te maken wordt vervangen door de zoekknop. Schakel dit in als je vaker naar inloggegevens zoekt dan dat je nieuwe toevoegt.</string>
 
-  <string name="KDF_PBKDF">PBKDF2 (Built-In)</string>
+  <string name="KDF_PBKDF">PBKDF2 (Ingebouwd)</string>
   <string name="KDF_ARGON2_ID">Argon2Id</string>
   <string name="KDF_ARGON2_I">Argon2i</string>
   <string name="KDF_ARGON2_D">Argon2d</string>
 
-  <string name="KDF_PBKDF_desc">PBKDF2 offers standard protection against brute force attacks. It is still OK with iterations larger than 200000. But it is recommend to use an Argon2-function. Use this function if you encounter problems with the others.</string>
-  <string name="KDF_ARGON2_ID_desc">Argon2Id offers best protection against brute force and side channel attacks and is therefore recommended. </string>
-  <string name="KDF_ARGON2_I_desc">Choose Argon2i if side channel attacks are the primary threat.</string>
-  <string name="KDF_ARGON2_D_desc">Choose Argon2d if you need maximum security at the expense of side channel risk.</string>
+  <string name="KDF_PBKDF_desc">PBKDF2 biedt standaardbescherming tegen brute-forceaanvallen. Bij meer dan 200.000 iteraties is het nog steeds goed, maar een Argon2-functie wordt aanbevolen. Gebruik deze optie als je problemen ondervindt met de andere functies.</string>
+  <string name="KDF_ARGON2_ID_desc">Argon2Id biedt de beste bescherming tegen brute-force- en side-channelaanvallen en wordt daarom aanbevolen.</string>
+  <string name="KDF_ARGON2_I_desc">Kies Argon2i als side-channelaanvallen de voornaamste dreiging zijn.</string>
+  <string name="KDF_ARGON2_D_desc">Kies Argon2d als je maximale beveiliging wilt ten koste van een hoger side-channelrisico.</string>
 
-  <string name="login_kdf_chooser">Choose a method of the vault login process (called Key Derivation Function). It is used to make it even more difficult to break your PIN and Master Password with high computing resources (e.g. by governments). You can change this later. If in doubt, use the current default.</string>
+  <string name="login_kdf_chooser">Kies een methode voor het inlogproces van de kluis (Key Derivation Function). Dit maakt het nog moeilijker om je pincode en hoofdwachtwoord te kraken met hoge rekenkracht (bijv. door overheden). Je kunt dit later wijzigen. Gebruik bij twijfel de standaardinstelling.</string>
 
-  <string name="login_argon2_memcost_desc">Select the cost in memory. The more the better.</string>
-  <string name="login_argon2_memcost_unit">Memory allocation in MiB</string>
-  <string name="login_argon2_current_memcost">%1$s MiB memory allocation</string>
+  <string name="login_argon2_memcost_desc">Selecteer de geheugenkosten. Hoe meer, hoe beter.</string>
+  <string name="login_argon2_memcost_unit">Geheugentoewijzing in MiB</string>
+  <string name="login_argon2_current_memcost">%1$s MiB geheugentoewijzing</string>
 
-  <string name="configure_one_time_password">Configure One-Time-Password</string>
-  <string name="hotp_name">Counter-based (HOTP)</string>
-  <string name="totp_name">Time-based (TOTP)</string>
-  <string name="otp_scan_qr_code">Scan the QR code presented by the issuer to quickly import a One-Time-Password configuration.</string>
-  <string name="otp_edit_otp_config">Here you can edit or change the details of the current One-Time-Password configuration. Do only change it if you know what you are doing!</string>
-  <string name="otp_shared_secret_in_base32">The shared secret in Base32 format:</string>
-  <string name="otp_counter_or_period">Counter or period:</string>
-  <string name="otp_count_of_digits">Count of digits:</string>
-  <string name="otp_apply_changes">Apply</string>
-  <string name="otp_error_secret_not_in_base32">The secret must be Base32-encoded.</string>
-  <string name="error_value_greater_zero_required">A value greater than 0 is required.</string>
-  <string name="otp_cannot_apply">Cannot apply this configuration, since parts are incorrect.</string>
-  <string name="otp_cannot_export">Cannot export this configuration, since parts are incorrect.</string>
-  <string name="otp_current_counter">Current counter value:</string>
-  <string name="otp_period_in_seconds">Renew-period in seconds:</string>
-  <string name="otp_update_hotp_counter_title">Update One-Time-Password counter</string>
-  <string name="otp_update_hotp_counter_message">This counter should be in sync with the issuer\'s counter. Current counter value is: %1$s</string>
-  <string name="otp_cannot_load_config">Cannot load this configuration!</string>
-  <string name="otp_config_headline">One-Time-Password configuration</string>
-  <string name="otp_exported_otp_desc">This contains all data needed to configure this One-Time-Password in any authenticator. It contains a shared secret, so handle it carefully.</string>
-  <string name="otp_cannot_scann_otp_config">The scanned QR Code doesn\'t contain a valid configuration.</string>
-  <string name="otp_increment_counter">Increment</string>
-  <string name="otp_remove_config_title">Remove One-Time-Password for \'%1$s\'</string>
-  <string name="otp_remove_config_message">Are you sure to remove this One-Time-Password configuration from the current credential?</string>
-  <string name="nothing_to_delete">Nothing to delete</string>
-  <string name="otp_copy_configuration_to_clipboard">Copy configuration to clipboard</string>
-  <string name="disclaimer_beta_version">This is a pre-version only for testing purposes and may contain bugs!!</string>
+  <string name="configure_one_time_password">Eenmalig wachtwoord configureren</string>
+  <string name="hotp_name">Tellergebaseerd (HOTP)</string>
+  <string name="totp_name">Tijdgebaseerd (TOTP)</string>
+  <string name="otp_scan_qr_code">Scan de QR-code van de aanbieder om snel een configuratie voor een eenmalig wachtwoord te importeren.</string>
+  <string name="otp_edit_otp_config">Hier kun je de gegevens van de huidige configuratie voor het eenmalige wachtwoord bewerken. Wijzig dit alleen als je weet wat je doet!</string>
+  <string name="otp_shared_secret_in_base32">Het gedeelde geheim in Base32-formaat:</string>
+  <string name="otp_counter_or_period">Teller of periode:</string>
+  <string name="otp_count_of_digits">Aantal cijfers:</string>
+  <string name="otp_apply_changes">Toepassen</string>
+  <string name="otp_error_secret_not_in_base32">Het geheim moet Base32-gecodeerd zijn.</string>
+  <string name="error_value_greater_zero_required">Een waarde groter dan 0 is vereist.</string>
+  <string name="otp_cannot_apply">Kan deze configuratie niet toepassen omdat onderdelen onjuist zijn.</string>
+  <string name="otp_cannot_export">Kan deze configuratie niet exporteren omdat onderdelen onjuist zijn.</string>
+  <string name="otp_current_counter">Huidige tellerwaarde:</string>
+  <string name="otp_period_in_seconds">Vernieuwingsperiode in seconden:</string>
+  <string name="otp_update_hotp_counter_title">Teller voor eenmalig wachtwoord bijwerken</string>
+  <string name="otp_update_hotp_counter_message">Deze teller moet synchroon lopen met de teller van de aanbieder. Huidige tellerwaarde is: %1$s</string>
+  <string name="otp_cannot_load_config">Kan deze configuratie niet laden!</string>
+  <string name="otp_config_headline">Eenmalig wachtwoord-configuratie</string>
+  <string name="otp_exported_otp_desc">Dit bevat alle gegevens die nodig zijn om dit eenmalige wachtwoord in een authenticator in te stellen. Het bevat een gedeeld geheim, ga er dus voorzichtig mee om.</string>
+  <string name="otp_cannot_scann_otp_config">De gescande QR-code bevat geen geldige configuratie.</string>
+  <string name="otp_increment_counter">Verhogen</string>
+  <string name="otp_remove_config_title">Eenmalig wachtwoord voor \'%1$s\' verwijderen</string>
+  <string name="otp_remove_config_message">Weet je zeker dat je deze configuratie voor het eenmalige wachtwoord wilt verwijderen uit de huidige inloggegevens?</string>
+  <string name="nothing_to_delete">Niets om te verwijderen</string>
+  <string name="otp_copy_configuration_to_clipboard">Configuratie naar klembord kopiëren</string>
+  <string name="disclaimer_beta_version">Dit is een testversie en kan fouten bevatten!!</string>
 
-  <string name="auto_export_filename_change">Did you want to change the auto-backup file name from %1$s to %2$s?</string>
-  <string name="auto_export_configured">Auto-backup configured with file %1$s</string>
-  <string name="auto_export_explanation">Here you can configure a target file to which every change to the vault will be automatically exported/backed up. The file will permanently be overwritten and will always contain the latest vault data.</string>    <string name="auto_export_file">File used for auto-backup:\n%1$s</string>
-  <string name="auto_export_file_inaccessible">File used for auto-backup is not accessible anymore! Please configure it again!</string>
-  <string name="auto_export_started">Auto-backup started</string>
-  <string name="auto_export_done">Auto-backup done</string>
-  <string name="auto_export_failed">Auto-backup failed!</string>
-  <string name="auto_export_deactivate_message">Are you sure to deactivate this auto-backup configuration?</string>
-  <string name="auto_export_deactivated">Auto-backup deactivated</string>
-  <string name="last_auto_export_date">Last auto-backup date</string>
+  <string name="auto_export_filename_change">Wil je de bestandsnaam voor de automatische back-up wijzigen van %1$s naar %2$s?</string>
+  <string name="auto_export_configured">Automatische back-up ingesteld met bestand %1$s</string>
+  <string name="auto_export_explanation">Hier kun je een doelbestand instellen waarnaar elke wijziging in de kluis automatisch wordt geëxporteerd/geback-upt. Het bestand wordt telkens overschreven en bevat altijd de nieuwste kluisgegevens.</string>
+  <string name="auto_export_file">Bestand voor automatische back-up:\n%1$s</string>
+  <string name="auto_export_file_inaccessible">Het bestand voor de automatische back-up is niet meer toegankelijk! Stel het opnieuw in!</string>
+  <string name="auto_export_started">Automatische back-up gestart</string>
+  <string name="auto_export_done">Automatische back-up voltooid</string>
+  <string name="auto_export_failed">Automatische back-up mislukt!</string>
+  <string name="auto_export_deactivate_message">Weet je zeker dat je deze automatische back-upconfiguratie wilt uitschakelen?</string>
+  <string name="auto_export_deactivated">Automatische back-up uitgeschakeld</string>
+  <string name="last_auto_export_date">Datum laatste automatische back-up</string>
 
-  <string name="configure">Configure</string>
-  <string name="deactivate">Deactivate</string>
-  <string name="cancelled">Cancelled</string>
-  <string name="never">never</string>
-  <string name="expand_all">Expand all</string>
-  <string name="collapse_all">Collapse all</string>
-  <string name="marked">Marked</string>
+  <string name="configure">Configureren</string>
+  <string name="deactivate">Deactiveren</string>
+  <string name="cancelled">Geannuleerd</string>
+  <string name="never">nooit</string>
+  <string name="expand_all">Alles uitklappen</string>
+  <string name="collapse_all">Alles inklappen</string>
+  <string name="marked">Gemarkeerd</string>
 
-  <string name="credential_marked">Credential marked</string>
-  <string name="credential_unmarked">Credential unmarked</string>
-  <string name="feedback_message">If you like the app you can give a star on Github. Additionally, or if you don\'t have a Github account, give feedback with the short survey.</string>
-  <string name="feedback_on_github">Open Github</string>
-  <string name="feedback_with_survey">Open survey</string>
+  <string name="credential_marked">Inloggegevens gemarkeerd</string>
+  <string name="credential_unmarked">Markering van inloggegevens opgeheven</string>
+  <string name="feedback_message">Als je de app fijn vindt, kun je een ster geven op Github. Daarnaast, of als je geen Github-account hebt, kun je feedback geven via de korte enquête.</string>
+  <string name="feedback_on_github">Github openen</string>
+  <string name="feedback_with_survey">Enquête openen</string>
 
   <string name="secure_device_required">Stel eerst een veilige ontgrendelingsmethode in voor je apparaat (PIN, wachtwoord, vingerafdruk, …)</string>
-  <string name="open_security_settings">Open Security Settings</string>
-  <string name="exit_app">Exit app</string>
+  <string name="open_security_settings">Beveiligingsinstellingen openen</string>
+  <string name="exit_app">App afsluiten</string>
 
-  <string name="more_info">More info</string>
-  <string name="password_strength_info">If the password was generated as a \'Pseudo Phrase\', the combinations for brute-force attacks are different. However, since there is no information about the generation of a stored password, the combinations are calculated as for an ordinary password.</string>
+  <string name="more_info">Meer info</string>
+  <string name="password_strength_info">Als het wachtwoord is gegenereerd als een \'Pseudo Phrase\', gelden er andere combinaties voor brute-forceaanvallen. Omdat er echter geen informatie is over de generatiewijze van een opgeslagen wachtwoord, worden de combinaties berekend als voor een gewoon wachtwoord.</string>
 
-  <string name="show_number_keyboard_for_login">Use numeric keyboard for PIN</string>
-  <string name="show_common_keyboard_for_login">Use common keyboard for PIN</string>
-    <string name="specify_the_length_of_the_pin">Specify the length of the PIN</string>
+  <string name="show_number_keyboard_for_login">Numeriek toetsenbord gebruiken voor PIN</string>
+  <string name="show_common_keyboard_for_login">Standaardtoetsenbord gebruiken voor PIN</string>
+    <string name="specify_the_length_of_the_pin">Geef de lengte van de pincode op</string>
 
     <string name="pref_header_passkeys">Passkeys</string>
     <string name="pref_passkey_direct_selection_title">Passkeys direct tonen in systeemkiezer</string>
