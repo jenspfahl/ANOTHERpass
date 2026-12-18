@@ -14,6 +14,7 @@ import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.view.updatePadding
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import de.jepfa.yapm.R
@@ -23,13 +24,16 @@ import de.jepfa.yapm.model.encrypted.EncCredential.Companion.EXTRA_CREDENTIAL_PA
 import de.jepfa.yapm.model.encrypted.Encrypted
 import de.jepfa.yapm.model.encrypted.OtpData
 import de.jepfa.yapm.model.encrypted.PasskeyData
+import de.jepfa.yapm.model.passkey.PasskeyConfig
 import de.jepfa.yapm.model.secret.Key
 import de.jepfa.yapm.model.secret.Password
 import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.model.session.Session
 import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.service.PreferenceService.PREF_USE_EXTENDED_SPECIAL_CHARS
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.label.LabelService
+import de.jepfa.yapm.service.nfc.NfcService
 import de.jepfa.yapm.service.overlay.DetachHelper
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.service.secretgenerator.GeneratorBase.Companion.DEFAULT_OBFUSCATIONABLE_SPECIAL_CHARS
@@ -43,12 +47,17 @@ import de.jepfa.yapm.service.secretgenerator.pin.PinGeneratorSpec
 import de.jepfa.yapm.ui.SecureFragment
 import de.jepfa.yapm.ui.credential.ConfigOtpActivity
 import de.jepfa.yapm.ui.credential.DeobfuscationDialog
+import de.jepfa.yapm.ui.nfc.NfcActivity
 import de.jepfa.yapm.ui.passkey.ConfigPasskeyActivity
 import de.jepfa.yapm.usecase.credential.ShowPasswordStrengthUseCase
 import de.jepfa.yapm.usecase.vault.LockVaultUseCase
 import de.jepfa.yapm.util.ClipboardUtil
 import de.jepfa.yapm.util.Constants
+import de.jepfa.yapm.util.DebugInfo
+import de.jepfa.yapm.util.FileUtil
 import de.jepfa.yapm.util.PasswordColorizer
+import de.jepfa.yapm.util.PermissionChecker
+import de.jepfa.yapm.util.QRCodeUtil
 import de.jepfa.yapm.util.getEncryptedExtra
 import de.jepfa.yapm.util.toastText
 import kotlin.math.max
@@ -57,6 +66,28 @@ import kotlin.math.max
 private const val DEFAULT_PIN_LENGTH = 6
 
 class EditCredentialPasswordFragment : SecureFragment() {
+
+    private var importCxfFileLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result: ActivityResult ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val selectedFile = result.data?.data ?: return@registerForActivityResult
+            val activity = getBaseActivity() ?: return@registerForActivityResult
+            try {
+                val content = FileUtil.readFile(activity, selectedFile)
+                if (content != null) {
+                    importCxfPasskey(content)
+                }
+                else {
+                    toastText(activity, R.string.passkey_cannot_import_cxf)
+                }
+            }
+            catch (e: Exception) {
+                DebugInfo.logException("PASSKEY", "cannot import CXF file $selectedFile", e)
+                toastText(activity, R.string.passkey_cannot_import_cxf)
+            }
+        }
+    }
 
     private var startForResult = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -609,6 +640,10 @@ class EditCredentialPasswordFragment : SecureFragment() {
             }
             return true
         }
+        if (id == R.id.menu_import_passkey) {
+            showImportPasskeyChooserDialog()
+            return true
+        }
         if (id == R.id.menu_detach_credential) {
 
             masterSecretKey?.let{ key ->
@@ -810,5 +845,111 @@ class EditCredentialPasswordFragment : SecureFragment() {
 
     }
 
+    @Suppress("DEPRECATION")
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == NfcActivity.ACTION_READ_NFC_TAG && resultCode == NfcActivity.ACTION_READ_NFC_TAG) {
+            val scanned = data?.getStringExtra(NfcActivity.EXTRA_SCANNED_NDC_TAG_DATA)
+            if (scanned != null) {
+                importCxfPasskey(scanned)
+            }
+            else {
+                toastText(activity, R.string.passkey_cannot_import_cxf)
+            }
+            return
+        }
+
+        val qrContent = QRCodeUtil.extractContentFromIntent(requestCode, resultCode, data)
+        if (qrContent != null) {
+            importCxfPasskey(qrContent)
+        }
+    }
+
+    private fun showImportPasskeyChooserDialog() {
+        val editCredentialActivity = getBaseActivity() as? EditCredentialActivity ?: return
+        val options = mutableListOf<Pair<String, () -> Unit>>(
+            getString(R.string.import_passkey_from_file) to { launchImportCxfFromFile() },
+            getString(R.string.import_passkey_from_qr) to {
+                QRCodeUtil.scanQRCode(this, getString(R.string.import_passkey_from_qr))
+            }
+        )
+        if (NfcService.isNfcAvailable(editCredentialActivity)) {
+            options.add(
+                getString(R.string.import_passkey_from_nfc) to {
+                    NfcService.scanNfcTag(this, readPlainText = true)
+                }
+            )
+        }
+
+        AlertDialog.Builder(editCredentialActivity)
+            .setTitle(R.string.import_passkey)
+            .setSingleChoiceItems(options.map { it.first }.toTypedArray(), -1) { dialogInterface, which ->
+                options[which].second.invoke()
+                dialogInterface.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel) { dialog, _ ->
+                dialog.cancel()
+            }
+            .show()
+    }
+
+    private fun launchImportCxfFromFile() {
+        val editCredentialActivity = getBaseActivity() as? EditCredentialActivity ?: return
+        PermissionChecker.verifyReadStoragePermissions(editCredentialActivity)
+        if (PermissionChecker.hasReadStoragePermissions(editCredentialActivity)) {
+            val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                type = "*/*"
+                addCategory(Intent.CATEGORY_OPENABLE)
+            }
+            val chooserIntent = Intent.createChooser(intent, getString(R.string.chooser_select_file_to_import))
+            importCxfFileLauncher.launch(chooserIntent)
+        }
+    }
+
+    private fun importCxfPasskey(rawCxf: String) {
+        val editCredentialActivity = getBaseActivity() as? EditCredentialActivity ?: return
+        val currentCredential = editCredentialActivity.current ?: return
+        val key = masterSecretKey ?: return
+
+        val newPasskeyData = PasskeyService.createPasskeyDataFromCxf(key, rawCxf)
+        if (newPasskeyData == null) {
+            toastText(editCredentialActivity, R.string.passkey_cannot_import_cxf)
+            return
+        }
+
+        val newRpId = PasskeyConfig.fromJsonString(
+            SecretService.decryptCommonString(key, newPasskeyData.encPasskeyConfig)
+        )?.rpId ?: ""
+
+        if (currentCredential.passkeyData != null) {
+            val existingRpId = PasskeyService.decryptPasskeyConfig(key, currentCredential)?.rpId ?: ""
+            AlertDialog.Builder(editCredentialActivity)
+                .setTitle(R.string.passkey_overwrite_title)
+                .setMessage(getString(R.string.passkey_overwrite_message, existingRpId, newRpId))
+                .setIcon(android.R.drawable.ic_dialog_alert)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    applyImportedPasskey(currentCredential, newPasskeyData, newRpId)
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+        else {
+            applyImportedPasskey(currentCredential, newPasskeyData, newRpId)
+        }
+    }
+
+    private fun applyImportedPasskey(
+        credential: EncCredential,
+        passkeyData: PasskeyData,
+        rpId: String,
+    ) {
+        val editCredentialActivity = getBaseActivity() as? EditCredentialActivity ?: return
+        credential.passkeyData = passkeyData
+        credential.timeData.touchModify()
+        editCredentialActivity.invalidateOptionsMenu()
+        toastText(editCredentialActivity, getString(R.string.passkey_imported, rpId))
+    }
 
 }

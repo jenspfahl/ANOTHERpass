@@ -1103,5 +1103,13 @@
     <string name="passkey_cxf_file_saved">CXF file saved</string>
     <string name="passkey_cxf_file_save_failed">Could not save CXF file</string>
     <string name="passkey_export_cxf_file_warning">This exports the FIDO Credential Exchange Format (CXF) JSON payload including the unencrypted private key. Handle, store, and transfer it carefully.</string>
+    <string name="import_passkey">Import passkey</string>
+    <string name="import_passkey_from_file">From CXF file</string>
+    <string name="import_passkey_from_qr">Scan QR code</string>
+    <string name="import_passkey_from_nfc">Read NFC tag</string>
+    <string name="passkey_imported">Passkey for \'%1$s\' imported</string>
+    <string name="passkey_cannot_import_cxf">Could not import CXF passkey</string>
+    <string name="passkey_overwrite_title">Overwrite Passkey</string>
+    <string name="passkey_overwrite_message">This credential already has a passkey (%1$s). Do you really want to overwrite it with \'%2$s\'?</string>
 
 </resources>

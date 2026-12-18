@@ -1097,4 +1097,12 @@
     <string name="passkey_cxf_file_saved">CXF 文件已保存</string>
     <string name="passkey_cxf_file_save_failed">无法保存 CXF 文件</string>
     <string name="passkey_export_cxf_file_warning">这将导出包含未加密私钥的 FIDO 凭据交换格式 (CXF) JSON 数据，请妥善处理、保存和传输。</string>
+    <string name="import_passkey">导入通行密钥</string>
+    <string name="import_passkey_from_file">从 CXF 文件导入</string>
+    <string name="import_passkey_from_qr">扫描二维码</string>
+    <string name="import_passkey_from_nfc">读取 NFC 标签</string>
+    <string name="passkey_imported">已导入 \'%1$s\' 的通行密钥</string>
+    <string name="passkey_cannot_import_cxf">无法导入 CXF 通行密钥</string>
+    <string name="passkey_overwrite_title">覆盖通行密钥</string>
+    <string name="passkey_overwrite_message">此凭据已包含一个通行密钥 (%1$s)。确定要用 \'%2$s\' 覆盖它吗？</string>
 </resources>

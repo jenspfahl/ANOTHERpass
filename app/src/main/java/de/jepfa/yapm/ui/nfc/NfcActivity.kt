@@ -37,6 +37,7 @@ class NfcActivity : NfcBaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         checkSession = !intent.getBooleanExtra(EXTRA_NO_SESSION_CHECK, false)
+        readPlainTextFromNfc = intent.getBooleanExtra(EXTRA_READ_PLAIN_TEXT, false)
 
         super.onCreate(savedInstanceState)
 
@@ -238,6 +239,7 @@ class NfcActivity : NfcBaseActivity() {
         const val EXTRA_NO_SESSION_CHECK = "noSessionCheck"
         const val EXTRA_SCANNED_NDC_TAG_DATA = "scannedData"
         const val EXTRA_PROTECT_COPYING_MPT = "protectCopyingMPT"
+        const val EXTRA_READ_PLAIN_TEXT = "readPlainText"
 
         const val ACTION_READ_NFC_TAG = 1
     }

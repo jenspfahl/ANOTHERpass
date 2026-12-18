@@ -1063,5 +1063,13 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
     <string name="passkey_cxf_file_saved">CXF-bestand opgeslagen</string>
     <string name="passkey_cxf_file_save_failed">Kan CXF-bestand niet opslaan</string>
     <string name="passkey_export_cxf_file_warning">Hiermee worden de FIDO Credential Exchange Format (CXF)-JSON-gegevens geëxporteerd inclusief de onversleutelde privésleutel. Ga hier zorgvuldig mee om.</string>
+    <string name="import_passkey">Passkey importeren</string>
+    <string name="import_passkey_from_file">Uit CXF-bestand</string>
+    <string name="import_passkey_from_qr">QR-code scannen</string>
+    <string name="import_passkey_from_nfc">NFC-tag lezen</string>
+    <string name="passkey_imported">Passkey voor \'%1$s\' geïmporteerd</string>
+    <string name="passkey_cannot_import_cxf">Kan CXF-passkey niet importeren</string>
+    <string name="passkey_overwrite_title">Passkey overschrijven</string>
+    <string name="passkey_overwrite_message">Deze inloggegevens hebben al een passkey (%1$s). Weet je zeker dat je deze wilt overschrijven met \'%2$s\'?</string>
 
 </resources>
