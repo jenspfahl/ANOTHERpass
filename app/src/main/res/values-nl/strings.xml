@@ -645,6 +645,11 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="language_nl">Nederlands</string>
   <string name="language_cn">Chinees (中国人)</string>
   <string name="language_es">Spaans (Español)</string>
+  <string name="language_fr">Frans (Français)</string>
+  <string name="language_ru">Russisch (Русский)</string>
+  <string name="language_uk">Oekraïens (Українська)</string>
+  <string name="language_hi">Hindi (हिन्दी)</string>
+  <string name="language_pt">Portugees (Português)</string>
   <string name="title_missing_overlay_permission">Gebrek aan toestemming</string>
   <string name="head_export_protected_emp">Uw beschermde hoofdwachtwoord</string>
   <string name="message_protect_masterpasswd">Wilt u het geëxporteerde hoofdwachtwoord beveiligen?  Je kunt hem beveiligen met een speciaal gekozen codewoord, wat altijd nodig is als je het hoofdwachtwoord gebruikt.  Dit betekent dat als je ermee wilt inloggen, je dit codewoord (naast je pincode) ook nodig hebt, maar niet als je het hoofdwachtwoord in de app opslaat of een hoofdwachtwoordtoken gebruikt.</string>

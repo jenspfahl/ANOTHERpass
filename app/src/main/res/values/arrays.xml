@@ -145,6 +145,11 @@
         <item>@string/language_nl</item>
         <item>@string/language_cn</item>
         <item>@string/language_es</item>
+        <item>@string/language_fr</item>
+        <item>@string/language_ru</item>
+        <item>@string/language_uk</item>
+        <item>@string/language_hi</item>
+        <item>@string/language_pt</item>
     </string-array>
 
     <string-array name="language_values">
@@ -154,6 +159,11 @@
         <item>nl</item>
         <item>cn</item>
         <item>es</item>
+        <item>fr</item>
+        <item>ru</item>
+        <item>uk</item>
+        <item>hi</item>
+        <item>pt</item>
     </string-array>
 
 

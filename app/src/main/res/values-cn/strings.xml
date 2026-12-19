@@ -666,6 +666,11 @@
     <string name="language_nl">荷兰语 (Nederlands)</string>
     <string name="language_cn">中国人</string>
     <string name="language_es">西班牙语 (Español)</string>
+    <string name="language_fr">法语 (Français)</string>
+    <string name="language_ru">俄语 (Русский)</string>
+    <string name="language_uk">乌克兰语 (Українська)</string>
+    <string name="language_hi">印地语 (हिन्दी)</string>
+    <string name="language_pt">葡萄牙语 (Português)</string>
 
     <!-- 大小选项 -->
     <string name="small">小</string>

@@ -1,0 +1,35 @@
+<b>Met ANOTHERpass hoef je geen lang en ingewikkeld hoofdwachtwoord aan te maken en te onthouden!</b>
+
+ANOTHERpass biedt slimme tweefactorauthenticatie om je kluis met inloggegevens te ontgrendelen. Deze factoren zijn kennis (een pincode) en bezit (het hoofdwachtwoord als fysiek token). In plaats van een lang en complex hoofdwachtwoord te onthouden, onthoud je alleen een pincode en neem je het hoofdwachtwoord als QR-code of NFC-tag met je mee. Daarnaast kun je het hoofdwachtwoord ook veilig op het apparaat opslaan met biometrie (bijv. vingerafdruk).
+
+ANOTHERpass genereert eenvoudig te typen maar sterke wachtwoorden voor je. Zogenaamde <i>pseudozinnen</i> zien eruit als echte woorden, maar blijven willekeurig en onvoorspelbaar. De wachtwoordsterkte hangt af van de lengte (16–32 tekens)!
+
+Met de <a href="https://anotherpass.jepfa.de/extension">ANOTHERpass Browser-extensie</a> voor Firefox en Chrome kun je je inloggegevens ook op je laptop thuis of op het werk gebruiken.
+
+Naast andere functies zoals krachtig zoeken, groeperen en importeren/exporteren van en naar verschillende formaten zoals Keepass en CSV, fungeert de app ook als een veilige authenticator-app (2FA).
+
+
+<b>Kernfuncties</b>
+
+– Eenvoudige tweefactorauthenticatie (pincode en hoofdwachtwoord als fysiek token, of pincode en biometrie voor snelle toegang)
+– Geen zwak of ingewikkeld hoofdwachtwoord om te onthouden, je hoeft het alleen te exporteren (naar een QR-code of NFC-tag)
+– Goed leesbare maar sterke wachtwoordgenerator (<i>pseudozinnen</i> met flexibele lengte)
+– Sterke, moderne versleuteling, volledig configureerbaar (AES 128/256, Blowfish 128/256, Chacha20, Argon2, PBKDF)
+– Gebruikt een geïntegreerde beveiligingschip of TEE (Trusted Execution Environment) indien aanwezig
+– Ondersteuning voor Automatisch invullen (Autofill)
+- Werkt samen met de <a href="https://anotherpass.jepfa.de/extension">ANOTHERpass Browser-extensie</a> om inloggegevens binnen een lokaal netwerk te delen (bijv. van de app naar de desktop-pc)
+– Volledig offline; internettoegang is alleen nodig voor ondersteuning van de browserextensie
+– 2FA-ondersteuning voor eenmalige wachtwoorden (HOTP en TOTP)
+– Melding bij verlopen inloggegevens
+- Onveilig klembord standaard uitgeschakeld
+- Wachtwoorden kunnen boven andere apps worden weergegeven om overtypen te vergemakkelijken
+– (Automatische) export en import van de wachtwoordkluis
+– Afzonderlijke export van kluis en hoofdsleutel (de laatste desgewenst analoog)
+- Optie om afzonderlijke inloggegevens te exporteren of uit te besteden
+- Versluiering van afzonderlijke wachtwoorden mogelijk als extra beveiligingslaag
+- Optionele zelfvernietigingsmodus bij te veel mislukte inlogpogingen
+- Ondersteuning voor donker thema ;-)
+
+Zie <a href="https://anotherpass.jepfa.de">anotherpass.jepfa.de</a> voor meer informatie
+
+Als je de app leuk vindt, geef hem dan een ster op <a href="https://github.com/jenspfahl/ANOTHERpass">Github</a>!

@@ -1,0 +1,35 @@
+<b>Avec ANOTHERpass, vous n'avez pas besoin de créer et de mémoriser un mot de passe principal long et complexe !</b>
+
+ANOTHERpass propose une authentification à deux facteurs astucieuse pour déverrouiller votre coffre-fort d'identifiants. Ces facteurs sont la connaissance (un code PIN) et la possession (le mot de passe principal sous forme de jeton physique). Au lieu de retenir un mot de passe principal long et compliqué, vous ne mémorisez qu'un code PIN et gardez le mot de passe principal sur vous sous forme de code QR ou de tag NFC. De plus, vous pouvez stocker le mot de passe principal sur votre appareil, protégé par biométrie (par ex. empreinte digitale).
+
+ANOTHERpass génère pour vous des mots de passe faciles à saisir mais robustes. Les <i>pseudo-phrases</i> ressemblent à de vrais mots tout en restant aléatoires et imprévisibles. La robustesse du mot de passe dépend de sa longueur (16 à 32 caractères) !
+
+Avec l'<a href="https://anotherpass.jepfa.de/extension">extension de navigateur ANOTHERpass</a> pour Firefox et Chrome, vous pouvez également utiliser vos identifiants sur votre ordinateur portable à la maison ou au travail.
+
+En plus d'autres fonctionnalités telles qu'une recherche puissante, le regroupement et l'importation/exportation depuis et vers différents formats comme Keepass et CSV, l'application fait également office d'application d'authentification sécurisée (2FA).
+
+
+<b>Fonctionnalités principales</b>
+
+– Authentification simple à deux facteurs (code PIN et mot de passe principal en jeton physique, ou code PIN et données biométriques pour un accès rapide et pratique)
+– Aucun mot de passe principal faible ou compliqué à retenir : il suffit de l'exporter (sur un code QR ou un tag NFC)
+– Générateur de mots de passe lisible mais robuste (<i>pseudo-phrases</i> à longueur flexible)
+– Chiffrement moderne et robuste, entièrement configurable (AES 128/256, Blowfish 128/256, Chacha20, Argon2, PBKDF)
+– Utilise une puce de sécurité intégrée ou un TEE (Trusted Execution Environment) si disponible
+– Prise en charge du remplissage automatique (Autofill)
+- Fonctionne avec l'<a href="https://anotherpass.jepfa.de/extension">extension de navigateur ANOTHERpass</a> pour partager des identifiants sur un réseau local (par ex. de l'application vers un PC de bureau)
+– Entièrement hors ligne ; l'autorisation Internet n'est requise que pour la prise en charge de l'extension de navigateur
+– Prise en charge 2FA pour les mots de passe à usage unique (HOTP et TOTP)
+– Notification pour les identifiants expirés
+- Presse-papiers non sécurisé désactivé par défaut
+- Les mots de passe peuvent être affichés par-dessus d'autres applications pour faciliter la saisie manuelle
+– Exportation et importation (automatiques) du coffre-fort d'identifiants
+– Exportation séparée du coffre-fort et de la clé maîtresse (cette dernière de manière analogique si souhaité)
+- Option permettant d'exporter ou d'externaliser des identifiants individuels
+- Obfuscation possible de mots de passe individuels comme protection supplémentaire
+- Mode d'autodestruction optionnel après trop de tentatives de connexion échouées
+- Prise en charge du thème sombre ;-)
+
+Pour plus d'informations, consultez <a href="https://anotherpass.jepfa.de">anotherpass.jepfa.de</a>
+
+Si vous aimez l'application, donnez-lui une étoile sur <a href="https://github.com/jenspfahl/ANOTHERpass">Github</a> !

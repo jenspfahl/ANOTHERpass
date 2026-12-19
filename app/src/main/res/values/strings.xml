@@ -683,6 +683,11 @@
     <string name="language_nl">Dutch (Nederlands)</string>
     <string name="language_cn">Chinese (中国人)</string>
     <string name="language_es">Spanish (Español)</string>
+    <string name="language_fr">French (Français)</string>
+    <string name="language_ru">Russian (Русский)</string>
+    <string name="language_uk">Ukrainian (Українська)</string>
+    <string name="language_hi">Hindi (हिन्दी)</string>
+    <string name="language_pt">Portuguese (Português)</string>
     <string name="small">Small</string>
     <string name="medium">Medium</string>
     <string name="big">Big</string>

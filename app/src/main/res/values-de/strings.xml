@@ -664,6 +664,11 @@
     <string name="language_nl">Niederländisch (Nederlands)</string>
     <string name="language_cn">Chinesisch (中国人)</string>
     <string name="language_es">Spanisch (Español)</string>
+    <string name="language_fr">Französisch (Français)</string>
+    <string name="language_ru">Russisch (Русский)</string>
+    <string name="language_uk">Ukrainisch (Українська)</string>
+    <string name="language_hi">Hindi (हिन्दी)</string>
+    <string name="language_pt">Portugiesisch (Português)</string>
     <string name="title_missing_overlay_permission">Fehlende Berechtigung</string>
     <string name="head_export_protected_emp">Dein geschütztes Masterpasswort</string>
     <string name="message_protect_masterpasswd">Möchtest du das exportierte Masterpasswort absichern? Du kannst es mit einem eigens gewähltem Codeword schützen, welches immer dann benötigt wird, wenn du das Masterpasswort verwendest.  D.h. wenn du dich damit einloggen willst, brauchst du auch dieses Codeword (neben deiner PIN), aber du brauchst es nicht, wenn du das Masterpasswort in der App speicherst oder ein Masterpasswort-Token verwendest.</string>

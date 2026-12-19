@@ -671,6 +671,11 @@
     <string name="language_nl">Neerlandés (Nederlands)</string>
     <string name="language_cn">Chino (中国人)</string>
     <string name="language_es">Español</string>
+    <string name="language_fr">Francés (Français)</string>
+    <string name="language_ru">Ruso (Русский)</string>
+    <string name="language_uk">Ucraniano (Українська)</string>
+    <string name="language_hi">Hindi (हिन्दी)</string>
+    <string name="language_pt">Portugués (Português)</string>
     <string name="small">Pequeño</string>
     <string name="medium">Mediano</string>
     <string name="big">Grande</string>
