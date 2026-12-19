@@ -34,8 +34,11 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.util.pipeline.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.io.File
+import java.lang.ref.WeakReference
 import java.math.BigInteger
 import java.net.InetAddress
 import java.util.*
@@ -70,20 +73,43 @@ object HttpServer {
     }
 
 
+    private val serverMutex = Mutex()
+    private var appContext: Context? = null
+    private var currentNetworkCallback: ConnectivityManager.NetworkCallback? = null
+
+    @Volatile
+    private var currentActivity: WeakReference<SecureActivity>? = null
+    @Volatile
+    private var serverStatusCallback: HttpServerCallback? = null
+
     private var httpServer: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>? = null
+    @Volatile
     private var isHttpServerRunning = false
+    @Volatile
     private var isHttpServerStarting = false
+    @Volatile
     private var isHttpServerStopping = false
 
     var linkHttpCallback: HttpCallback? = null
     var requestCredentialHttpCallback: HttpCallback? = null
 
+    fun attachUiCallbacks(activity: SecureActivity, httpServerCallback: HttpServerCallback) {
+        appContext = activity.applicationContext
+        currentActivity = WeakReference(activity)
+        serverStatusCallback = httpServerCallback
+    }
 
+    fun detachUiCallbacks(activity: SecureActivity) {
+        if (currentActivity?.get() === activity) {
+            currentActivity = null
+            serverStatusCallback = null
+        }
+        if (requestCredentialHttpCallback === activity) {
+            requestCredentialHttpCallback = null
+        }
+    }
 
-    suspend fun startApiServerAsync(
-        _port: Int, activity: SecureActivity,
-        httpServerCallback: HttpServerCallback,
-    ): Boolean {
+    private suspend fun startApiServerInternal(_port: Int): Boolean {
         isHttpServerStarting = true
 
         Log.i("HTTP", "start API server")
@@ -91,7 +117,8 @@ object HttpServer {
 
             Log.i("HTTP", "launch API server")
             if (httpServer != null) {
-                httpServer?.stopSuspend(gracePeriodMillis = 100, timeoutMillis= 100)
+                httpServer?.stopSuspend(gracePeriodMillis = 100, timeoutMillis = 500)
+                httpServer = null
             }
 
             httpServer = embeddedServer(Netty, port = _port) {
@@ -131,7 +158,8 @@ object HttpServer {
                             "*"
                         )
 
-                        if (SecretService.isDeviceLocked(activity)) {
+                        val lockCheckContext = currentActivity?.get() ?: appContext
+                        if (lockCheckContext != null && SecretService.isDeviceLocked(lockCheckContext)) {
                             respondError(
                                 null,
                                 HttpStatusCode.Unauthorized,
@@ -209,7 +237,9 @@ object HttpServer {
                                 msg = "POST request received",
                             )
 
-                            if (SecretService.isDeviceLocked(activity)) {
+                            val activeActivity = currentActivity?.get()
+                            val lockCheckContext = activeActivity ?: appContext
+                            if (lockCheckContext != null && SecretService.isDeviceLocked(lockCheckContext)) {
                                 respondError(
                                     null,
                                     HttpStatusCode.Unauthorized,
@@ -228,7 +258,16 @@ object HttpServer {
                                 return@post
                             }
 
-                            httpServerCallback.handleOnIncomingRequest(webClientId)
+                            if (activeActivity == null) {
+                                respondError(
+                                    null,
+                                    HttpStatusCode.ServiceUnavailable,
+                                    "no active activity",
+                                )
+                                return@post
+                            }
+
+                            serverStatusCallback?.handleOnIncomingRequest(webClientId)
 
                             if (webClientId == null) {
                                 //fail
@@ -249,7 +288,7 @@ object HttpServer {
                                 return@post
                             }
 
-                            val masterKey = activity.masterSecretKey
+                            val masterKey = activeActivity.masterSecretKey
                             if (masterKey == null) {
                                 respondError(
                                     webClientId,
@@ -260,7 +299,7 @@ object HttpServer {
                             }
 
                             val webExtension =
-                                activity.getApp().webExtensionRepository.getAllSync()
+                                activeActivity.getApp().webExtensionRepository.getAllSync()
                                     .find {
                                         SecretService.decryptCommonString(
                                             masterKey,
@@ -322,7 +361,7 @@ object HttpServer {
                             val message = unwrapBody(
                                 requestTransportKey,
                                 payload,
-                                activity
+                                activeActivity
                             )
                             if (message == null) {
                                 respondError(
@@ -352,7 +391,7 @@ object HttpServer {
                                 return@post
                             }
 
-                            val responseKeys = createResponseTransportKey(sharedBaseOrLinkingSessionKey, requestTransportKey, masterKey, webExtension, activity)
+                            val responseKeys = createResponseTransportKey(sharedBaseOrLinkingSessionKey, requestTransportKey, masterKey, webExtension, activeActivity)
                             if (responseKeys == null) {
                                 respondError(
                                     webClientId,
@@ -367,13 +406,13 @@ object HttpServer {
                                 masterKey,
                                 webExtension,
                                 response.second,
-                                activity
+                                activeActivity
                             )
 
                             respond(webClientId, text, response)
 
                             webExtension.touch()
-                            activity.webExtensionViewModel.save(webExtension, activity)
+                            activeActivity.webExtensionViewModel.save(webExtension, activeActivity)
                         } catch (e: Exception) {
                             DebugInfo.logException("HTTP", "Something went wrong!!!", e)
                             respondError(
@@ -409,35 +448,36 @@ object HttpServer {
     ): Deferred<Boolean> {
 
         return CoroutineScope(Dispatchers.IO).async {
-            Log.i("HTTP", "ensure shut down")
+            serverMutex.withLock {
+                Log.i("HTTP", "ensure shut down")
 
-            val shutdownOk = shutdownAllAsync().await()
-            Log.i("HTTP", "shutdownOk=$shutdownOk")
+                val shutdownOk = shutdownInternal()
+                Log.i("HTTP", "shutdownOk=$shutdownOk")
 
-            if (!isWifiEnabled(activity)) {
-                Log.w("HTTP", "Wifi not enabled")
-                return@async false
+                if (!isWifiEnabled(activity)) {
+                    Log.w("HTTP", "Wifi not enabled")
+                    return@withLock false
+                }
+
+                attachUiCallbacks(activity, httpServerCallback)
+
+                var httpServerPort = PreferenceService.getAsInt(PreferenceService.PREF_SERVER_PORT, activity)
+                if (httpServerPort <= 0) httpServerPort = DEFAULT_HTTP_SERVER_PORT
+
+                Log.i("HTTP", "awaiting start")
+                val successApiServer = startApiServerInternal(httpServerPort)
+                Log.i("HTTP", "successApiServer = $successApiServer")
+
+                if (successApiServer) {
+                    monitorWifiEnablement(activity.applicationContext)
+                    serverLog(
+                        webClientId = null,
+                        msg = "Server started on port $httpServerPort",
+                    )
+                }
+
+                return@withLock successApiServer
             }
-
-
-            var httpServerPort = PreferenceService.getAsInt(PreferenceService.PREF_SERVER_PORT, activity)
-            if (httpServerPort <= 0) httpServerPort = DEFAULT_HTTP_SERVER_PORT
-
-            Log.i("HTTP", "awaiting start")
-            val successApiServer = startApiServerAsync(httpServerPort, activity, httpServerCallback)
-            Log.i("HTTP", "successApiServer = $successApiServer")
-
-            monitorWifiEnablement(activity, httpServerCallback)
-
-            val success = successApiServer
-            if (success) {
-                serverLog(
-                    webClientId = null,
-                    msg = "Server started on port $httpServerPort",
-                )
-            }
-
-            return@async success
         }
 
     }
@@ -447,10 +487,20 @@ object HttpServer {
         return wifi.isWifiEnabled
     }
 
-    private fun monitorWifiEnablement(
-        activity: SecureActivity,
-        httpServerCallback: HttpServerCallback
-    ) {
+    private fun unregisterWifiMonitor(context: Context?) {
+        val cb = currentNetworkCallback ?: return
+        currentNetworkCallback = null
+        try {
+            val connectivityManager = context?.getSystemService(ConnectivityManager::class.java)
+            connectivityManager?.unregisterNetworkCallback(cb)
+        } catch (e: Exception) {
+            Log.d("HTTP", "Failed to unregister network callback: ${e.message}")
+        }
+    }
+
+    private fun monitorWifiEnablement(context: Context) {
+        unregisterWifiMonitor(context)
+
         val networkRequest = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_TRUSTED) // with trusted, we exclude unknown wifi AP
             .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
@@ -461,7 +511,7 @@ object HttpServer {
             override fun onAvailable(network: Network) {
                 super.onAvailable(network)
                 if (isHttpServerRunning && !isHttpServerStopping) {
-                    httpServerCallback.handleOnWifiEstablished()
+                    serverStatusCallback?.handleOnWifiEstablished()
                 }
             }
 
@@ -471,29 +521,27 @@ object HttpServer {
                 networkCapabilities: NetworkCapabilities
             ) {
                 super.onCapabilitiesChanged(network, networkCapabilities)
-                val unmetered =
-                    networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
             }
 
             // lost network connection
             override fun onLost(network: Network) {
                 super.onLost(network)
                 if (isHttpServerRunning && !isHttpServerStopping) {
-                    httpServerCallback.handleOnWifiUnavailable()
+                    serverStatusCallback?.handleOnWifiUnavailable()
                 }
             }
 
             override fun onUnavailable() {
                 super.onUnavailable()
                 if (isHttpServerRunning && !isHttpServerStopping) {
-                    httpServerCallback.handleOnWifiUnavailable()
+                    serverStatusCallback?.handleOnWifiUnavailable()
                 }
             }
         }
 
-
+        currentNetworkCallback = networkCallback
         val connectivityManager =
-            activity.getSystemService(ConnectivityManager::class.java) as ConnectivityManager
+            context.getSystemService(ConnectivityManager::class.java) as ConnectivityManager
         connectivityManager.requestNetwork(networkRequest, networkCallback)
     }
 
@@ -509,34 +557,50 @@ object HttpServer {
         return isHttpServerStopping
     }
 
-    fun shutdownAllAsync() : Deferred<Boolean> {
+    private suspend fun shutdownInternal(): Boolean {
         linkHttpCallback = null
         requestCredentialHttpCallback = null
+        serverStatusCallback = null
+        currentActivity = null
+        unregisterWifiMonitor(appContext)
         isHttpServerRunning = false
+
+        val serverToStop = httpServer ?: run {
+            isHttpServerStopping = false
+            return true
+        }
         isHttpServerStopping = true
 
+        return try {
+            Log.i("HTTP", "shutdown all")
+            serverToStop.stopSuspend(gracePeriodMillis = 100, timeoutMillis = 500)
+            Log.i("HTTP", "shutdown done")
+            serverLog(
+                webClientId = null,
+                msg = "Server stopped",
+            )
+            true
+        } catch (e: Exception) {
+            DebugInfo.logException("HTTP", e.toString())
+            false
+        } finally {
+            httpServer = null
+            isHttpServerStopping = false
+        }
+    }
+
+    fun shutdownAllAsync(): Deferred<Boolean> {
+        linkHttpCallback = null
+        requestCredentialHttpCallback = null
+        serverStatusCallback = null
+        isHttpServerRunning = false
+        if (httpServer != null) {
+            isHttpServerStopping = true
+        }
+
         return CoroutineScope(Dispatchers.IO).async {
-            try {
-                Log.i("HTTP", "shutdown all")
-
-                httpServer?.stop(gracePeriodMillis = 100, timeoutMillis= 100)
-                isHttpServerStopping = false
-
-                Log.i("HTTP", "shutdown done")
-
-                if (httpServer != null) { //server ran before
-                    serverLog(
-                        webClientId = null,
-                        msg = "Server stopped",
-                    )
-                }
-                httpServer = null
-
-                true
-            } catch (e: Exception) {
-                isHttpServerStopping = false
-                DebugInfo.logException("HTTP", e.toString())
-                false
+            serverMutex.withLock {
+                shutdownInternal()
             }
         }
     }

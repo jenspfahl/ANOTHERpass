@@ -472,6 +472,8 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
 
 
 
+            reflectServerState()
+
             if (!Session.isDenied()) {
                 val serverStateToRestore = savedInstanceState?.getString("ServerRunning")
                 if (serverStateToRestore != null) {
@@ -483,8 +485,6 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                     startStopServer(start = true)
                 }
             }
-
-            reflectServerState()
 
             serverViewSwitch.setOnCheckedChangeListener { _, isChecked ->
                 startStopServer(isChecked)
@@ -744,7 +744,14 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
     private fun startStopServer(start: Boolean, silent: Boolean = false) {
         if (start) {
             if (HttpServer.isRunning() && !HttpServer.isStopping()) {
+                HttpServer.attachUiCallbacks(this, this)
+                HttpServer.requestCredentialHttpCallback = this
                 reflectServerStarted()
+                return
+            }
+            if (HttpServer.isStarting()) {
+                HttpServer.attachUiCallbacks(this, this)
+                HttpServer.requestCredentialHttpCallback = this
                 return
             }
             serverViewStateText = getString(R.string.server_starting)
@@ -1249,7 +1256,11 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
     }
 
     override fun onDestroy() {
-        shutdownAllAsync()
+        if (isChangingConfigurations) {
+            HttpServer.detachUiCallbacks(this)
+        } else {
+            shutdownAllAsync()
+        }
         super.onDestroy()
     }
 
