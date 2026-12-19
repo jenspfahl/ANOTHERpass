@@ -277,6 +277,19 @@ class SettingsActivity : SecureActivity(),
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             preferenceManager.preferenceDataStore = EncryptedPreferenceDataStore.getInstance(requireContext())
             setPreferencesFromResource(R.xml.password_generator_preferences, rootKey)
+
+            val useLengthSliderPref = findPreference<SwitchPreferenceCompat>(
+                PreferenceService.PREF_USE_PASSWD_LENGTH_SLIDER)
+            val defaultStrengthPref = findPreference<ListPreference>(
+                PreferenceService.PREF_PASSWD_STRENGTH)
+
+            defaultStrengthPref?.isEnabled = !(useLengthSliderPref?.isChecked ?: false)
+
+            useLengthSliderPref?.setOnPreferenceChangeListener { _, newValue ->
+                val useSlider = newValue as? Boolean ?: false
+                defaultStrengthPref?.isEnabled = !useSlider
+                true
+            }
         }
     }
 
