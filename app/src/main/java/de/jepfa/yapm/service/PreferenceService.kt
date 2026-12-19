@@ -27,7 +27,7 @@ object PreferenceService {
      * TODO If you add new preference xml files inside #initDefaults, they should be recognised as well.
      * To achieve this, count the version value up here.
      */
-    private const val STATE_DEFAULT_INIT_DONE_VERSION = "DONE_VERSION_28"
+    private const val STATE_DEFAULT_INIT_DONE_VERSION = "DONE_VERSION_29"
 
     private const val ENC_SHARED_PREFERENCES_NAME = "de.jepfa.yapm.enc-preferences"
     private const val SYSTEM_SHARED_PREFERENCES_NAME = "de.jepfa.yapm.sys-preferences"
@@ -127,11 +127,14 @@ object PreferenceService {
 
     const val PREF_USE_PREUDO_PHRASE = PREF_PREFIX + "use_pseudo_prase_all_time"
     const val PREF_PASSWD_STRENGTH = PREF_PREFIX + "default_passwd_strength"
+    const val PREF_USE_PASSWD_LENGTH_SLIDER = PREF_PREFIX + "use_passwd_length_slider"
     const val PREF_WITH_UPPER_CASE = PREF_PREFIX + "with_upper_case"
     const val PREF_WITH_DIGITS = PREF_PREFIX + "with_digits"
     const val PREF_WITH_SPECIAL_CHARS = PREF_PREFIX + "with_special_chars"
     const val PREF_USE_EXTENDED_SPECIAL_CHARS = PREF_PREFIX + "use_extended_special_chars"
     const val PREF_GENERATED_PIN_LENGTH = PREF_PREFIX + "generated_pin_length"
+    const val PREF_GENERATED_PASSPHRASE_LENGTH = PREF_PREFIX + "generated_passphrase_length"
+    const val PREF_GENERATED_PASSWD_LENGTH = PREF_PREFIX + "generated_passwd_length"
 
     const val PREF_FAST_MASTERPASSWD_LOGIN_WITH_QRC = PREF_PREFIX + "fast_mp_login_with_qrc"
     const val PREF_FAST_MASTERPASSWD_LOGIN_WITH_NFC = PREF_PREFIX + "fast_mp_login_with_nfc"

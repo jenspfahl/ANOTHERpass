@@ -1114,5 +1114,9 @@
     <string name="passkey_overwrite_message">Cet identifiant possède déjà une clé d\'accès (%1$s). Voulez-vous vraiment l\'écraser avec \'%2$s\' ?</string>
     <string name="detach_cycle_format">Format</string>
     <string name="detach_back_to_app">Retour à ANOTHERpass</string>
+    <string name="pref_password_generator_use_length_slider">Utiliser le curseur de longueur du mot de passe</string>
+    <string name="pref_password_generator_summary_use_length_slider">Affiche un curseur horizontal au lieu des niveaux de robustesse pour régler les mots de passe au caractère près ou les pseudo-phrases en nombre de mots</string>
+    <string name="passwd_length_chars">%1$d caractères</string>
+    <string name="passwd_length_pseudophrase_chars_words">%1$d caractères (%2$d mots)</string>
 
 </resources>

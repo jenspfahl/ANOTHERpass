@@ -1121,5 +1121,9 @@
     <string name="passkey_overwrite_message">This credential already has a passkey (%1$s). Do you really want to overwrite it with \'%2$s\'?</string>
     <string name="detach_cycle_format">Format</string>
     <string name="detach_back_to_app">Back to ANOTHERpass</string>
+    <string name="pref_password_generator_use_length_slider">Use password length slider</string>
+    <string name="pref_password_generator_summary_use_length_slider">Show a horizontal slider instead of strength presets to choose password length in characters or pseudo phrase word count</string>
+    <string name="passwd_length_chars">%1$d chars</string>
+    <string name="passwd_length_pseudophrase_chars_words">%1$d chars (%2$d words)</string>
 
 </resources>

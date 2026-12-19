@@ -1114,5 +1114,9 @@
     <string name="passkey_overwrite_message">Цей обліковий запис уже має Passkey (%1$s). Ви дійсно хочете перезаписати його на \'%2$s\'?</string>
     <string name="detach_cycle_format">Формат</string>
     <string name="detach_back_to_app">Повернутися до ANOTHERpass</string>
+    <string name="pref_password_generator_use_length_slider">Використовувати повзунок довжини пароля</string>
+    <string name="pref_password_generator_summary_use_length_slider">Показувати горизонтальний повзунок замість рівнів стійкості для вибору довжини пароля з точністю до символа або довжини псевдофрази у словах</string>
+    <string name="passwd_length_chars">%1$d симв.</string>
+    <string name="passwd_length_pseudophrase_chars_words">%1$d симв. (%2$d сл.)</string>
 
 </resources>

@@ -1106,5 +1106,9 @@
     <string name="passkey_overwrite_message">Esta credencial ya tiene una passkey (%1$s). ¿Seguro que quieres sobrescribirla con \'%2$s\'?</string>
     <string name="detach_cycle_format">Formato</string>
     <string name="detach_back_to_app">Volver a ANOTHERpass</string>
+    <string name="pref_password_generator_use_length_slider">Usar deslizador de longitud de contraseña</string>
+    <string name="pref_password_generator_summary_use_length_slider">Muestra un deslizador horizontal en lugar de niveles de fortaleza para ajustar contraseñas por carácter o pseudophrases por palabras</string>
+    <string name="passwd_length_chars">%1$d caracteres</string>
+    <string name="passwd_length_pseudophrase_chars_words">%1$d caracteres (%2$d palabras)</string>
 
 </resources>

@@ -15,6 +15,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.updatePadding
+import com.google.android.material.slider.Slider
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import de.jepfa.yapm.R
@@ -128,7 +129,18 @@ class EditCredentialPasswordFragment : SecureFragment() {
     private lateinit var switchUpperCaseChar: SwitchCompat
     private lateinit var switchAddDigit: SwitchCompat
     private lateinit var switchAddSpecialChar: SwitchCompat
+    private lateinit var radioStrengthsContainer: HorizontalScrollView
     private lateinit var radioStrength: RadioGroup
+    private lateinit var sliderLengthContainer: LinearLayout
+    private lateinit var lengthSlider: Slider
+    private lateinit var sliderLengthMin: TextView
+    private lateinit var sliderLengthValue: TextView
+    private lateinit var sliderLengthMax: TextView
+
+    private var useLengthSlider = false
+    private var isSliderTracking = false
+    private var selectedPassphraseLength = MIN_PASSPHRASE_LENGTH
+    private var selectedPasswordLength = MIN_PASSWORD_LENGTH
 
     private var optionsMenu: Menu? = null
 
@@ -188,7 +200,13 @@ class EditCredentialPasswordFragment : SecureFragment() {
         val editPasswdImageView: ImageView = view.findViewById(R.id.imageview_edit_passwd)
         val passwdStrengthImageView: ImageView = view.findViewById(R.id.imageview_passwd_strength)
         generatedPasswdView = view.findViewById(R.id.generated_passwd)
+        radioStrengthsContainer = view.findViewById(R.id.radio_strengths_container)
         radioStrength = view.findViewById(R.id.radio_strengths)
+        sliderLengthContainer = view.findViewById(R.id.slider_length_container)
+        lengthSlider = view.findViewById(R.id.slider_passwd_length)
+        sliderLengthMin = view.findViewById(R.id.slider_length_min)
+        sliderLengthValue = view.findViewById(R.id.slider_length_value)
+        sliderLengthMax = view.findViewById(R.id.slider_length_max)
         passwdTypeTab = view.findViewById(R.id.tab_passwd_type)
         passParams = view.findViewById(R.id.pass_params)
         pinParams = view.findViewById(R.id.pin_params)
@@ -201,6 +219,62 @@ class EditCredentialPasswordFragment : SecureFragment() {
             PreferenceService.putInt(PreferenceService.PREF_GENERATED_PIN_LENGTH, newVal, activity)
         }
 
+        useLengthSlider = getPref(PreferenceService.PREF_USE_PASSWD_LENGTH_SLIDER)
+        val defaultStrength = getStrengthEnum(
+            PreferenceService.getAsString(PreferenceService.PREF_PASSWD_STRENGTH, getBaseActivity())
+        )
+        val savedPassphraseLength = PreferenceService.getAsInt(
+            PreferenceService.PREF_GENERATED_PASSPHRASE_LENGTH,
+            activity
+        )
+        selectedPassphraseLength = (if (savedPassphraseLength in MIN_PASSPHRASE_LENGTH..MAX_PASSPHRASE_LENGTH) {
+            (savedPassphraseLength / PASSPHRASE_STEP) * PASSPHRASE_STEP
+        } else {
+            defaultStrength.pseudoPhraseLength
+        }).coerceIn(MIN_PASSPHRASE_LENGTH, MAX_PASSPHRASE_LENGTH)
+
+        val savedPasswordLength = PreferenceService.getAsInt(
+            PreferenceService.PREF_GENERATED_PASSWD_LENGTH,
+            activity
+        )
+        selectedPasswordLength = (if (savedPasswordLength in MIN_PASSWORD_LENGTH..MAX_PASSWORD_LENGTH) {
+            savedPasswordLength
+        } else {
+            defaultStrength.ordinaryPasswordLength
+        }).coerceIn(MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH)
+
+        if (useLengthSlider) {
+            radioStrengthsContainer.visibility = View.GONE
+            sliderLengthContainer.visibility = View.VISIBLE
+            lengthSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+                override fun onStartTrackingTouch(slider: Slider) {
+                    isSliderTracking = true
+                }
+
+                override fun onStopTrackingTouch(slider: Slider) {
+                    isSliderTracking = false
+                    persistLengthSliderState(slider.value.toInt())
+                }
+            })
+            lengthSlider.addOnChangeListener { _, value, fromUser ->
+                val intValue = value.toInt()
+                if (fromUser) {
+                    if (isPassphraseSelected()) {
+                        selectedPassphraseLength = intValue
+                    } else if (isPasswordSelected()) {
+                        selectedPasswordLength = intValue
+                    }
+                    if (!isSliderTracking) {
+                        persistLengthSliderState(intValue)
+                    }
+                }
+                updateLengthSliderLabel(intValue)
+            }
+        } else {
+            radioStrengthsContainer.visibility = View.VISIBLE
+            sliderLengthContainer.visibility = View.GONE
+        }
+
         passwdTypeTab.addOnTabSelectedListener(object: OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
                 if (tab?.position == 2) {
@@ -211,6 +285,9 @@ class EditCredentialPasswordFragment : SecureFragment() {
                 else {
                     passParams.visibility = View.VISIBLE
                     pinParams.visibility = View.GONE
+                    if (useLengthSlider) {
+                        configureLengthSliderForSelectedTab()
+                    }
                 }
             }
 
@@ -228,6 +305,9 @@ class EditCredentialPasswordFragment : SecureFragment() {
 
         val tab = getPreferedTab()
         if (tab != null) passwdTypeTab.selectTab(tab)
+        if (useLengthSlider) {
+            configureLengthSliderForSelectedTab()
+        }
 
         //fill UI
         currentCredential = editCredentialActivity.current?: return
@@ -546,39 +626,80 @@ class EditCredentialPasswordFragment : SecureFragment() {
     }
 
     private fun buildPassphraseGeneratorSpec(): PassphraseGeneratorSpec {
-        val passphraseStrength = when (radioStrength.checkedRadioButtonId) {
-            R.id.radio_strength_normal -> SecretStrength.NORMAL
-            R.id.radio_strength_strong -> SecretStrength.STRONG
-            R.id.radio_strength_super_strong -> SecretStrength.ULTRA
-            R.id.radio_strength_extreme -> SecretStrength.EXTREME
-            R.id.radio_strength_hyper -> SecretStrength.HYPER
-            else -> PASSPHRASE_STRENGTH_DEFAULT // default
-        }
+        val passphraseStrength = getCheckedStrength(PASSPHRASE_STRENGTH_DEFAULT)
         return PassphraseGeneratorSpec(
             strength = passphraseStrength,
             wordBeginningUpperCase = switchUpperCaseChar.isChecked,
             addDigit = switchAddDigit.isChecked,
             addSpecialChar = switchAddSpecialChar.isChecked,
             useExtendedSpecialChars = PreferenceService.getAsBool(PREF_USE_EXTENDED_SPECIAL_CHARS, null),
+            wordCount = if (useLengthSlider) selectedPassphraseLength / PASSPHRASE_STEP else null,
         )
     }
 
     private fun buildPasswordGeneratorSpec(): PasswordGeneratorSpec {
-        val passwordStrength = when (radioStrength.checkedRadioButtonId) {
-            R.id.radio_strength_normal -> SecretStrength.NORMAL
-            R.id.radio_strength_strong -> SecretStrength.STRONG
-            R.id.radio_strength_super_strong -> SecretStrength.ULTRA
-            R.id.radio_strength_extreme -> SecretStrength.EXTREME
-            R.id.radio_strength_hyper -> SecretStrength.HYPER
-            else -> PASSWORD_STRENGTH_DEFAULT // default
-        }
+        val passwordStrength = getCheckedStrength(PASSWORD_STRENGTH_DEFAULT)
         return PasswordGeneratorSpec(
             strength = passwordStrength,
             noUpperCase = !switchUpperCaseChar.isChecked,
             noDigits = !switchAddDigit.isChecked,
             noSpecialChars = !switchAddSpecialChar.isChecked,
             useExtendedSpecialChars = PreferenceService.getAsBool(PREF_USE_EXTENDED_SPECIAL_CHARS, null),
+            length = if (useLengthSlider) selectedPasswordLength else null,
         )
+    }
+
+    private fun getCheckedStrength(fallback: SecretStrength): SecretStrength {
+        return when (radioStrength.checkedRadioButtonId) {
+            R.id.radio_strength_normal -> SecretStrength.NORMAL
+            R.id.radio_strength_strong -> SecretStrength.STRONG
+            R.id.radio_strength_super_strong -> SecretStrength.ULTRA
+            R.id.radio_strength_extreme -> SecretStrength.EXTREME
+            R.id.radio_strength_hyper -> SecretStrength.HYPER
+            else -> fallback
+        }
+    }
+
+    private fun configureLengthSliderForSelectedTab() {
+        val isPassphrase = isPassphraseSelected()
+        val min = (if (isPassphrase) MIN_PASSPHRASE_LENGTH else MIN_PASSWORD_LENGTH).toFloat()
+        val max = (if (isPassphrase) MAX_PASSPHRASE_LENGTH else MAX_PASSWORD_LENGTH).toFloat()
+        val step = (if (isPassphrase) PASSPHRASE_STEP else PASSWORD_STEP).toFloat()
+        val target = (if (isPassphrase) selectedPassphraseLength else selectedPasswordLength)
+            .toFloat()
+            .coerceIn(min, max)
+
+        // Expand range and clear stepSize before setting value so Material Slider never throws on tab switches
+        lengthSlider.stepSize = 0f
+        lengthSlider.valueFrom = minOf(lengthSlider.valueFrom, min)
+        lengthSlider.valueTo = maxOf(lengthSlider.valueTo, max)
+        lengthSlider.value = target
+        lengthSlider.valueFrom = min
+        lengthSlider.valueTo = max
+        lengthSlider.stepSize = step
+
+        sliderLengthMin.text = min.toInt().toString()
+        sliderLengthMax.text = max.toInt().toString()
+        updateLengthSliderLabel(target.toInt())
+    }
+
+    private fun updateLengthSliderLabel(lengthInChars: Int) {
+        sliderLengthValue.text = if (isPassphraseSelected()) {
+            val words = lengthInChars / PASSPHRASE_STEP
+            getString(R.string.passwd_length_pseudophrase_chars_words, lengthInChars, words)
+        } else {
+            getString(R.string.passwd_length_chars, lengthInChars)
+        }
+    }
+
+    private fun persistLengthSliderState(lengthInChars: Int) {
+        if (isPassphraseSelected()) {
+            selectedPassphraseLength = lengthInChars
+            PreferenceService.putInt(PreferenceService.PREF_GENERATED_PASSPHRASE_LENGTH, lengthInChars, activity)
+        } else if (isPasswordSelected()) {
+            selectedPasswordLength = lengthInChars
+            PreferenceService.putInt(PreferenceService.PREF_GENERATED_PASSWD_LENGTH, lengthInChars, activity)
+        }
     }
 
     private fun buildPinGeneratorSpec(): PinGeneratorSpec {
@@ -951,6 +1072,15 @@ class EditCredentialPasswordFragment : SecureFragment() {
         credential.timeData.touchModify()
         editCredentialActivity.invalidateOptionsMenu()
         toastText(editCredentialActivity, getString(R.string.passkey_imported, rpId))
+    }
+
+    companion object {
+        private const val MIN_PASSPHRASE_LENGTH = 16
+        private const val MAX_PASSPHRASE_LENGTH = 64
+        private const val PASSPHRASE_STEP = 4
+        private const val MIN_PASSWORD_LENGTH = 12
+        private const val MAX_PASSWORD_LENGTH = 60
+        private const val PASSWORD_STEP = 1
     }
 
 }

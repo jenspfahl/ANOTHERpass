@@ -1114,5 +1114,9 @@
     <string name="passkey_overwrite_message">इस क्रेडेंशियल में पहले से एक पासकी (%1$s) है। क्या आप वाकई इसे \'%2$s\' से ओवरराइट करना चाहते हैं?</string>
     <string name="detach_cycle_format">फ़ॉर्मेट</string>
     <string name="detach_back_to_app">ANOTHERpass पर वापस जाएं</string>
+    <string name="pref_password_generator_use_length_slider">पासवर्ड लंबाई स्लाइडर का उपयोग करें</string>
+    <string name="pref_password_generator_summary_use_length_slider">मज़बूती के विकल्पों के बजाय अक्षर के अनुसार पासवर्ड लंबाई या शब्द के अनुसार स्यूडो फ़्रेज़ लंबाई चुनने के लिए क्षैतिज स्लाइडर दिखाएं</string>
+    <string name="passwd_length_chars">%1$d अक्षर</string>
+    <string name="passwd_length_pseudophrase_chars_words">%1$d अक्षर (%2$d शब्द)</string>
 
 </resources>

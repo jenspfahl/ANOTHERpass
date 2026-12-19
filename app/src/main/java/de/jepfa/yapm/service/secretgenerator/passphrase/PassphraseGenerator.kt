@@ -24,7 +24,7 @@ class PassphraseGenerator(
     override fun generate(spec: PassphraseGeneratorSpec): Password {
         val buffer = Password(CharArray(0))
 
-        for (i in 0 until strengthToWordCount(spec.strength)) {
+        for (i in 0 until getWordCount(spec)) {
             val word = generateWord()
             buffer.add(word)
         }
@@ -87,7 +87,7 @@ class PassphraseGenerator(
         val tupleCombinationsWithVocalAtLast = vocalLength * alphabetLength // these tuples allow subsequent tuples with duplicate consonants
 
         val wordCombinations = floor((tupleCombinations * tupleCombinations) + (tupleCombinationsWithVocalAtLast * consonantLength)) // add tuples with duplicate consonants for each consonant
-        var totalCombinations = ceil(pow(wordCombinations, strengthToWordCount(spec.strength).toDouble()))
+        var totalCombinations = ceil(pow(wordCombinations, getWordCount(spec).toDouble()))
 
         if (spec.addDigit) {
             totalCombinations *= digits.length
@@ -109,6 +109,10 @@ class PassphraseGenerator(
 
     private fun isConsonant(char: Char): Boolean {
             return consonants.contains(char, true)
+    }
+
+    private fun getWordCount(spec: PassphraseGeneratorSpec): Int {
+        return spec.wordCount ?: strengthToWordCount(spec.strength)
     }
 
     private fun strengthToWordCount(strength: SecretStrength): Int {

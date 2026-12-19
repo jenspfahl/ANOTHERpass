@@ -9,4 +9,5 @@ data class PasswordGeneratorSpec(
     val noSpecialChars: Boolean = false,
     val noDigits: Boolean = false,
     val useExtendedSpecialChars: Boolean = false,
+    val length: Int? = null,
 ) : GeneratorSpec

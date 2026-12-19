@@ -83,4 +83,30 @@ class PassphraseGeneratorTest {
         Assert.assertEquals(hits.size.toDouble(), combinationCount, 0.1)
 
     }
+
+    @Test
+    fun generatePassphraseWithCustomWordCount() {
+        val passphraseGenerator = PassphraseGenerator(context = null, secureRandom = rnd)
+        for (words in listOf(4, 7, 16)) {
+            val spec = PassphraseGeneratorSpec(
+                strength = SecretStrength.ULTRA,
+                wordBeginningUpperCase = true,
+                addDigit = false,
+                addSpecialChar = false,
+                wordCount = words
+            )
+            val passphrase = passphraseGenerator.generate(spec)
+            Assert.assertEquals(words * 4, passphrase.length)
+            passphrase.clear()
+
+            val expectedFromFourWords = passphraseGenerator.calcCombinationCount(
+                spec.copy(wordCount = 1)
+            )
+            Assert.assertEquals(
+                Math.pow(expectedFromFourWords, words.toDouble()),
+                passphraseGenerator.calcCombinationCount(spec),
+                1.0
+            )
+        }
+    }
 }

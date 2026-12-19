@@ -1114,5 +1114,9 @@
     <string name="passkey_overwrite_message">У этой учётной записи уже есть ключ доступа (%1$s). Вы действительно хотите перезаписать его на \'%2$s\'?</string>
     <string name="detach_cycle_format">Формат</string>
     <string name="detach_back_to_app">Вернуться в ANOTHERpass</string>
+    <string name="pref_password_generator_use_length_slider">Использовать ползунок длины пароля</string>
+    <string name="pref_password_generator_summary_use_length_slider">Показывать горизонтальный ползунок вместо уровней стойкости для выбора длины пароля с точностью до символа или длины псевдофразы в словах</string>
+    <string name="passwd_length_chars">%1$d симв.</string>
+    <string name="passwd_length_pseudophrase_chars_words">%1$d симв. (%2$d сл.)</string>
 
 </resources>

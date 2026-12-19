@@ -1112,5 +1112,9 @@
     <string name="passkey_overwrite_message">Dieser Eintrag besitzt bereits einen Passkey (%1$s). Möchtest du ihn wirklich mit \'%2$s\' überschreiben?</string>
     <string name="detach_cycle_format">Formatierung</string>
     <string name="detach_back_to_app">Zurück zu ANOTHERpass</string>
+    <string name="pref_password_generator_use_length_slider">Schieberegler für Passwortlänge verwenden</string>
+    <string name="pref_password_generator_summary_use_length_slider">Zeigt einen horizontalen Schieberegler statt Stärkestufen, um die Passwortlänge zeichengenau bzw. für Pseudophrasen nach Wortanzahl festzulegen</string>
+    <string name="passwd_length_chars">%1$d Zeichen</string>
+    <string name="passwd_length_pseudophrase_chars_words">%1$d Zeichen (%2$d Wörter)</string>
 
 </resources>

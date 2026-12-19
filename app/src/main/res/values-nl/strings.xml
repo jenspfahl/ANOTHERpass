@@ -1082,5 +1082,9 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
     <string name="passkey_overwrite_message">Deze inloggegevens hebben al een passkey (%1$s). Weet je zeker dat je deze wilt overschrijven met \'%2$s\'?</string>
     <string name="detach_cycle_format">Opmaak</string>
     <string name="detach_back_to_app">Terug naar ANOTHERpass</string>
+  <string name="pref_password_generator_use_length_slider">Schuifregelaar voor wachtwoordlengte gebruiken</string>
+  <string name="pref_password_generator_summary_use_length_slider">Toon een horizontale schuifregelaar in plaats van sterktesets om wachtwoorden per teken of pseudozinnen per woord in te stellen</string>
+  <string name="passwd_length_chars">%1$d tekens</string>
+  <string name="passwd_length_pseudophrase_chars_words">%1$d tekens (%2$d woorden)</string>
 
 </resources>
