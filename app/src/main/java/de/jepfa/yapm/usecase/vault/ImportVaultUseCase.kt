@@ -3,6 +3,7 @@ package de.jepfa.yapm.usecase.vault
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
@@ -494,6 +495,14 @@ object ImportVaultUseCase: InputUseCase<ImportVaultUseCase.Input, SecureActivity
                     PreferenceService.putStringSet(k, stringValues, activity)
                 }
             }
+        if (appSettings.has(PreferenceService.PREF_DARK_MODE)) {
+            val darkMode = PreferenceService.getAsInt(PreferenceService.PREF_DARK_MODE, activity)
+            activity.runOnUiThread {
+                if (AppCompatDelegate.getDefaultNightMode() != darkMode) {
+                    AppCompatDelegate.setDefaultNightMode(darkMode)
+                }
+            }
+        }
     }
 
     private fun persistLabels(
