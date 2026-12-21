@@ -1157,5 +1157,7 @@
     <string name="diff_description_erased">Опис буде видалено</string>
     <string name="diff_color_missing">Колір відсутній</string>
     <string name="diff_color_erased">Колір буде видалено</string>
+    <string name="otp_config_scanned">\u2705 Відскановано налаштування одноразового пароля (OTP) для \'%1$s\'</string>
+    <string name="passkey_cxf_scanned">\u2705 Відскановано ключ доступу (CXF) для \'%1$s\'</string>
 
 </resources>

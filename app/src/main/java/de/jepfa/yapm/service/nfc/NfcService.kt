@@ -104,7 +104,7 @@ object NfcService {
         }
     }
 
-    fun scanNfcTag(activity: BaseActivity) {
+    fun scanNfcTag(activity: BaseActivity, readPlainText: Boolean = false) {
 
         val intent = Intent(activity, NfcActivity::class.java)
 
@@ -114,6 +114,7 @@ object NfcService {
 
         intent.putExtra(NfcActivity.EXTRA_MODE, NfcActivity.EXTRA_MODE_RO)
         intent.putExtra(NfcActivity.EXTRA_NO_SESSION_CHECK, true)
+        intent.putExtra(NfcActivity.EXTRA_READ_PLAIN_TEXT, readPlainText)
 
         activity.startActivityForResult(intent, NfcActivity.ACTION_READ_NFC_TAG)
     }

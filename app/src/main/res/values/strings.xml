@@ -1164,5 +1164,7 @@
     <string name="diff_description_erased">Description will be erased</string>
     <string name="diff_color_missing">Color is missing</string>
     <string name="diff_color_erased">Color will be erased</string>
+    <string name="otp_config_scanned">\u2705 One-Time-Password (OTP) configuration for \'%1$s\' scanned</string>
+    <string name="passkey_cxf_scanned">\u2705 Passkey (CXF) for \'%1$s\' scanned</string>
 
 </resources>

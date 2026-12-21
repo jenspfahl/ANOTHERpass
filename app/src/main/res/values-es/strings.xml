@@ -1149,5 +1149,7 @@
     <string name="diff_description_erased">La descripción se borrará</string>
     <string name="diff_color_missing">Falta el color</string>
     <string name="diff_color_erased">El color se borrará</string>
+    <string name="otp_config_scanned">\u2705 Configuración de contraseña de un solo uso (OTP) para \'%1$s\' escaneada</string>
+    <string name="passkey_cxf_scanned">\u2705 Passkey (CXF) para \'%1$s\' escaneada</string>
 
 </resources>

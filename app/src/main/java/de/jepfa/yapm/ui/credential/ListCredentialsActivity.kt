@@ -159,6 +159,7 @@ import de.jepfa.yapm.util.Constants
 import de.jepfa.yapm.util.Constants.ACTION_DELIMITER
 import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
+import de.jepfa.yapm.util.FileUtil
 import de.jepfa.yapm.util.IpConverter
 import de.jepfa.yapm.util.PermissionChecker
 import de.jepfa.yapm.util.PermissionChecker.verifyNotificationPermissions
@@ -2374,19 +2375,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
     }
 
     private fun getFullName(backupFile: DocumentFile): String {
-        val fileName = backupFile.name ?: ""
-        val fullPath = backupFile.uri.path ?: return getString(R.string.unknown)
-        val split = fullPath.split(":").drop(1)
-        if (split.isEmpty()) {
-            return getString(R.string.unknown)
-        }
-        val fullPathWithoutScheme = split.joinToString(separator = ":")
-        if (fullPathWithoutScheme.endsWith(fileName)) {
-            return fullPathWithoutScheme
-        }
-        else {
-            return "$fullPathWithoutScheme/$fileName"
-        }
+        return FileUtil.getDocumentDisplayName(this, backupFile)
     }
 
     private fun configureAutoBackupFileUri(backupFile: DocumentFile?) {

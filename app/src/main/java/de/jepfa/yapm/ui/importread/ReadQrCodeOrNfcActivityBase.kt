@@ -52,7 +52,7 @@ abstract class ReadQrCodeOrNfcActivityBase : NfcBaseActivity() {
                 scanNfcImageView.visibility = View.GONE
             }
             scanNfcImageView.setOnClickListener {
-                NfcService.scanNfcTag(this)
+                NfcService.scanNfcTag(this, readPlainTextFromNfc)
             }
         }
 

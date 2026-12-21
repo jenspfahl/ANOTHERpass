@@ -1,6 +1,7 @@
 package de.jepfa.yapm.ui.importread
 
 import android.annotation.SuppressLint
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.TextView
@@ -12,6 +13,8 @@ import de.jepfa.yapm.model.export.DecryptedExportableCredential
 import de.jepfa.yapm.model.export.EncExportableCredential
 import de.jepfa.yapm.model.export.ExportContainer
 import de.jepfa.yapm.model.export.PlainShareableCredential
+import de.jepfa.yapm.model.otp.OtpConfig
+import de.jepfa.yapm.model.passkey.PasskeyConfig
 import de.jepfa.yapm.model.secret.Password
 import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.service.secret.AndroidKey
@@ -29,6 +32,10 @@ import de.jepfa.yapm.util.DebugInfo
 class VerifyActivity : ReadQrCodeOrNfcActivityBase() {
 
     private lateinit var verifyResultText :TextView
+
+    init {
+        readPlainTextFromNfc = true
+    }
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,8 +55,8 @@ class VerifyActivity : ReadQrCodeOrNfcActivityBase() {
         if (encrypted != null) {
             checkEncrypted(encrypted)
         }
-        else {
-            checkContainer(scanned)
+        else if (!checkContainer(scanned)) {
+            checkOtpOrPasskey(scanned)
         }
 
     }
@@ -154,7 +161,7 @@ class VerifyActivity : ReadQrCodeOrNfcActivityBase() {
         }
     }
 
-    private fun checkContainer(scanned: String) {
+    private fun checkContainer(scanned: String): Boolean {
         val parsedVault = ImportVaultUseCase.parseVaultFileContent(scanned, this)
         if (parsedVault.content != null) {
             ExportContainer.fromJson(parsedVault.content)?.let { exportContainer ->
@@ -166,6 +173,7 @@ class VerifyActivity : ReadQrCodeOrNfcActivityBase() {
                         getNameFromECR(ecr)?.let { name ->
                             verifyResultText.text = getString(R.string.well_known_ecr_scanned, name)
                         }
+                        return true
                     }
                     is Encrypted -> {
                         verifyResultText.text = getString(R.string.unknown_ecr_scanned)
@@ -183,17 +191,37 @@ class VerifyActivity : ReadQrCodeOrNfcActivityBase() {
                                     getString(R.string.well_known_ecr_scanned, decryptedExportableCredential.n)
                             }
                         }
-
+                        return true
                     }
                     is PlainShareableCredential -> {
                         val pcr = content
                         verifyResultText.text = getString(R.string.pcr_scanned, pcr.n)
+                        return true
                     }
-                    else -> return@let
+                    else -> return false
                 }
             }
         }
+        return false
+    }
 
+    private fun checkOtpOrPasskey(scanned: String) {
+        val trimmed = scanned.trim()
+        if (trimmed.startsWith("otpauth://", ignoreCase = true)) {
+            val otpConfig = runCatching { OtpConfig.fromUri(Uri.parse(trimmed)) }.getOrNull()
+            if (otpConfig != null && otpConfig.secret.isValid()) {
+                val label = otpConfig.getLabel().trimStart(':').ifBlank { "?" }
+                verifyResultText.text = getString(R.string.otp_config_scanned, label)
+                return
+            }
+        }
+
+        val parsedPasskey = PasskeyConfig.fromCxfJsonString(trimmed)
+        if (parsedPasskey != null) {
+            val (config, passkeyKeyPair) = parsedPasskey
+            passkeyKeyPair.clear()
+            verifyResultText.text = getString(R.string.passkey_cxf_scanned, config.rpId)
+        }
     }
 
 }

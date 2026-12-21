@@ -1161,4 +1161,6 @@
     <string name="diff_description_erased">描述将被清除</string>
     <string name="diff_color_missing">缺少颜色</string>
     <string name="diff_color_erased">颜色将被清除</string>
+    <string name="otp_config_scanned">\u2705 已扫描 \'%1$s\' 的一次性密码 (OTP) 配置</string>
+    <string name="passkey_cxf_scanned">\u2705 已扫描 \'%1$s\' 的通行密钥 (CXF)</string>
 </resources>

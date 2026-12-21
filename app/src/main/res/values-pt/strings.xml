@@ -1157,5 +1157,7 @@
     <string name="diff_description_erased">A descrição será apagada</string>
     <string name="diff_color_missing">A cor está ausente</string>
     <string name="diff_color_erased">A cor será apagada</string>
+    <string name="otp_config_scanned">\u2705 Configuração de senha única (OTP) para \'%1$s\' escaneada</string>
+    <string name="passkey_cxf_scanned">\u2705 Passkey (CXF) para \'%1$s\' escaneada</string>
 
 </resources>

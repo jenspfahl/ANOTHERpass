@@ -1157,5 +1157,7 @@
     <string name="diff_description_erased">विवरण मिटा दिया जाएगा</string>
     <string name="diff_color_missing">रंग मौजूद नहीं है</string>
     <string name="diff_color_erased">रंग मिटा दिया जाएगा</string>
+    <string name="otp_config_scanned">\u2705 \'%1$s\' के लिए वन-टाइम पासवर्ड (OTP) कॉन्फ़िगरेशन स्कैन किया गया</string>
+    <string name="passkey_cxf_scanned">\u2705 \'%1$s\' के लिए पासकी (CXF) स्कैन की गई</string>
 
 </resources>

@@ -1155,5 +1155,7 @@
     <string name="diff_description_erased">Beschreibung wird gelöscht</string>
     <string name="diff_color_missing">Farbe fehlt</string>
     <string name="diff_color_erased">Farbe wird gelöscht</string>
+    <string name="otp_config_scanned">\u2705 Einmalpasswort-Konfiguration (OTP) für \'%1$s\' gescannt</string>
+    <string name="passkey_cxf_scanned">\u2705 Passkey (CXF) für \'%1$s\' gescannt</string>
 
 </resources>

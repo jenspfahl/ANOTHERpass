@@ -1125,5 +1125,7 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
   <string name="diff_description_erased">Beschrijving wordt gewist</string>
   <string name="diff_color_missing">Kleur ontbreekt</string>
   <string name="diff_color_erased">Kleur wordt gewist</string>
+  <string name="otp_config_scanned">\u2705 Eenmalig-wachtwoordconfiguratie (OTP) voor \'%1$s\' gescand</string>
+  <string name="passkey_cxf_scanned">\u2705 Passkey (CXF) voor \'%1$s\' gescand</string>
 
 </resources>
