@@ -39,14 +39,15 @@
 
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
                     <CheckBox
                         android:id="@+id/button_select_none_all_insert_credentials"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
+                        android:layout_height="48dp"
+                        android:padding="4dp"/>
 
                     <de.jepfa.yapm.ui.NonScrollExpandableListView
                         android:id="@+id/expandable_list_insert_credentials"
@@ -58,14 +59,15 @@
 
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
                     <CheckBox
                         android:id="@+id/button_select_none_all_update_credentials"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"/>
+                        android:layout_height="48dp"
+                        android:padding="4dp"/>
 
                     <de.jepfa.yapm.ui.NonScrollExpandableListView
                         android:id="@+id/expandable_list_update_credentials"
@@ -77,15 +79,16 @@
 
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:paddingTop="8dp">
 
                     <CheckBox
                         android:id="@+id/button_select_none_all_insert_labels"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="48dp"
+                        android:padding="4dp" />
 
                     <de.jepfa.yapm.ui.NonScrollExpandableListView
                         android:id="@+id/expandable_list_insert_labels"
@@ -95,14 +98,15 @@
                 </LinearLayout>
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
                     <CheckBox
                         android:id="@+id/button_select_none_all_update_labels"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="48dp"
+                        android:padding="4dp" />
 
                     <de.jepfa.yapm.ui.NonScrollExpandableListView
                         android:id="@+id/expandable_list_update_labels"

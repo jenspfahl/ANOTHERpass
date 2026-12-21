@@ -19,6 +19,8 @@ import de.jepfa.yapm.model.encrypted.EncCredential
 import de.jepfa.yapm.model.encrypted.EncLabel
 import de.jepfa.yapm.model.encrypted.EncNamed
 import de.jepfa.yapm.service.label.LabelService
+import androidx.appcompat.app.AlertDialog
+import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.SecureActivity
 import de.jepfa.yapm.ui.ViewRecyclerViewAdapter
@@ -138,7 +140,7 @@ class ImportVaultFileOverrideVaultNamedAdapter(
                 }
                 else if (child.origNamed is EncCredential) {
                     createAndAddCredentialNameTextView(origName, child.origNamed, views, isExternal = false)
-                    createAndAddSeparator(views)
+                    createAndAddSeparator(views, key, child)
                     createAndAddCredentialNameTextView(newName, child.newNamed, views, isExternal = true)
                 }
             }
@@ -154,7 +156,7 @@ class ImportVaultFileOverrideVaultNamedAdapter(
                     val origLabel = LabelService.getLabelFromEncLabel(key, origEncLabel)
                     views += createLabel(origLabel)
 
-                    createAndAddSeparator(views)
+                    createAndAddSeparator(views, key, child)
 
                     val newLabel = LabelService.getLabelFromEncLabel(key, newEncLabel)
                     views += createLabel(newLabel)
@@ -219,11 +221,62 @@ class ImportVaultFileOverrideVaultNamedAdapter(
         selectNoneAll.isChecked = checkedChildren.isNotEmpty()
     }
 
-    private fun createAndAddSeparator(views: ArrayList<View>) {
+    private fun createAndAddSeparator(views: ArrayList<View>, key: SecretKeyHolder, child: ChildType) {
         val separatorView = ImageView(activity)
         separatorView.setImageDrawable(ContextCompat.getDrawable(activity, R.drawable.ic_baseline_arrow_forward_12))
-        separatorView.setPadding(10, 0, 10, 0)
+        separatorView.setPadding(16, 0, 16, 4)
+        separatorView.isClickable = true
+        separatorView.isFocusable = true
+        separatorView.contentDescription = activity.getString(R.string.differences_title)
+        separatorView.setOnClickListener {
+            showDifferencesDialog(key, child)
+        }
         views.add(separatorView)
+    }
+
+    private fun showDifferencesDialog(key: SecretKeyHolder, child: ChildType) {
+        val diffResIds = when {
+            child.origNamed is EncCredential && child.newNamed is EncCredential -> {
+                ImportVaultFileOverrideVaultFragment.collectCredentialDifferenceResIds(
+                    key,
+                    child.origNamed,
+                    child.newNamed
+                )
+            }
+            child.origNamed is EncLabel && child.newNamed is EncLabel -> {
+                val origLabel = LabelService.getLabelFromEncLabel(key, child.origNamed)
+                ImportVaultFileOverrideVaultFragment.collectLabelDifferenceResIds(
+                    key,
+                    origLabel,
+                    child.newNamed
+                )
+            }
+            else -> emptyList()
+        }
+
+        val diffText = if (diffResIds.isEmpty()) {
+            activity.getString(R.string.differences_none)
+        } else {
+            diffResIds.joinToString("\n") { "• ${activity.getString(it)}" }
+        }
+        val hintText = when {
+            child.origNamed is EncCredential && child.newNamed is EncCredential ->
+                activity.getString(R.string.differences_hint_credential)
+            child.origNamed is EncLabel && child.newNamed is EncLabel ->
+                activity.getString(R.string.differences_hint_label)
+            else -> null
+        }
+        val message = if (hintText != null) {
+            "$diffText\n\n$hintText"
+        } else {
+            diffText
+        }
+
+        AlertDialog.Builder(activity)
+            .setTitle(R.string.differences_title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun createAndAddCredentialNameTextView(
