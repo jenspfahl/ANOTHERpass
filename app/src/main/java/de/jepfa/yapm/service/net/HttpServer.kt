@@ -25,14 +25,12 @@ import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.SecureActivity
 import de.jepfa.yapm.util.*
 import io.ktor.http.*
-import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
 import io.ktor.server.plugins.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.util.pipeline.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -74,6 +72,7 @@ object HttpServer {
 
 
     private val serverMutex = Mutex()
+    private val requestThrottle = RequestFailureThrottle()
     private var appContext: Context? = null
     private var currentNetworkCallback: ConnectivityManager.NetworkCallback? = null
 
@@ -158,16 +157,6 @@ object HttpServer {
                             "*"
                         )
 
-                        val lockCheckContext = currentActivity?.get() ?: appContext
-                        if (lockCheckContext != null && SecretService.isDeviceLocked(lockCheckContext)) {
-                            respondError(
-                                null,
-                                HttpStatusCode.Unauthorized,
-                                "device locked",
-                            )
-                            return@get
-                        }
-
                         if (Session.isDenied()) {
                             respondError(
                                 null,
@@ -175,6 +164,20 @@ object HttpServer {
                                 "no active session",
                             )
                             shutdownAllAsync()
+                            return@get
+                        }
+
+                        if (respondIfThrottled(null)) {
+                            return@get
+                        }
+
+                        val lockCheckContext = currentActivity?.get() ?: appContext
+                        if (lockCheckContext != null && SecretService.isDeviceLocked(lockCheckContext)) {
+                            respondError(
+                                null,
+                                HttpStatusCode.Unauthorized,
+                                "device locked",
+                            )
                             return@get
                         }
 
@@ -237,6 +240,20 @@ object HttpServer {
                                 msg = "POST request received",
                             )
 
+                            if (Session.isDenied()) {
+                                respondError(
+                                    null,
+                                    HttpStatusCode.Unauthorized,
+                                    "no active session",
+                                )
+                                shutdownAllAsync()
+                                return@post
+                            }
+
+                            if (respondIfThrottled(webClientId)) {
+                                return@post
+                            }
+
                             val activeActivity = currentActivity?.get()
                             val lockCheckContext = activeActivity ?: appContext
                             if (lockCheckContext != null && SecretService.isDeviceLocked(lockCheckContext)) {
@@ -245,16 +262,6 @@ object HttpServer {
                                     HttpStatusCode.Unauthorized,
                                     "device locked",
                                 )
-                                return@post
-                            }
-
-                            if (Session.isDenied()) {
-                                respondError(
-                                    null,
-                                    HttpStatusCode.Unauthorized,
-                                    "no active session",
-                                )
-                                shutdownAllAsync()
                                 return@post
                             }
 
@@ -563,6 +570,7 @@ object HttpServer {
         serverStatusCallback = null
         currentActivity = null
         unregisterWifiMonitor(appContext)
+        requestThrottle.clear()
         isHttpServerRunning = false
 
         val serverToStop = httpServer ?: run {
@@ -853,6 +861,7 @@ object HttpServer {
         text: String,
         response: Pair<HttpStatusCode, JSONObject>
     ) {
+        requestThrottle.recordSuccess(call.request.origin.remoteAddress)
 
         serverLog(
             origin = call.request.origin,
@@ -871,6 +880,7 @@ object HttpServer {
         webClientId: String,
         file: File
     ) {
+        requestThrottle.recordSuccess(call.request.origin.remoteAddress)
 
         serverLog(
             origin = call.request.origin,
@@ -881,11 +891,37 @@ object HttpServer {
         call.respondFile(file)
     }
 
+    private suspend fun RoutingContext.respondIfThrottled(webClientId: String?): Boolean {
+        val remainingMillis = requestThrottle.remainingCooldownMillis(call.request.origin.remoteAddress)
+        if (remainingMillis <= 0L) {
+            return false
+        }
+        val retryAfterSeconds = maxOf(1L, (remainingMillis + 999L) / 1000L)
+        serverLog(
+            origin = call.request.origin,
+            webClientId = webClientId,
+            msg = "Throttled: 429 Too Many Requests (retry after ${retryAfterSeconds}s)",
+        )
+        call.response.header(HttpHeaders.RetryAfter, retryAfterSeconds.toString())
+        call.respondText(
+            text = toErrorJson("Too many failed requests").toString(4),
+            contentType = ContentType("application", "json"),
+            status = HttpStatusCode.TooManyRequests,
+        )
+        return true
+    }
+
     private suspend fun RoutingContext.respondError(
         webClientId: String?,
         code: HttpStatusCode,
         json: JSONObject,
     ) {
+        val clientAddress = call.request.origin.remoteAddress
+        if (code.value in 200..299) {
+            requestThrottle.recordSuccess(clientAddress)
+        } else if (RequestFailureThrottle.shouldThrottleStatus(code.value)) {
+            requestThrottle.recordFailure(clientAddress)
+        }
 
         serverLog(
             origin = call.request.origin,
@@ -905,17 +941,7 @@ object HttpServer {
         code: HttpStatusCode,
         msg: String,
     ) {
-        serverLog(
-            origin = call.request.origin,
-            webClientId = webClientId,
-            msg = "Error response: $code - $msg",
-        )
-
-        call.respondText(
-            text = toErrorJson(msg).toString(4),
-            contentType = ContentType("application", "json"),
-            status = code
-        )
+        respondError(webClientId, code, toErrorJson(msg))
     }
 
     fun generateAndRegisterDownloadKey(webClientId: String, context: Context): String {

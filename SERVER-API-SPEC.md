@@ -64,11 +64,15 @@ The response body looks similar to the request body. A body is only contained if
  * 403 request denied by the user, client should stop current request
  * 404 webClientId unknown or no user interaction
  * 409 conflicting request, current request is rejected until the concurrent request is proceeded
+ * 429 too many failed requests, client is temporarily throttled (see `Retry-After` header)
  * 500 error in the server/app
+ * 503 service temporarily unavailable (no active UI activity attached in the app, e.g. during transition or recreation)
 
 Clients can keep polling if they receive one of those status codes:
  * 202 --> user should accept the incoming request or perform the requested action
  * 401 --> user should open the app and unlock the vault
+ * 429 --> client sent too many consecutive failing requests; wait at least `Retry-After` seconds before retrying
+ * 503 --> app UI is temporarily transitioning or not attached yet; retry shortly
 
 Clients should stop polling if they receive:
  * 200 --> the request is fulfilled and the requested data should be in the response payload
@@ -79,6 +83,16 @@ Clients should stop polling due to an error:
  * 400 --> the client hasn't correctly implemented against this API spec
  * 404 --> due to a misconfiguration, related data cannot be found on the server or the app and the client are not linked
  * 500 --> an error in the app/server, please report an issue in Github
+
+### Rate limiting and throttling
+
+To protect the app from repeated invalid requests, probing, and unnecessary cryptographic work (such as database decryption or Android Keystore RSA decryption), the server applies per-IP failure throttling on `POST /` and `GET /{downloadKey}`:
+
+* **Tracked per remote IP:** Failure counters and cooldowns are tracked independently per client IP address in a bounded LRU cache (up to 128 IPs) and expire after 5 minutes of inactivity or when the server stops.
+* **Grace burst & exponential backoff:** Up to 5 consecutive failed requests (`4xx`/`5xx`, excluding benign polling/transient states `401`, `409`, and `503`) are allowed without delay. Starting from the 6th consecutive failure, the server applies an exponential cooldown (`1s`, `2s`, `4s`, `8s`, `16s`), capped at `30s`.
+* **Polling/transient states exempt:** `401` (locked / not in foreground), `409` (concurrent request conflict), and `503` (no active activity) do not trigger throttling so a user can take as long as needed to open or unlock the app without delaying the next valid poll.
+* **`429 Too Many Requests` response:** While an IP is within its cooldown window, requests are rejected immediately (before vault lookups or decryption) with HTTP `429`, a `Retry-After` header specifying the remaining wait time in whole seconds, and JSON body `{"error": "Too many failed requests"}`. Requests rejected with `429` do not extend the current cooldown window.
+* **Reset on valid requests:** Any `2xx` response (`200`, including `202` polling and `204`) immediately clears the client's failure state and does not count toward throttling.
 
 ### Request types and payload structure
 
