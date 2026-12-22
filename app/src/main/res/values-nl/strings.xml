@@ -511,6 +511,8 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="reminder_duration_title">Hoe lang moeten herinneringen worden weergegeven?</string>
   <string name="pref_auth_smp_with_biometric_title">Autoriseer het opgeslagen hoofdwachtwoord met biometrische functie</string>
   <string name="pref_auth_smp_with_biometric_summary">Het wordt sterk aanbevolen om het hoofdwachtwoord dat in de app is opgeslagen te beschermen met een biometrische functie (indien ondersteund door het apparaat).  Let op: Een reeds opgeslagen hoofdwachtwoord wordt niet beveiligd alleen omdat deze optie is geactiveerd.  Je moet het eerst uit de app verwijderen en opnieuw opslaan.</string>
+  <string name="pref_lock_after_external_interaction_title">Kluis vergrendelen na externe interactie</string>
+  <string name="pref_lock_after_external_interaction_summary">Vergrendel de kluis automatisch (met een korte vertraging zodat Auto-Backup kan voltooien) zodra een verzoek voor Autofill, Passkey of Browserextensie is afgehandeld. Dit stopt ook een actieve browserextensie-server na elk verzoek.</string>
   <string name="auth_to_decrypt_emp_omit">Scanmasterwachtwoord</string>
   <string name="whats_new">Wat is er nieuw</string>
   <string name="whats_new_in_1_7">Wat is er nieuw in versie 1.7</string>

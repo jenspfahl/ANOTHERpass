@@ -13,6 +13,7 @@ import de.jepfa.yapm.model.session.Session
 import de.jepfa.yapm.service.autofill.AutofillCredentialHolder
 import de.jepfa.yapm.service.autofill.ResponseFiller
 import de.jepfa.yapm.ui.SecureActivity
+import de.jepfa.yapm.usecase.vault.LockVaultUseCase
 
 abstract class AutofillPushBackActivityBase : SecureActivity() {
 
@@ -75,6 +76,7 @@ abstract class AutofillPushBackActivityBase : SecureActivity() {
             assistStructure = null
             setResult(Activity.RESULT_OK, replyIntent)
             finish()
+            LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext)
 
         }
     }

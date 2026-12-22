@@ -530,6 +530,8 @@
     <string name="reminder_duration_title">Duración de cada recordatorio</string>
     <string name="pref_auth_smp_with_biometric_title">Autorizar contraseña maestra guardada con biometría</string>
     <string name="pref_auth_smp_with_biometric_summary">Se recomienda encarecidamente proteger la contraseña maestra guardada con huella u otra biometría para reducir el riesgo de robo por malware (solo si tu dispositivo lo admite). Nota: cambiar esto no afecta a una contraseña ya guardada; debes quitarla y volver a guardarla para aplicarlo.</string>
+    <string name="pref_lock_after_external_interaction_title">Bloquear bóveda tras interacción externa</string>
+    <string name="pref_lock_after_external_interaction_summary">Bloquea automáticamente la bóveda (con un breve retraso para permitir que termine la copia automática) al completar una solicitud de autocompletado, passkey o extensión del navegador. Activar esto también detiene el servidor de la extensión tras cada solicitud.</string>
     <string name="auth_to_decrypt_emp_omit">Escanear contraseña maestra</string>
     <string name="whats_new">Novedades</string>
     <string name="whats_new_subtext">Además de varias correcciones y mejoras, estas son las principales novedades:</string>

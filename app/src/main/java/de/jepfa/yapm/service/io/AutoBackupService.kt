@@ -28,10 +28,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import de.jepfa.yapm.util.Logger
+import java.util.concurrent.atomic.AtomicInteger
 
 object AutoBackupService {
 
     private val backupFileCreationMutex = Mutex()
+    private val pendingBackupCount = AtomicInteger(0)
 
     fun registerAutoBackupUri(context: Context, uri: Uri) {
         val contentResolver = context.contentResolver
@@ -63,28 +65,42 @@ object AutoBackupService {
         showFailureSnackbar: Boolean = true,
         postHandler: (Boolean) -> Unit,
     ) {
+        val appContext = context.applicationContext
+        pendingBackupCount.incrementAndGet()
         CoroutineScope(Dispatchers.IO).launch {
-            backupFileCreationMutex.withLock {
-                Logger.d("IOM", "work")
-                val success = autoExportVaultSync(context)
+            try {
+                backupFileCreationMutex.withLock {
+                    Logger.d("IOM", "work")
+                    val success = autoExportVaultSync(appContext)
 
-                // artificial sleep to give the system to handle the file write
-                delay(2000)
+                    // artificial sleep to give the system to handle the file write
+                    delay(2000)
 
 
-                Logger.d("IOM", "done")
+                    Logger.d("IOM", "done")
 
-                CoroutineScope(Dispatchers.Main).launch {
-                    if (success) {
-                        toastText(context, R.string.auto_export_done)
-                    } else if (!showFailureSnackbar || !showFailureSnackbar(context)) {
-                        toastText(context, R.string.auto_export_failed)
+                    CoroutineScope(Dispatchers.Main).launch {
+                        if (success) {
+                            toastText(appContext, R.string.auto_export_done)
+                        } else if (!showFailureSnackbar || !showFailureSnackbar(appContext)) {
+                            toastText(appContext, R.string.auto_export_failed)
+                        }
+
+                        postHandler(success)
                     }
-
-                    postHandler(success)
                 }
+            } finally {
+                pendingBackupCount.decrementAndGet()
             }
+        }
+    }
 
+    suspend fun awaitPendingBackups() {
+        while (pendingBackupCount.get() > 0) {
+            delay(100)
+        }
+        backupFileCreationMutex.withLock {
+            // Wait for any in-flight backup write and internal delay to finish
         }
     }
 

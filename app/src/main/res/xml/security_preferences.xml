@@ -39,4 +39,13 @@
         app:singleLineTitle="false"
         app:defaultValue="true"/>
 
+    <SwitchPreferenceCompat
+        app:key="YAPM/pref:lock_after_external_interaction"
+        app:title="@string/pref_lock_after_external_interaction_title"
+        android:summary="@string/pref_lock_after_external_interaction_summary"
+        app:allowDividerAbove="true"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false"
+        app:defaultValue="false"/>
+
 </PreferenceScreen>

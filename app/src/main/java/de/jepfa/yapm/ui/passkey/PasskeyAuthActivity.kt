@@ -17,6 +17,7 @@ import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.model.session.Session
 import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.ui.SecureActivity
+import de.jepfa.yapm.usecase.vault.LockVaultUseCase
 import de.jepfa.yapm.util.Constants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -149,6 +150,7 @@ class PasskeyAuthActivity : SecureActivity() {
                 )
                 setResult(RESULT_OK, resultIntent)
                 finish()
+                LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext)
             } catch (e: Exception) {
                 Logger.e("PK", "Failed to authenticate passkey", e)
                 finishWithGetException(e.message ?: "Passkey authentication failed")

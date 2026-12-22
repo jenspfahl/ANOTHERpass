@@ -1,8 +1,12 @@
 package de.jepfa.yapm.usecase.vault
 
+import android.content.Context
 import de.jepfa.yapm.model.session.Session
+import de.jepfa.yapm.service.PreferenceService
+import de.jepfa.yapm.service.io.AutoBackupService
 import de.jepfa.yapm.service.io.TempFileService
 import de.jepfa.yapm.ui.SecureActivity
+import de.jepfa.yapm.ui.YapmApp
 import de.jepfa.yapm.usecase.BasicUseCase
 import de.jepfa.yapm.util.ClipboardUtil
 
@@ -17,5 +21,27 @@ object LockVaultUseCase: BasicUseCase<SecureActivity>() {
         activity.finish()
 
         return true
+    }
+
+    fun lockAfterExternalInteractionIfEnabled(context: Context) {
+        val appContext = context.applicationContext
+        if (!PreferenceService.getAsBool(PreferenceService.PREF_LOCK_AFTER_EXTERNAL_INTERACTION, false, appContext)) {
+            return
+        }
+        Session.scheduleDelayedLock(
+            delayMillis = 3000L,
+            awaitWork = { AutoBackupService.awaitPendingBackups() },
+            onLockedOnMain = {
+                val app = appContext as? YapmApp
+                val activeActivity = app?.getCurrentResumedActivity() as? SecureActivity
+                if (activeActivity != null && !activeActivity.isFinishing && !activeActivity.isDestroyed) {
+                    TempFileService.clearSharesCache(appContext)
+                    activeActivity.closeOverlayDialogs()
+                    ClipboardUtil.clearClips(activeActivity)
+                    SecureActivity.SecretChecker.getOrAskForSecret(activeActivity)
+                    activeActivity.finish()
+                }
+            },
+        )
     }
 }

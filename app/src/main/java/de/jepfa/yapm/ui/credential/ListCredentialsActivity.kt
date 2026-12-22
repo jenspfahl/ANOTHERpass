@@ -1461,7 +1461,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             result,
             GetCredentialResponse(PublicKeyCredential(assertionJsonString)),
         )
-        //Session.lock()
+        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext)
         setResult(RESULT_OK, result)
         finish()
     }
@@ -1542,7 +1542,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             result,
             createPublicKeyCredResponse
         )
-        //Session.lock()
+        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext)
         setResult(RESULT_OK, result)
         finish()
     }
@@ -1870,11 +1870,15 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                     }
                 }
                 else {
-                    credentialViewModel.insert(credential, this)
                     if (shouldPushBackAutoFill()) {
-                        pushBackAutofill()
+                        val appContext = applicationContext
+                        lifecycleScope.launch {
+                            val saveJob = credentialViewModel.insert(credential, appContext)
+                            saveJob.join()
+                            pushBackAutofill()
+                        }
                     } else {
-                        // nothing
+                        credentialViewModel.insert(credential, this)
                     }
                 }
             }
@@ -2672,6 +2676,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                 toastText(this, getString(R.string.temp_deact_autofill_on, entry))
             }
         }
+        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext)
         finish()
     }
 

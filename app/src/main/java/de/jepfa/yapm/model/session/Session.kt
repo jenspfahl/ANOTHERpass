@@ -6,6 +6,12 @@ import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.service.autofill.AutofillCredentialHolder
 import de.jepfa.yapm.service.net.HttpServer
 import de.jepfa.yapm.service.secret.SecretService
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
 object Session {
@@ -23,6 +29,9 @@ object Session {
     private var encMasterPassword: Encrypted? = null
     private var lastUpdated: Long = 0
     private var lockDisabled = false;
+    @Volatile
+    private var sessionGeneration: Long = 0
+    private var pendingDelayedLockJob: Job? = null
 
     fun getMasterKeySK() : SecretKeyHolder? {
         return masterSecretKey
@@ -50,10 +59,15 @@ object Session {
     }
 
     fun login(secretKey: SecretKeyHolder, masterKeyHash: Key, encMasterPasswd: Encrypted) {
-        this.masterSecretKey = secretKey
-        this.masterKeyHash = masterKeyHash
-        this.encMasterPassword = encMasterPasswd
-        touch()
+        synchronized(this) {
+            pendingDelayedLockJob?.cancel()
+            pendingDelayedLockJob = null
+            sessionGeneration++
+            this.masterSecretKey = secretKey
+            this.masterKeyHash = masterKeyHash
+            this.encMasterPassword = encMasterPasswd
+            touch()
+        }
     }
 
     internal fun touch() {
@@ -89,20 +103,68 @@ object Session {
     }
 
     fun lock() {
-        lockDisabled = false;
-        masterSecretKey?.destroy()
-        masterSecretKey = null
-        masterKeyHash?.clear()
-        masterKeyHash = null
-        SecretService.clear()
-        AutofillCredentialHolder.clear()
-        touch()
-        HttpServer.shutdownAllAsync()
+        synchronized(this) {
+            pendingDelayedLockJob?.cancel()
+            pendingDelayedLockJob = null
+            sessionGeneration++
+            lockDisabled = false;
+            masterSecretKey?.destroy()
+            masterSecretKey = null
+            masterKeyHash?.clear()
+            masterKeyHash = null
+            SecretService.clear()
+            AutofillCredentialHolder.clear()
+            touch()
+            HttpServer.shutdownAllAsync()
+        }
+    }
+
+    fun scheduleDelayedLock(
+        delayMillis: Long = 3000L,
+        awaitWork: (suspend () -> Unit)? = null,
+        onLockedOnMain: (() -> Unit)? = null,
+    ) {
+        val expectedGen = synchronized(this) {
+            if (isLocked()) {
+                return
+            }
+            pendingDelayedLockJob?.cancel()
+            sessionGeneration
+        }
+        val job = CoroutineScope(Dispatchers.IO).launch {
+            if (delayMillis > 0) {
+                delay(delayMillis)
+            }
+            awaitWork?.invoke()
+            val lockedNow = synchronized(this@Session) {
+                if (expectedGen == sessionGeneration && !isLocked()) {
+                    pendingDelayedLockJob = null
+                    lock()
+                    true
+                } else {
+                    false
+                }
+            }
+            if (lockedNow && onLockedOnMain != null) {
+                withContext(Dispatchers.Main) {
+                    onLockedOnMain()
+                }
+            }
+        }
+        synchronized(this) {
+            if (expectedGen == sessionGeneration && !isLocked()) {
+                pendingDelayedLockJob = job
+            } else {
+                job.cancel()
+            }
+        }
     }
 
     fun logout() {
-        encMasterPassword = null
-        lock()
+        synchronized(this) {
+            encMasterPassword = null
+            lock()
+        }
     }
 
     private fun age() = System.currentTimeMillis() - lastUpdated

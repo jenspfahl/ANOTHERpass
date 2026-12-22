@@ -22,6 +22,7 @@ import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.service.io.TempFileService
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.SecureActivity
+import de.jepfa.yapm.usecase.vault.LockVaultUseCase
 import de.jepfa.yapm.util.*
 import io.ktor.http.*
 import io.ktor.server.engine.*
@@ -227,6 +228,7 @@ object HttpServer {
                                                 plainText
                                             )
                                             respondEncryptedFile(webClientId, file.name, encrypted.toBase64String())
+                                            LockVaultUseCase.lockAfterExternalInteractionIfEnabled(encContext)
                                         } finally {
                                             secretKey.clear()
                                             aesHolder.destroy()
@@ -234,6 +236,9 @@ object HttpServer {
                                         }
                                     } else {
                                         respondFile(webClientId, file)
+                                        (lockCheckContext ?: appContext)?.let {
+                                            LockVaultUseCase.lockAfterExternalInteractionIfEnabled(it)
+                                        }
                                     }
                                 } else {
                                     pending.secretKey?.clear()
