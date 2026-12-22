@@ -1,6 +1,5 @@
 package de.jepfa.yapm.usecase.vault
 
-import android.util.Log
 import de.jepfa.yapm.model.encrypted.CipherAlgorithm
 import de.jepfa.yapm.model.kdf.KdfConfig
 import de.jepfa.yapm.model.session.LoginData
@@ -11,7 +10,7 @@ import de.jepfa.yapm.ui.BaseActivity
 import de.jepfa.yapm.usecase.InputUseCase
 import de.jepfa.yapm.usecase.session.LoginUseCase
 import de.jepfa.yapm.util.Constants
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
+import de.jepfa.yapm.util.Logger
 
 object CreateVaultUseCase: InputUseCase<CreateVaultUseCase.Input, BaseActivity>() {
 
@@ -22,7 +21,7 @@ object CreateVaultUseCase: InputUseCase<CreateVaultUseCase.Input, BaseActivity>(
     override suspend fun doExecute(input: Input, activity: BaseActivity): Boolean {
 
         input.kdfConfig.persist(activity)
-        Log.d(LOG_PREFIX + "ITERATIONS", "store KDF config=${input.kdfConfig}")
+        Logger.d("ITERATIONS", "store KDF config=${input.kdfConfig}")
 
 
         val salt = SaltService.getSalt(activity)

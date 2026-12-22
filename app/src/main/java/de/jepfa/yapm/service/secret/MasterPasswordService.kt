@@ -1,7 +1,6 @@
 package de.jepfa.yapm.service.secret
 
 import android.content.Context
-import android.util.Log
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.encrypted.DEFAULT_CIPHER_ALGORITHM
 import de.jepfa.yapm.model.encrypted.Encrypted
@@ -16,11 +15,11 @@ import de.jepfa.yapm.service.PreferenceService.PREF_AUTH_SMP_WITH_BIOMETRIC
 import de.jepfa.yapm.service.biometrix.BiometricCallback
 import de.jepfa.yapm.service.biometrix.BiometricManagerVX
 import de.jepfa.yapm.service.biometrix.BiometricUtils
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
 import de.jepfa.yapm.util.toastText
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
+import de.jepfa.yapm.util.Logger
 
 object MasterPasswordService {
 
@@ -80,7 +79,7 @@ object MasterPasswordService {
                 handlePasswordReceived(masterPassword)
             }
             else {
-                Log.w(LOG_PREFIX + "MPS", "stored master password not valid")
+                Logger.w("MPS", "stored master password not valid")
                 deleteStoredMasterPassword(context)
                 handleNothingReceived()
             }

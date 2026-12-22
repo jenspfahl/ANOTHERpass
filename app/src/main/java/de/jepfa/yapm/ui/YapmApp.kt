@@ -4,7 +4,6 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.os.Bundle
-import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import com.yariksoffice.lingver.Lingver
 import de.jepfa.yapm.database.YapmDatabase
@@ -18,6 +17,7 @@ import de.jepfa.yapm.service.secret.SecretService
 import java.lang.ref.WeakReference
 import java.util.*
 import kotlin.collections.ArrayList
+import de.jepfa.yapm.util.Logger
 
 class YapmApp : Application() {
 
@@ -65,14 +65,14 @@ class YapmApp : Application() {
         SecretService.removeAndroidSecretKey(AndroidKey.ALIAS_KEY_TRANSPORT)
 
         val locale = getLocale()
-        Log.d("NLS", "use locale=$locale")
+        Logger.d("NLS", "use locale=$locale")
 
         Lingver.init(this, locale)
     }
 
      fun getLocale(): Locale {
         val language = PreferenceService.getAsString(PreferenceService.PREF_LANGUAGE, this)
-         Log.d("NLS", "preferred language is $language")
+         Logger.d("NLS", "preferred language is $language")
 
         return if (language == null || language == "default") getDefaultLocale(this)
         else Locale(language)
@@ -98,7 +98,7 @@ class YapmApp : Application() {
             defaultValue = systemLocales.firstOrNull { SUPPORTED_LANGUAGES.contains(it.language) }
                 ?: Locale("en")
 
-            Log.d("NLS", "defaultValue=$defaultValue, avail=$locales, system=$systemLocales")
+            Logger.d("NLS", "defaultValue=$defaultValue, avail=$locales, system=$systemLocales")
             return defaultValue
         }
     }

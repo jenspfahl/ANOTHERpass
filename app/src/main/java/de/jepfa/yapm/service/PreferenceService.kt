@@ -3,17 +3,16 @@ package de.jepfa.yapm.service
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
-import android.util.Log
 import androidx.preference.PreferenceManager
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.encrypted.Encrypted
 import de.jepfa.yapm.util.Constants
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
 import java.text.ParsePosition
 import java.util.*
+import de.jepfa.yapm.util.Logger
 
 object PreferenceService {
 
@@ -267,7 +266,7 @@ object PreferenceService {
             Also do so when adding new prefs in existing files
              */
             systemPreferences.set(STATE_DEFAULT_INIT_DONE, STATE_DEFAULT_INIT_DONE_VERSION)
-            Log.i(LOG_PREFIX + "PREFS", "default values set with version $STATE_DEFAULT_INIT_DONE_VERSION")
+            Logger.i("PREFS", "default values set with version $STATE_DEFAULT_INIT_DONE_VERSION")
         }
     }
 
@@ -285,13 +284,13 @@ object PreferenceService {
             val date: Date? = Constants.SDF_DT_MEDIUM.parse(timestampAsString, ParsePosition(0))
             if (date != null) {
                 // migrate to the new format
-                Log.i(LOG_PREFIX + "PS", "migrate date $timestamp for key $prefKey to Long.")
+                Logger.i("PS", "migrate date $timestamp for key $prefKey to Long.")
                 putDate(prefKey, date, context)
                 return date
             }
             else {
                 // cannot parse it anymore, just delete it
-                Log.w(LOG_PREFIX + "PS", "cannot parse date $timestamp for key $prefKey. Deleting it.")
+                Logger.w("PS", "cannot parse date $timestamp for key $prefKey. Deleting it.")
                 delete(prefKey, context)
                 return null
             }

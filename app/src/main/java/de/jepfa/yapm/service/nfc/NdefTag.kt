@@ -5,12 +5,11 @@ import android.nfc.NdefMessage
 import android.nfc.Tag
 import android.nfc.tech.Ndef
 import android.nfc.tech.NdefFormatable
-import android.util.Log
 import de.jepfa.yapm.model.secret.Key
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
 import java.io.IOException
 import java.util.*
+import de.jepfa.yapm.util.Logger
 
 /**
  * Inspired by https://proandroiddev.com/working-with-nfc-tags-on-android-c1e5af47a3db
@@ -36,11 +35,11 @@ class NdefTag @Throws(FormatException::class) constructor(val tag: Tag, val data
         val technologies = tag.techList
         val tagTechs = listOf(*technologies)
         if (tagTechs.contains(NDEF)) {
-            Log.i(LOG_PREFIX + "WritableTag", "contains ndef")
+            Logger.i("WritableTag", "contains ndef")
             ndef = Ndef.get(tag)
             ndefFormatable = null
         } else if (tagTechs.contains(NDEF_FORMATABLE)) {
-            Log.i(LOG_PREFIX + "WritableTag", "contains ndef_formatable")
+            Logger.i("WritableTag", "contains ndef_formatable")
             ndefFormatable = NdefFormatable.get(tag)
             ndef = null
         } else {

@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.provider.Settings
 import android.text.InputFilter
 import android.text.InputType
-import android.util.Log
 import android.view.autofill.AutofillManager
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
@@ -33,6 +32,7 @@ import de.jepfa.yapm.usecase.vault.LockVaultUseCase
 import de.jepfa.yapm.util.ClipboardUtil
 import de.jepfa.yapm.util.toastText
 import java.util.*
+import de.jepfa.yapm.util.Logger
 
 
 private const val TITLE_TAG = "settingsActivityTitle"
@@ -155,7 +155,7 @@ class SettingsActivity : SecureActivity(),
                     if (newValue == "default") {
                         newValue = YapmApp.getDefaultLocale(context).language
                     }
-                    Log.d("NLS", "oldValue=$oldValue, newValue=$newValue")
+                    Logger.d("NLS", "oldValue=$oldValue, newValue=$newValue")
 
                     if (oldValue != newValue) {
                         (activity as? SettingsActivity)?.let { activity ->

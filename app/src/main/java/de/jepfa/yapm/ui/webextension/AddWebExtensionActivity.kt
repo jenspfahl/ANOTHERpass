@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
 import android.util.Base64
-import android.util.Log
 import android.view.MenuItem
 import android.view.ViewGroup
 import android.widget.Button
@@ -208,8 +207,8 @@ class AddWebExtensionActivity : ReadQrCodeOrNfcActivityBase(), HttpServer.HttpCa
             val sessionKeyBase64 = splitted[1]
             val clientPubKeyFingerprint = splitted[2]
 
-            Log.i("HTTP", "received clientPubKeyFingerprint=$clientPubKeyFingerprint")
-            Log.i("HTTP", "received sessionKeyBase64.length=${sessionKeyBase64.length}")
+            Logger.i("HTTP", "received clientPubKeyFingerprint=$clientPubKeyFingerprint")
+            Logger.i("HTTP", "received sessionKeyBase64.length=${sessionKeyBase64.length}")
 
             if (webClientId.isNullOrBlank()
                 || sessionKeyBase64.isBlank()
@@ -221,7 +220,7 @@ class AddWebExtensionActivity : ReadQrCodeOrNfcActivityBase(), HttpServer.HttpCa
             }
 
             val sessionKey = Key(Base64.decode(sessionKeyBase64, Base64.DEFAULT))
-            Log.i("HTTP", "received sessionKey.size=${sessionKey.data.size}")
+            Logger.i("HTTP", "received sessionKey.size=${sessionKey.data.size}")
 
             qrCodeScannerImageView.visibility = ViewGroup.GONE
             webClientIdTextView.visibility = ViewGroup.VISIBLE
@@ -287,30 +286,30 @@ class AddWebExtensionActivity : ReadQrCodeOrNfcActivityBase(), HttpServer.HttpCa
                 return toErrorResponse(HttpStatusCode.InternalServerError, "invalid action or unexpected web client")
             }
             else{
-                Log.d("HTTP", "Validate client pubkey")
+                Logger.d("HTTP", "Validate client pubkey")
 
                 val clientPubKeyAsJWK = message.getJSONObject("clientPubKey")
 
                 val nBase64 = clientPubKeyAsJWK.getString("n")
                 val eBase64 = clientPubKeyAsJWK.getString("e")
-                Log.d("HTTP", "clientPubKey.n=$nBase64")
-                Log.d("HTTP", "clientPubKey.e=$eBase64")
+                Logger.d("HTTP", "clientPubKey.n=$nBase64")
+                Logger.d("HTTP", "clientPubKey.e=$eBase64")
 
                 val nHashed = nBase64.toByteArray().sha256()
                 val fingerprintToHex = nHashed.toHex()
 
                 val knownClientPubKeyFingerprintHex = SecretService.decryptCommonString(key, webExtension.extensionPublicKey)
-                Log.d("HTTP", "fingerprintToHex=$fingerprintToHex")
-                Log.d("HTTP", "knownClientPubKeyFingerprintHex=$knownClientPubKeyFingerprintHex")
+                Logger.d("HTTP", "fingerprintToHex=$fingerprintToHex")
+                Logger.d("HTTP", "knownClientPubKeyFingerprintHex=$knownClientPubKeyFingerprintHex")
 
                 if (fingerprintToHex != knownClientPubKeyFingerprintHex) {
                     DebugInfo.logException("HTTP", "wrong fingerprint")
                     return toErrorResponse(HttpStatusCode.BadRequest,"fingerprint mismatch")
                 }
-                Log.i("HTTP", "client public key approved")
+                Logger.i("HTTP", "client public key approved")
 
                 val remoteVaultId = message.optString("vaultId")
-                Log.d("HTTP", "remoteVaultId=$remoteVaultId")
+                Logger.d("HTTP", "remoteVaultId=$remoteVaultId")
                 if (remoteVaultId.isNotBlank() && remoteVaultId != SaltService.getVaultId(this)) {
                     DebugInfo.logException("HTTP", "relink vault id mismatch")
                     return toErrorResponse(HttpStatusCode.BadRequest,"relink vault id mismatch")
@@ -336,7 +335,7 @@ class AddWebExtensionActivity : ReadQrCodeOrNfcActivityBase(), HttpServer.HttpCa
                 val sharedBaseKeyBase64 = Base64.encodeToString(sharedBaseKey.toByteArray(), Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
                 sharedBaseKey.clear()
 
-                Log.d("HTTP", "sharedBaseKeyBase64.length=${sharedBaseKeyBase64.length}")
+                Logger.d("HTTP", "sharedBaseKeyBase64.length=${sharedBaseKeyBase64.length}")
 
                 val jwk = JSONObject()
                 jwk.put("n", nServerBase64)

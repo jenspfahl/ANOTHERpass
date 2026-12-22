@@ -4,7 +4,6 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
@@ -42,7 +41,6 @@ import de.jepfa.yapm.ui.label.Label.Companion.DEFAULT_CHIP_COLOR_ID
 import de.jepfa.yapm.ui.label.LabelDialogs
 import de.jepfa.yapm.usecase.credential.ExportCredentialUseCase
 import de.jepfa.yapm.util.*
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import java.util.*
 import kotlin.collections.HashSet
 
@@ -714,7 +712,7 @@ class ListCredentialAdapter(
                 }
                 else {
                     // in some cases the filter result is null in Android 13, recreate it
-                    Log.i(LOG_PREFIX + "LST", "Null in pop search result")
+                    Logger.i("LST", "Null in pop search result")
                     //listCredentialsActivity.recreate() this seems useless in most cases
                 }
             }

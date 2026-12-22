@@ -5,7 +5,6 @@ import android.annotation.SuppressLint
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.OutcomeReceiver
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.credentials.exceptions.ClearCredentialException
 import androidx.credentials.exceptions.CreateCredentialException
@@ -31,11 +30,11 @@ import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.ui.passkey.PasskeyAuthActivity
 import de.jepfa.yapm.ui.passkey.PasskeyListCredentialsActivity
 import de.jepfa.yapm.util.Constants
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import de.jepfa.yapm.util.Logger
 
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -124,7 +123,7 @@ class PasskeyProviderService: CredentialProviderService() {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(LOG_PREFIX + "PK", "Failed to process BeginGetCredentialRequest", e)
+                Logger.e("PK", "Failed to process BeginGetCredentialRequest", e)
                 callback.onError(GetCredentialUnknownException(e.message))
             }
         }
@@ -152,7 +151,7 @@ class PasskeyProviderService: CredentialProviderService() {
                 // Request is passkey type
                 return handleCreatePasskeyQuery(request)
             }
-            else -> Log.w("PK", "Unknown request: $request")
+            else -> Logger.w("PK", "Unknown request: $request")
         }
         // Request not supported
         return null

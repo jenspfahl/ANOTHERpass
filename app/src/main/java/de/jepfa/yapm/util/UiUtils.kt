@@ -11,7 +11,6 @@ import android.os.Build
 import android.text.SpannableString
 import android.text.method.LinkMovementMethod
 import android.text.util.Linkify
-import android.util.Log
 import android.util.Patterns
 import android.view.View
 import android.view.ViewGroup
@@ -262,7 +261,7 @@ fun extractDomain(website: String, withTld: Boolean = false): String {
             hostPart
         }
     } catch (e: MalformedURLException) {
-        Log.i("AS", "Cannot extract domain from $website", e)
+        Logger.i("AS", "Cannot extract domain from $website", e)
         website.lowercase()
     }
 }

@@ -3,12 +3,11 @@ package de.jepfa.yapm.service.io
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
-import android.util.Log
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
 import java.io.File
+import de.jepfa.yapm.util.Logger
 
 
 object TempFileService {
@@ -57,14 +56,14 @@ object TempFileService {
     }
 
     fun holdVaultBackupFile(tempFile: File) {
-        Log.d("HTTP", "holding ${tempFile.name}")
+        Logger.d("HTTP", "holding ${tempFile.name}")
         vaultTempFile = tempFile
     }
 
     fun unholdVaultBackupFile(): File? {
         val tempFile = vaultTempFile
         vaultTempFile = null
-        Log.d("HTTP", "unholding ${tempFile?.name}")
+        Logger.d("HTTP", "unholding ${tempFile?.name}")
 
         return tempFile
     }

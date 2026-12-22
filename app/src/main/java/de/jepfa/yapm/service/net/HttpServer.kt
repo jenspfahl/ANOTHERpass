@@ -8,7 +8,6 @@ import android.net.NetworkRequest
 import android.net.wifi.WifiManager
 import android.text.format.Formatter
 import android.util.Base64
-import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.Validable.Companion.FAILED_STRING
@@ -111,10 +110,10 @@ object HttpServer {
     private suspend fun startApiServerInternal(_port: Int): Boolean {
         isHttpServerStarting = true
 
-        Log.i("HTTP", "start API server")
+        Logger.i("HTTP", "start API server")
         try {
 
-            Log.i("HTTP", "launch API server")
+            Logger.i("HTTP", "launch API server")
             if (httpServer != null) {
                 httpServer?.stopSuspend(gracePeriodMillis = 100, timeoutMillis = 500)
                 httpServer = null
@@ -185,7 +184,7 @@ object HttpServer {
 
                         if (!downloadKey.isNullOrEmpty()) {
 
-                            Log.i("HTTP", "download request for $downloadKey")
+                            Logger.i("HTTP", "download request for $downloadKey")
 
                             val pending = pendingDownloadStore.consume(downloadKey)
                             if (pending == null) {
@@ -200,7 +199,7 @@ object HttpServer {
                                 val webClientId = downloadKey.substringBefore("_")
                                 val file = TempFileService.unholdVaultBackupFile()
 
-                                Log.i(
+                                Logger.i(
                                     "HTTP",
                                     "continuing download request for $webClientId and ${file?.name}"
                                 )
@@ -351,7 +350,7 @@ object HttpServer {
                                 )
                                 return@post
                             }
-                            Log.d("HTTP", "checking WebExtensionId: ${webExtension.id}")
+                            Logger.d("HTTP", "checking WebExtensionId: ${webExtension.id}")
 
                             if (!webExtension.enabled) {
                                 respondError(
@@ -361,15 +360,15 @@ object HttpServer {
                                 )
                                 return@post
                             }
-                            Log.d("HTTP", "handling WebExtensionId: ${webExtension.id}")
+                            Logger.d("HTTP", "handling WebExtensionId: ${webExtension.id}")
 
                             val body = call.receive<String>()
 
-                            Log.d("HTTP", "requesting web extension: $webClientId")
+                            Logger.d("HTTP", "requesting web extension: $webClientId")
 
                             val sharedBaseOrLinkingSessionKey = SecretService.decryptKey(masterKey, webExtension.sharedBaseKey)
                             if (!sharedBaseOrLinkingSessionKey.isValid()) {
-                                Log.w("HTTP", "No configured base key")
+                                Logger.w("HTTP", "No configured base key")
                                 respondError(
                                     webClientId,
                                     HttpStatusCode.BadRequest,
@@ -465,7 +464,7 @@ object HttpServer {
 
             httpServer?.startSuspend()
 
-            Log.i("HTTP", "API server started")
+            Logger.i("HTTP", "API server started")
             isHttpServerStarting = false
             isHttpServerRunning = true
             return true
@@ -486,13 +485,13 @@ object HttpServer {
 
         return CoroutineScope(Dispatchers.IO).async {
             serverMutex.withLock {
-                Log.i("HTTP", "ensure shut down")
+                Logger.i("HTTP", "ensure shut down")
 
                 val shutdownOk = shutdownInternal()
-                Log.i("HTTP", "shutdownOk=$shutdownOk")
+                Logger.i("HTTP", "shutdownOk=$shutdownOk")
 
                 if (!isWifiEnabled(activity)) {
-                    Log.w("HTTP", "Wifi not enabled")
+                    Logger.w("HTTP", "Wifi not enabled")
                     return@withLock false
                 }
 
@@ -501,9 +500,9 @@ object HttpServer {
                 var httpServerPort = PreferenceService.getAsInt(PreferenceService.PREF_SERVER_PORT, activity)
                 if (httpServerPort <= 0) httpServerPort = DEFAULT_HTTP_SERVER_PORT
 
-                Log.i("HTTP", "awaiting start")
+                Logger.i("HTTP", "awaiting start")
                 val successApiServer = startApiServerInternal(httpServerPort)
-                Log.i("HTTP", "successApiServer = $successApiServer")
+                Logger.i("HTTP", "successApiServer = $successApiServer")
 
                 if (successApiServer) {
                     monitorWifiEnablement(activity.applicationContext)
@@ -531,7 +530,7 @@ object HttpServer {
             val connectivityManager = context?.getSystemService(ConnectivityManager::class.java)
             connectivityManager?.unregisterNetworkCallback(cb)
         } catch (e: Exception) {
-            Log.d("HTTP", "Failed to unregister network callback: ${e.message}")
+            Logger.d("HTTP", "Failed to unregister network callback: ${e.message}")
         }
     }
 
@@ -612,9 +611,9 @@ object HttpServer {
         isHttpServerStopping = true
 
         return try {
-            Log.i("HTTP", "shutdown all")
+            Logger.i("HTTP", "shutdown all")
             serverToStop.stopSuspend(gracePeriodMillis = 100, timeoutMillis = 500)
-            Log.i("HTTP", "shutdown done")
+            Logger.i("HTTP", "shutdown done")
             serverLog(
                 webClientId = null,
                 msg = "Server stopped",
@@ -684,11 +683,11 @@ object HttpServer {
         else {
             val encOneTimeKey = Base64.decode(encOneTimeKeyBase64, Base64.DEFAULT)
             val serverPrivateKey = SecretService.getServerPrivateKey(webExtension.getServerKeyPairAlias()) ?: return null
-            Log.d("HTTP", "encOneTimeKey.size=" + encOneTimeKey.size)
+            Logger.d("HTTP", "encOneTimeKey.size=" + encOneTimeKey.size)
 
             val decOneTimeKey = SecretService.decryptKeyWithPrivateKey(serverPrivateKey, encOneTimeKey, workaroundMode = true)
             if (!decOneTimeKey.isValid()) {
-                Log.w("HTTP", "decOneTimeKey not valid")
+                Logger.w("HTTP", "decOneTimeKey not valid")
                 return null
             }
 
@@ -711,7 +710,7 @@ object HttpServer {
         else {
             val sharedBaseKey = SecretService.decryptKey(key, webExtension.sharedBaseKey)
             if (!sharedBaseKey.isValid()) {
-                Log.w("HTTP", "No configured base key")
+                Logger.w("HTTP", "No configured base key")
                 return null
             }
             // conjunct the requestTransportKey to the responseTransportKey to have kind of session secret in case oneTimeKeys and sharedBAseKey get revealed
@@ -725,12 +724,12 @@ object HttpServer {
         val envelope = body.getString("envelope")
         val encEnvelope = Encrypted.fromBase64String(envelope)
 
-        Log.d("HTTP", "reqTransportKey.length=${transportKey.data.size}")
+        Logger.d("HTTP", "reqTransportKey.length=${transportKey.data.size}")
 
         val secretKey = SecretService.buildAesKey(transportKey, context)
         val decryptedEnvelope = SecretService.decryptCommonString(secretKey, encEnvelope)
         if (decryptedEnvelope == FAILED_STRING) {
-            Log.w("HTTP", "Invalid envelope")
+            Logger.w("HTTP", "Invalid envelope")
             return null
         }
         val jsonBody = JSONObject(decryptedEnvelope)
@@ -787,7 +786,7 @@ object HttpServer {
                 }.hostName
                 callback(hostName.lowercase())
             } catch (e: Exception) {
-                Log.w("HTTP", "Cannot get host name from IP:", e)
+                Logger.w("HTTP", "Cannot get host name from IP:", e)
                 callback(null)
             }
         }
@@ -873,7 +872,7 @@ object HttpServer {
         message: JSONObject,
         origin: RequestConnectionPoint,
     ): Pair<HttpStatusCode, JSONObject>? {
-        Log.d("HTTP", "linking ...")
+        Logger.d("HTTP", "linking ...")
         return linkHttpCallback?.handleHttpRequest(action, webClientId, webExtension, message, origin)
     }
 
@@ -884,7 +883,7 @@ object HttpServer {
         message: JSONObject,
         origin: RequestConnectionPoint,
     ): Pair<HttpStatusCode, JSONObject>? {
-        Log.d("HTTP", "credential request ...")
+        Logger.d("HTTP", "credential request ...")
         return requestCredentialHttpCallback?.handleHttpRequest(action, webClientId, webExtension, message, origin)
     }
 

@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
 import android.security.keystore.*
-import android.util.Log
 import de.jepfa.yapm.model.Validable.Companion.FAILED_BYTE_ARRAY
 import de.jepfa.yapm.model.encrypted.CipherAlgorithm
 import de.jepfa.yapm.model.encrypted.DEFAULT_CIPHER_ALGORITHM
@@ -22,7 +21,6 @@ import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.service.PreferenceService.DATA_ENCRYPTED_SEED
 import de.jepfa.yapm.service.biometrix.BiometricUtils
 import de.jepfa.yapm.service.secret.KdfParameterService.getStoredPbkdfIterations
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
 import java.math.BigInteger
 import java.security.*
@@ -36,6 +34,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
+import de.jepfa.yapm.util.Logger
 
 /**
  * Service containing all base functionality for en-/decryption
@@ -57,16 +56,16 @@ object SecretService {
     @Synchronized
     fun getSecureRandom(context: Context?): SecureRandom {
         if (random == null || random!!.nextInt(100) <= 0) {
-            Log.d(LOG_PREFIX + "SEED", "init PRNG")
+            Logger.d("SEED", "init PRNG")
             random = SecureRandom()
         }
         else {
-            Log.d(LOG_PREFIX + "SEED", "return current PRNG")
+            Logger.d("SEED", "return current PRNG")
         }
         loadUserSeed(context)
         if (!userSeedUsed) {
             userSeed?.let { seed ->
-                Log.d(LOG_PREFIX + "SEED", "add user seed to PRNG")
+                Logger.d("SEED", "add user seed to PRNG")
                 random?.setSeed(seed.data)
                 userSeedUsed = true
             }
@@ -264,7 +263,7 @@ object SecretService {
         androidKeyStore.load(null)
 
         if (!androidKeyStore.containsAlias(alias)) {
-            Log.i("SS", "RSA key $alias doesn't exist")
+            Logger.i("SS", "RSA key $alias doesn't exist")
             return null
         }
         return androidKeyStore.getKey(alias, null) as PrivateKey
@@ -274,7 +273,7 @@ object SecretService {
         androidKeyStore.load(null)
 
         if (!androidKeyStore.containsAlias(alias)) {
-            Log.i("SS", "RSA key $alias doesn't exist")
+            Logger.i("SS", "RSA key $alias doesn't exist")
             return null
         }
         val entry = androidKeyStore.getCertificate(alias)
@@ -471,12 +470,12 @@ object SecretService {
 
                 The comment indicates that the reason could also be a LOCKED or UNINITIALIZED
                  */
-                Log.w(LOG_PREFIX + "SS", "UserNotAuthenticatedException caught but not handled", e)
+                Logger.w("SS", "UserNotAuthenticatedException caught but not handled", e)
                 throw KeyStoreNotReadyException()
             }
             else {
                 // it seems correct to forward UserNotAuthenticatedException
-                Log.w(LOG_PREFIX + "SS", "UserNotAuthenticatedException caught and forwarded", e)
+                Logger.w("SS", "UserNotAuthenticatedException caught and forwarded", e)
                 throw e
             }
         }
@@ -597,12 +596,12 @@ object SecretService {
                 keyGenerator.init(spec.build())
                 return keyGenerator.generateKey()
             } catch (e: StrongBoxUnavailableException) {
-                Log.w(LOG_PREFIX + "SS", "Strong box not supported, falling back to without it", e)
+                Logger.w("SS", "Strong box not supported, falling back to without it", e)
                 spec.setIsStrongBoxBacked(false)
                 return initSecretKey(keyGenerator, spec.build())
             }
             catch (e: Exception) {
-                Log.w(LOG_PREFIX + "SS", "Unknown exception, just retry", e)
+                Logger.w("SS", "Unknown exception, just retry", e)
                 return initSecretKey(keyGenerator, spec.build())
             }
         }
@@ -614,7 +613,7 @@ object SecretService {
             keyGenerator.init(spec)
             keyGenerator.generateKey()
         } catch (e: Exception) {
-            Log.w(LOG_PREFIX + "SS", "Unknown exception, just retry", e)
+            Logger.w("SS", "Unknown exception, just retry", e)
             SystemClock.sleep(100) // artificial wait before retry
             keyGenerator.init(spec)
             keyGenerator.generateKey()
@@ -624,7 +623,7 @@ object SecretService {
     fun setUserSeed(seed: Key?, context: Context) {
         userSeed = seed
         userSeedUsed = false
-        Log.d(LOG_PREFIX + "SEED", "update user seed")
+        Logger.d("SEED", "update user seed")
         persistUserSeed(context)
     }
 
@@ -633,7 +632,7 @@ object SecretService {
             Session.getMasterKeySK()?.let { key ->
                 val encSeed = encryptKey(key, seed)
                 PreferenceService.putEncrypted(DATA_ENCRYPTED_SEED, encSeed, context)
-                Log.d(LOG_PREFIX + "SEED", "persist user seed")
+                Logger.d("SEED", "persist user seed")
             }
         }
     }

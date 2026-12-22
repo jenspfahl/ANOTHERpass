@@ -3,7 +3,6 @@ package de.jepfa.yapm.ui.passkey
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.credentials.GetCredentialResponse
 import androidx.credentials.GetPublicKeyCredentialOption
@@ -19,10 +18,10 @@ import de.jepfa.yapm.model.session.Session
 import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.ui.SecureActivity
 import de.jepfa.yapm.util.Constants
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.jepfa.yapm.util.Logger
 
 /**
  * Headless Credential Provider activity handling passkey unlock and assertion signing flows
@@ -76,7 +75,7 @@ class PasskeyAuthActivity : SecureActivity() {
     private fun handleUnlockForPasskey(key: SecretKeyHolder) {
         val beginGetRequest = PendingIntentHandler.retrieveBeginGetCredentialRequest(intent)
         if (beginGetRequest == null) {
-            Log.w(LOG_PREFIX + "PK", "Missing BeginGetCredentialRequest on unlock intent")
+            Logger.w("PK", "Missing BeginGetCredentialRequest on unlock intent")
             setResult(RESULT_CANCELED)
             finish()
             return
@@ -102,7 +101,7 @@ class PasskeyAuthActivity : SecureActivity() {
                     setResult(RESULT_OK, resultIntent)
                 }
             } catch (e: Exception) {
-                Log.e(LOG_PREFIX + "PK", "Failed to build unlocked passkey entries", e)
+                Logger.e("PK", "Failed to build unlocked passkey entries", e)
                 setResult(RESULT_CANCELED)
             } finally {
                 finish()
@@ -119,7 +118,7 @@ class PasskeyAuthActivity : SecureActivity() {
         val credentialId = intent.getIntExtra(EncCredential.EXTRA_CREDENTIAL_ID, -1)
 
         if (getRequest == null || publicKeyOption == null || credentialId == -1) {
-            Log.w(LOG_PREFIX + "PK", "Invalid get passkey request: credId=$credentialId")
+            Logger.w("PK", "Invalid get passkey request: credId=$credentialId")
             finishWithGetException("Invalid passkey request")
             return
         }
@@ -151,7 +150,7 @@ class PasskeyAuthActivity : SecureActivity() {
                 setResult(RESULT_OK, resultIntent)
                 finish()
             } catch (e: Exception) {
-                Log.e(LOG_PREFIX + "PK", "Failed to authenticate passkey", e)
+                Logger.e("PK", "Failed to authenticate passkey", e)
                 finishWithGetException(e.message ?: "Passkey authentication failed")
             }
         }

@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.provider.MediaStore
-import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.secret.Key
@@ -16,11 +15,11 @@ import de.jepfa.yapm.ui.BaseActivity
 import de.jepfa.yapm.ui.BaseFragment
 import de.jepfa.yapm.usecase.UseCase
 import de.jepfa.yapm.usecase.UseCaseOutput
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.PermissionChecker
 import de.jepfa.yapm.util.toHex
 import de.jepfa.yapm.util.toastText
 import java.nio.ByteBuffer
+import de.jepfa.yapm.util.Logger
 
 object SeedRandomGeneratorUseCase: UseCase<Bitmap, String, BaseActivity> {
 
@@ -90,12 +89,12 @@ object SeedRandomGeneratorUseCase: UseCase<Bitmap, String, BaseActivity> {
 
     private fun extractSeedFromImage(imageBitmap: Bitmap, context: Context): Key? {
 
-        Log.i(LOG_PREFIX + "SEED byte count", imageBitmap.byteCount.toString())
-        Log.i(LOG_PREFIX + "SEED x", imageBitmap.width.toString())
-        Log.i(LOG_PREFIX + "SEED y", imageBitmap.height.toString())
+        Logger.i("SEED byte count", imageBitmap.byteCount.toString())
+        Logger.i("SEED x", imageBitmap.width.toString())
+        Logger.i("SEED y", imageBitmap.height.toString())
 
         if (imageBitmap.width < 32 || imageBitmap.height < 32) {
-            Log.i(LOG_PREFIX + "SEED", "thumbnail image too small to extract a random seed")
+            Logger.i("SEED", "thumbnail image too small to extract a random seed")
             toastText(context, R.string.error_picture_too_small_for_user_seed)
             return null
         }

@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Build
-import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.credentials.provider.BeginGetCredentialRequest
 import androidx.credentials.provider.BeginGetPublicKeyCredentialOption
@@ -44,6 +43,7 @@ import java.security.KeyPair
 import java.security.PrivateKey
 import java.security.Signature
 import java.security.interfaces.ECPublicKey
+import de.jepfa.yapm.util.Logger
 
 object PasskeyService {
 
@@ -114,8 +114,8 @@ object PasskeyService {
             responseJson.put("publicKeyAlgorithm", -7) // ES256
         }
 
-        Log.d("PK", attestationResponse.clientJson.toString(4))
-        Log.d("PK", attestationResponse.json().toString(4))
+        Logger.d("PK", attestationResponse.clientJson.toString(4))
+        Logger.d("PK", attestationResponse.json().toString(4))
 
         return credentialJson
     }
@@ -164,8 +164,8 @@ object PasskeyService {
                 )
             }
 
-            Log.d("PK", assertionResponse.clientJson.toString(4))
-            Log.d("PK", assertionResponse.json().toString(4))
+            Logger.d("PK", assertionResponse.clientJson.toString(4))
+            Logger.d("PK", assertionResponse.json().toString(4))
 
             return credentialJson
         } finally {
@@ -226,7 +226,7 @@ object PasskeyService {
             val requestOptions = try {
                 PublicKeyCredentialRequestOptions(option.requestJson)
             } catch (e: Exception) {
-                Log.w("PK", "Failed to parse BeginGetPublicKeyCredentialOption requestJson", e)
+                Logger.w("PK", "Failed to parse BeginGetPublicKeyCredentialOption requestJson", e)
                 continue
             }
             val allowCredentialIds = extractAllowCredentialIds(option.requestJson)

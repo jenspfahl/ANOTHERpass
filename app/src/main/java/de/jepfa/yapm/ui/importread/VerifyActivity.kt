@@ -3,7 +3,6 @@ package de.jepfa.yapm.ui.importread
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.widget.TextView
 import com.google.gson.JsonParser
 import de.jepfa.yapm.R
@@ -25,8 +24,8 @@ import de.jepfa.yapm.service.secret.SaltService
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.credential.DeobfuscationDialog
 import de.jepfa.yapm.usecase.vault.ImportVaultUseCase
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
+import de.jepfa.yapm.util.Logger
 
 
 class VerifyActivity : ReadQrCodeOrNfcActivityBase() {
@@ -119,13 +118,13 @@ class VerifyActivity : ReadQrCodeOrNfcActivityBase() {
         val tagId = ndefTag?.tagId
         val storedTagId = PreferenceService.getAsString(PreferenceService.DATA_MASTER_PASSWORD_TOKEN_NFC_TAG_ID, this)
         if (isFromQRScan && storedTagId != null) {
-            Log.i(LOG_PREFIX + "nfc", "mpt qr code scan not allowed for copy-protected nfc tokens")
+            Logger.i("nfc", "mpt qr code scan not allowed for copy-protected nfc tokens")
             verifyResultText.text = getString(R.string.mpt_qr_scan_forbidden)
 
             return
         }
         if (tagId != null && storedTagId != null && tagId != storedTagId) {
-            Log.i(LOG_PREFIX + "nfc", "mpt tag id mismatch: tagId = $tagId <> storedTagId=$storedTagId")
+            Logger.i("nfc", "mpt tag id mismatch: tagId = $tagId <> storedTagId=$storedTagId")
             verifyResultText.text = "\u274C " + getString(R.string.not_a_original_mpt_nfc_token)
 
             return

@@ -1,7 +1,6 @@
 package de.jepfa.yapm.viewmodel
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.*
 import de.jepfa.yapm.database.repository.CredentialRepository
 import de.jepfa.yapm.model.encrypted.EncCredential
@@ -13,11 +12,11 @@ import de.jepfa.yapm.service.notification.NotificationService
 import de.jepfa.yapm.service.notification.NotificationService.SCHEDULED_NOTIFICATION_KEY_SEPARATOR
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.YapmApp
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.addDays
 import de.jepfa.yapm.util.removeTime
 import kotlinx.coroutines.launch
 import java.util.*
+import de.jepfa.yapm.util.Logger
 
 class CredentialViewModel(private val repository: CredentialRepository) : ViewModel() {
 
@@ -78,7 +77,7 @@ class CredentialViewModel(private val repository: CredentialRepository) : ViewMo
             val expiresAt = SecretService.decryptLong(key, credential.timeData.expiresAt)
             if (expiresAt != null && expiresAt > 0) {
                 credentialIdsAndExpiresAt[id] = expiresAt
-                Log.i(LOG_PREFIX + "NOTIF", "${credential.id}: ${Date(expiresAt)} >= ${Date(currentMillis)} ${expiresAt >= currentMillis}")
+                Logger.i("NOTIF", "${credential.id}: ${Date(expiresAt)} >= ${Date(currentMillis)} ${expiresAt >= currentMillis}")
                 if (expiresAt >= currentMillis) {
                     PreferenceService.putString(
                         DATA_EXPIRY_DATES + SCHEDULED_NOTIFICATION_KEY_SEPARATOR + id,
@@ -86,7 +85,7 @@ class CredentialViewModel(private val repository: CredentialRepository) : ViewMo
                         null
                     )
                     NotificationService.scheduleNotification(context, id, Date(expiresAt))
-                    Log.i(LOG_PREFIX + "NOTIF", "${credential.id}: scheduled for ${Date(expiresAt)}")
+                    Logger.i("NOTIF", "${credential.id}: scheduled for ${Date(expiresAt)}")
 
                 }
             }
@@ -99,7 +98,7 @@ class CredentialViewModel(private val repository: CredentialRepository) : ViewMo
     fun deleteCredentialExpiry(id: Int, context: Context) {
         val previous = credentialIdsAndExpiresAt.remove(id)
         if (previous != null) {
-            Log.i(LOG_PREFIX + "EXP", "remove notification for $id")
+            Logger.i("EXP", "remove notification for $id")
 
             PreferenceService.delete(DATA_EXPIRY_DATES + SCHEDULED_NOTIFICATION_KEY_SEPARATOR + id, null)
             NotificationService.cancelScheduledNotification(context, id)

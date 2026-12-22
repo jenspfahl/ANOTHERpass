@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.text.TextPaint
-import android.util.Log
 import androidx.fragment.app.Fragment
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
@@ -20,7 +19,6 @@ import de.jepfa.yapm.service.PreferenceService.PREF_QRCODES_WITH_HEADER
 import de.jepfa.yapm.ui.qrcode.CaptureActivity
 import de.jepfa.yapm.ui.qrcode.CaptureActivity.Companion.DATA_FROM_IMAGE_FILE
 import de.jepfa.yapm.ui.qrcode.CaptureActivity.Companion.RESULT_FROM_IMAGE_FILE
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 
 
 object QRCodeUtil {
@@ -55,7 +53,7 @@ object QRCodeUtil {
                 }
             }
         } catch (e: WriterException) {
-            Log.d(LOG_PREFIX + "QrCodeActivity", "generateQRCode: ${e.message}")
+            Logger.d("QrCodeActivity", "generateQRCode: ${e.message}")
         }
 
         if (showHeader) {

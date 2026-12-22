@@ -4,13 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.util.Base64
-import android.util.Log
 import androidx.credentials.webauthn.Cbor
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import de.jepfa.yapm.model.encrypted.Encrypted
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import java.math.BigInteger
 import java.nio.ByteBuffer
 import java.security.MessageDigest
@@ -102,7 +100,7 @@ fun String.fromSimpleDateFormat(): Date? {
         try {
             f.parse(this)
         } catch (e: Exception) {
-            Log.w(LOG_PREFIX + "PRSE", "Cannot parse $this")
+            Logger.w("PRSE", "Cannot parse $this")
             null
         }
     }

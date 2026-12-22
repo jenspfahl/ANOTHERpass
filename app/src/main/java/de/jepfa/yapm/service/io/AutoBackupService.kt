@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -28,6 +27,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import de.jepfa.yapm.util.Logger
 
 object AutoBackupService {
 
@@ -65,14 +65,14 @@ object AutoBackupService {
     ) {
         CoroutineScope(Dispatchers.IO).launch {
             backupFileCreationMutex.withLock {
-                Log.d("IOM", "work")
+                Logger.d("IOM", "work")
                 val success = autoExportVaultSync(context)
 
                 // artificial sleep to give the system to handle the file write
                 delay(2000)
 
 
-                Log.d("IOM", "done")
+                Logger.d("IOM", "done")
 
                 CoroutineScope(Dispatchers.Main).launch {
                     if (success) {
@@ -144,13 +144,13 @@ object AutoBackupService {
                 return true
             }
             else {
-                Log.w("IO", "cannot create auto-backup file")
+                Logger.w("IO", "cannot create auto-backup file")
                 return false
             }
 
         }
         else {
-            Log.w("IO", "cannot auto-backup")
+            Logger.w("IO", "cannot auto-backup")
             return false
         }
 

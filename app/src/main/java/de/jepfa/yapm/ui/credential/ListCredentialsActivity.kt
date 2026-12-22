@@ -22,7 +22,6 @@ import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.util.Base64
-import android.util.Log
 import android.view.GestureDetector
 import android.view.LayoutInflater
 import android.view.Menu
@@ -157,7 +156,6 @@ import de.jepfa.yapm.usecase.vault.ShowVaultInfoUseCase
 import de.jepfa.yapm.util.ClipboardUtil
 import de.jepfa.yapm.util.Constants
 import de.jepfa.yapm.util.Constants.ACTION_DELIMITER
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
 import de.jepfa.yapm.util.FileUtil
 import de.jepfa.yapm.util.IpConverter
@@ -179,6 +177,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.security.KeyPair
 import java.util.UUID
+import de.jepfa.yapm.util.Logger
 
 
 /**
@@ -256,10 +255,10 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
 
         // session check would bring LoginActivity to front when action is invoked
         checkSession = false
-        Log.i(LOG_PREFIX + "LST", "onCreate")
+        Logger.i("LST", "onCreate")
         super.onCreate(savedInstanceState)
         intent?.action?.let { action ->
-            Log.i(LOG_PREFIX + "LST", "action=$action")
+            Logger.i("LST", "action=$action")
             if (action.startsWith(Constants.ACTION_CLOSE_VAULT)) {
                 Session.lock()
                 pushBackAutofill(allowCreateAuthentication = true)
@@ -761,14 +760,14 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             
             startAllServersAsync(this, this).asCompletableFuture()
                 .whenComplete { success, e ->
-                    Log.i("HTTP", "async server start success: $success")
+                    Logger.i("HTTP", "async server start success: $success")
 
                     CoroutineScope(Dispatchers.Main).launch {
                         serverViewSwitch.isEnabled = true
                         
 
                         if (e != null) {
-                            Log.w("HTTP", e)
+                            Logger.w("HTTP", e)
                         }
 
                         if (success == null || !success) {
@@ -800,7 +799,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                 wasWifiLost = false
 
                 shutdownAllAsync().asCompletableFuture().whenComplete { success, e ->
-                    Log.i("HTTP", "async stop=$success")
+                    Logger.i("HTTP", "async stop=$success")
 
                     CoroutineScope(Dispatchers.Main).launch {
                         serverViewSwitch.isEnabled = true
@@ -809,7 +808,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                         HttpCredentialRequestHandler.reset(this@ListCredentialsActivity)
 
                         if (e != null) {
-                            Log.w("HTTP", e)
+                            Logger.w("HTTP", e)
                         }
                         if (success == null || !success) {
                             serverViewSwitch.isChecked = true
@@ -841,7 +840,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
         message: JSONObject,
         origin: RequestConnectionPoint
     ): Pair<HttpStatusCode, JSONObject> {
-        Log.d("HTTP", "credential request callback")
+        Logger.d("HTTP", "credential request callback")
 
         val key = masterSecretKey ?: return toErrorResponse(HttpStatusCode.Unauthorized, "locked")
 
@@ -939,17 +938,17 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
 
     override fun onPause() {
         super.onPause()
-        Log.i(LOG_PREFIX + "LST", "onPause")
+        Logger.i("LST", "onPause")
     }
 
     override fun onStop() {
         super.onStop()
-        Log.i(LOG_PREFIX + "LST", "onStop")
+        Logger.i("LST", "onStop")
 
     }
     override fun onResume() {
         super.onResume()
-        Log.i(LOG_PREFIX + "LST", "onResume")
+        Logger.i("LST", "onResume")
         if (!Session.isDenied() && LabelService.defaultHolder.isEmpty()) {
             masterSecretKey?.let { key ->
                 labelViewModel.allLabels.value?.let { labels ->
@@ -982,12 +981,12 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             PreferenceService.delete(STATE_REQUEST_CREDENTIAL_LIST_RELOAD, applicationContext)
 
             if (requestHardReload) {
-                Log.d(LOG_PREFIX + "LST", "hard reload")
+                Logger.d("LST", "hard reload")
                 recreate()
             }
             else {
                 listCredentialAdapter?.notifyDataSetChanged()
-                Log.d(LOG_PREFIX + "LST", "soft reload")
+                Logger.d("LST", "soft reload")
             }
         }
 
@@ -1055,7 +1054,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
 
         inflateActionsMenu(menu, R.menu.menu_main, showGroupDivider = true)
-        Log.i(LOG_PREFIX + "LST", "onCreateOptionsMenu")
+        Logger.i("LST", "onCreateOptionsMenu")
 
         this.searchItem = menu.findItem(R.id.action_search)
         this.searchItem?.setOnMenuItemClickListener {
@@ -1242,7 +1241,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        Log.i(LOG_PREFIX + "LST", "onNewIntent: action=${intent?.action}")
+        Logger.i("LST", "onNewIntent: action=${intent?.action}")
         updateSearchFieldWithAutofillSuggestion(intent)
         if (intent.action == Constants.ACTION_OPEN_AUTO_BACKUP_DIALOG) {
             intent.action = null
@@ -1251,7 +1250,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
     }
 
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
-        Log.i(LOG_PREFIX + "LST", "onPrepareOptionsMenu")
+        Logger.i("LST", "onPrepareOptionsMenu")
         updateSearchFieldWithAutofillSuggestion(intent)  //somehow important for autofill
         return super.onPrepareOptionsMenu(menu)
     }
@@ -1269,7 +1268,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
     private fun updateSearchFieldWithAutofillSuggestion(intent: Intent?, refreshCredentials: Boolean = false) {
         if (!Session.isDenied()) {
             intent?.action?.let { action ->
-                Log.i(LOG_PREFIX + "LST", "action2=$action")
+                Logger.i("LST", "action2=$action")
                 if (action.startsWith(Constants.ACTION_OPEN_VAULT_FOR_AUTOFILL)) {
                     val suggestCredentials =
                         PreferenceService.getAsBool(PREF_AUTOFILL_SUGGEST_CREDENTIALS, true, this)
@@ -1285,7 +1284,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                 }
                 else if (action.startsWith(Constants.ACTION_OPEN_VAULT_FOR_FILTERING)) {
                     val searchString = action.substringAfter(ACTION_DELIMITER).substringBeforeLast(ACTION_DELIMITER).lowercase()
-                    Log.i(LOG_PREFIX + "LST", "extracted search string=$searchString")
+                    Logger.i("LST", "extracted search string=$searchString")
 
                     if (searchString.isNotBlank()) {
                         val success = startSearchFor("$searchString")
@@ -1432,7 +1431,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             result,
             GetCredentialResponse(PublicKeyCredential(assertionJsonString)),
         )
-        Session.lock()
+        //Session.lock()
         setResult(RESULT_OK, result)
         finish()
     }
@@ -1501,7 +1500,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
         ).toString()
 
         toastText(this@ListCredentialsActivity, getString(R.string.passkey_registered, creationOptions.rp.name))
-        Log.d("PK", responseJsonString)
+        Logger.d("PK", responseJsonString)
 
 
         val result = Intent()
@@ -1513,7 +1512,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             result,
             createPublicKeyCredResponse
         )
-        Session.lock()
+        //Session.lock()
         setResult(RESULT_OK, result)
         finish()
     }
@@ -1805,7 +1804,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
 
         if (receivedIntent?.hasExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT) == true) {
             setResult(Activity.RESULT_OK, receivedIntent)
-            Log.i(LOG_PREFIX + "CFS", "disable forwarded")
+            Logger.i("CFS", "disable forwarded")
             finish()
             return
         }
@@ -1859,11 +1858,11 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             }
             receivedIntent?.let {
                 if (receivedIntent.getBooleanExtra(SecretChecker.fromAutofill, false)) {
-                    Log.i(LOG_PREFIX + "LST", "onActivityResult from autofill")
+                    Logger.i("LST", "onActivityResult from autofill")
                     updateSearchFieldWithAutofillSuggestion(receivedIntent)
                 }
                 if (receivedIntent.getBooleanExtra(SecretChecker.fromNotification, false)) {
-                    Log.i(LOG_PREFIX + "LST", "onActivityResult from notification")
+                    Logger.i("LST", "onActivityResult from notification")
                     updateSearchFieldWithAutofillSuggestion(receivedIntent)
                 }
             }
@@ -2632,7 +2631,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, pauseResponse)
         }
         setResult(Activity.RESULT_OK, replyIntent)
-        Log.i(LOG_PREFIX + "CFS", "disable clicked")
+        Logger.i("CFS", "disable clicked")
         val entries = resources.getStringArray(R.array.autofill_deactivation_duration_entries)
         val values = resources.getStringArray(R.array.autofill_deactivation_duration_values)
         values.indexOf(pauseDurationInSec).let {
@@ -2692,9 +2691,9 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
     }
 
     private fun startSearchFor(searchString: String, commit: Boolean = true): Boolean {
-        Log.i(LOG_PREFIX + "LST", "searchItem=$searchItem")
+        Logger.i("LST", "searchItem=$searchItem")
         searchItem?.let { searchItem ->
-            Log.i(LOG_PREFIX + "LST", "update search text")
+            Logger.i("LST", "update search text")
 
             val searchView =
                 MenuItemCompat.getActionView(searchItem) as SearchView

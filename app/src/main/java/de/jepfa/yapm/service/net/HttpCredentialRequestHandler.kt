@@ -8,7 +8,6 @@ import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
 import android.util.Base64
-import android.util.Log
 import androidx.core.view.updatePadding
 import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
 import com.google.android.material.snackbar.Snackbar
@@ -43,6 +42,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.LinkedList
 import java.util.UUID
+import de.jepfa.yapm.util.Logger
 
 
 object HttpCredentialRequestHandler {
@@ -89,7 +89,7 @@ object HttpCredentialRequestHandler {
         requestFlows: RequestFlows,
         origin: RequestConnectionPoint
         ): Pair<HttpStatusCode, JSONObject> {
-        Log.d("HTTP", "webClientRequestIdentifier: $webClientRequestIdentifier ($webClientCredentialRequestState)")
+        Logger.d("HTTP", "webClientRequestIdentifier: $webClientRequestIdentifier ($webClientCredentialRequestState)")
 
 
         val webClientId = SecretService.decryptCommonString(key, webExtension.webClientId)
@@ -99,10 +99,10 @@ object HttpCredentialRequestHandler {
             val command = message.getString("command")
             FetchCredentialCommand.getByCommand(command)
         } catch (e: Exception) {
-            Log.w("HTTP", "Cannot parse command")
+            Logger.w("HTTP", "Cannot parse command")
             return toErrorResponse(HttpStatusCode.BadRequest, "unknown command")
         }
-        Log.d("HTTP", "command: $command")
+        Logger.d("HTTP", "command: $command")
         val incomingRequestIdentifier = message.getString("requestIdentifier")
         val website = message.optString("website")
         val user = message.optString("user")
@@ -113,11 +113,11 @@ object HttpCredentialRequestHandler {
 
         if (webClientRequestIdentifier != incomingRequestIdentifier) {
             if (webClientCredentialRequestState.isProgressing) {
-                Log.i("HTTP", "concurrent but ignored credential request $incomingRequestIdentifier for $webClientId: $webClientCredentialRequestState")
+                Logger.i("HTTP", "concurrent but ignored credential request $incomingRequestIdentifier for $webClientId: $webClientCredentialRequestState")
                 return toErrorResponse(HttpStatusCode.Conflict, "waiting for concurrent request")
             }
             else {
-                Log.i("HTTP", "next credential request $incomingRequestIdentifier for $webClientId")
+                Logger.i("HTTP", "next credential request $incomingRequestIdentifier for $webClientId")
                 updateRequestState(CredentialRequestState.Incoming, requestFlows)
                 webClientRequestIdentifier = incomingRequestIdentifier
                 webClientRequestedWebsite = null
@@ -132,7 +132,7 @@ object HttpCredentialRequestHandler {
         )
 
         if (!requestFlows.getLifeCycleActivity().isActivityInForeground()) {
-            Log.d("HTTP", "activity ${requestFlows.getLifeCycleActivity()} not in foreground (${requestFlows.getLifeCycleActivity().lifecycle.currentState})")
+            Logger.d("HTTP", "activity ${requestFlows.getLifeCycleActivity()} not in foreground (${requestFlows.getLifeCycleActivity().lifecycle.currentState})")
             return toErrorResponse(HttpStatusCode.Unauthorized, "not in foreground")
         }
 
@@ -279,7 +279,7 @@ object HttpCredentialRequestHandler {
                         )
                     }
                     else {
-                        Log.i("HTTP", "unhandled command: $command")
+                        Logger.i("HTTP", "unhandled command: $command")
                     }
                 }
 
@@ -369,7 +369,7 @@ object HttpCredentialRequestHandler {
                 }
             } else {
                 if (website != null) {
-                    Log.i("HTTP","Requested credential not found, ask the user to select one")
+                    Logger.i("HTTP","Requested credential not found, ask the user to select one")
 
                     startFetchCredentialForWebsiteFlow(
                         requestFlows,
@@ -621,7 +621,7 @@ object HttpCredentialRequestHandler {
         showSnackbars: Boolean = true,
         acceptHandler: () -> Unit,
      ) {
-        Log.d("HTTP", "showClientRequest for $shortenedFingerprint")
+        Logger.d("HTTP", "showClientRequest for $shortenedFingerprint")
 
         if (webExtension.bypassIncomingRequests) {
             updateRequestState(CredentialRequestState.Accepted, requestFlows)

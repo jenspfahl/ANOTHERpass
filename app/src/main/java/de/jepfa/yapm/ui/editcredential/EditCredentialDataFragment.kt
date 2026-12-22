@@ -6,7 +6,6 @@ import android.app.DatePickerDialog
 import android.content.Context
 import android.os.Bundle
 import android.text.TextUtils
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -33,7 +32,6 @@ import de.jepfa.yapm.ui.SecureFragment
 import de.jepfa.yapm.ui.label.LabelEditViewExtender
 import de.jepfa.yapm.usecase.vault.LockVaultUseCase
 import de.jepfa.yapm.util.*
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import java.util.*
 
 
@@ -129,7 +127,7 @@ class EditCredentialDataFragment : SecureFragment() {
                 position: Int,
                 id: Long
             ) {
-                Log.d(LOG_PREFIX + "EXP", "pos=$position id=$id selectedExpiryDate=$selectedExpiryDate")
+                Logger.d("EXP", "pos=$position id=$id selectedExpiryDate=$selectedExpiryDate")
 
                 if (position == ExpiryOptions.EXPIRES_IN_EXACT.ordinal) {
                     // explicitly nothing!
