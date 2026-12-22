@@ -582,6 +582,17 @@
     <string name="whats_new_in_2_2_bullet_2_text">为了更好地组织所有凭据，您现在可以选择按名称或标签对它们进行分组。这将有助于保持对所有凭据的概览。</string>
     <string name="whats_new_in_2_2_bullet_3_head">标记某些凭据</string>
     <string name="whats_new_in_2_2_bullet_3_text">为了更容易在保险库中找到最重要的凭据，您现在可以用星号标记它们。标记的凭据通常显示在列表顶部，因此您可以更快地访问它们。</string>
+
+    <string name="whats_new_in_3_0">版本 3.0 中的新功能</string>
+    <string name="whats_new_in_3_0_bullet_1_head">支持通行密钥（Passkeys）</string>
+    <string name="whats_new_in_3_0_bullet_1_text">在 Android 14 及更高版本上通过凭据管理器在保险库中存储和使用通行密钥。您还可以通过二维码和 NFC 标签安全地导出和导入通行密钥。</string>
+    <string name="whats_new_in_3_0_bullet_2_head">更具可定制性的密码生成器</string>
+    <string name="whats_new_in_3_0_bullet_2_text">您现在不必仅选择粗略的密码强度等级，而是可以使用长度滑块将密码长度精确指定到单个字符。</string>
+    <string name="whats_new_in_3_0_enable_length_slider">是的，启用密码长度滑块！</string>
+    <string name="whats_new_in_3_0_enabled_length_slider">好的，密码长度滑块已启用！您随时可以在设置中更改此项。</string>
+    <string name="whats_new_in_3_0_bullet_3_head">界面打磨与优化</string>
+    <string name="whats_new_in_3_0_bullet_3_text">改进的浅色与深色界面主题、优化的布局、更清晰的凭据对比对话框以及全应用范围的细节打磨。</string>
+
     <string name="intro">显示介绍</string>
     <string name="intro_1_head">另一种管理密码的方式</string>
     <string name="intro_1_subtext">ANOTHERpass 是另一种管理密码的方式。看看它意味着什么：</string>

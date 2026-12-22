@@ -597,6 +597,16 @@
     <string name="whats_new_in_2_2_bullet_3_head">Marquer certains identifiants</string>
     <string name="whats_new_in_2_2_bullet_3_text">Pour retrouver plus facilement les identifiants les plus importants de votre coffre-fort, vous pouvez maintenant les marquer d\'une étoile. Les identifiants marqués sont généralement affichés en haut de la liste afin que vous puissiez y accéder plus rapidement.</string>
 
+    <string name="whats_new_in_3_0">Nouveautés de la version 3.0</string>
+    <string name="whats_new_in_3_0_bullet_1_head">Prise en charge des clés d\'accès (Passkeys)</string>
+    <string name="whats_new_in_3_0_bullet_1_text">Enregistrez et utilisez des clés d\'accès dans votre coffre-fort sur Android 14+ via le gestionnaire d\'identifiants. Vous pouvez également les exporter et importer en toute sécurité via des codes QR et des tags NFC.</string>
+    <string name="whats_new_in_3_0_bullet_2_head">Générateur de mots de passe plus personnalisable</string>
+    <string name="whats_new_in_3_0_bullet_2_text">Au lieu de choisir uniquement des niveaux de robustesse généraux, vous pouvez désormais définir la longueur du mot de passe au caractère près grâce aux curseurs de longueur.</string>
+    <string name="whats_new_in_3_0_enable_length_slider">Oui, activer le curseur de longueur de mot de passe !</string>
+    <string name="whats_new_in_3_0_enabled_length_slider">C\'est fait, le curseur de longueur de mot de passe est activé ! Vous pouvez modifier cela à tout moment dans les Paramètres.</string>
+    <string name="whats_new_in_3_0_bullet_3_head">Finitions de l\'interface</string>
+    <string name="whats_new_in_3_0_bullet_3_text">Thèmes clair et sombre améliorés, mises en page affinées, dialogues de comparaison d\'identifiants plus clairs et finitions soignées dans toute l\'application.</string>
+
     <string name="intro">Afficher l\'introduction</string>
     <string name="intro_1_head">Une autre façon de gérer les mots de passe</string>
     <string name="intro_1_subtext">ANOTHERpass est une autre façon de gérer les mots de passe. Découvrez ce que cela signifie :</string>

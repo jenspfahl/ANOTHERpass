@@ -597,6 +597,16 @@
     <string name="whats_new_in_2_2_bullet_3_head">Marcar determinadas credenciais</string>
     <string name="whats_new_in_2_2_bullet_3_text">Para facilitar a busca pelas credenciais mais importantes do seu cofre, agora você pode marcá-las com uma estrela. Credenciais marcadas geralmente são exibidas no topo da lista, para que você possa acessá-las mais rápido.</string>
 
+    <string name="whats_new_in_3_0">Novidades na versão 3.0</string>
+    <string name="whats_new_in_3_0_bullet_1_head">Suporte a Passkeys</string>
+    <string name="whats_new_in_3_0_bullet_1_text">Armazene e use Passkeys no seu cofre no Android 14+ através do Gerenciador de Credenciais. Você também pode exportar e importar Passkeys com segurança por códigos QR e tags NFC.</string>
+    <string name="whats_new_in_3_0_bullet_2_head">Gerador de senhas mais personalizável</string>
+    <string name="whats_new_in_3_0_bullet_2_text">Em vez de escolher apenas níveis gerais de força de senha, agora você pode definir o comprimento da senha até o caractere exato usando controles deslizantes.</string>
+    <string name="whats_new_in_3_0_enable_length_slider">Sim, ativar o controle deslizante de comprimento!</string>
+    <string name="whats_new_in_3_0_enabled_length_slider">Certo, o controle deslizante de comprimento foi ativado! Você pode alterar isso a qualquer momento nas Configurações.</string>
+    <string name="whats_new_in_3_0_bullet_3_head">Aprimoramento da interface</string>
+    <string name="whats_new_in_3_0_bullet_3_text">Temas claro e escuro aprimorados, layouts refinados, diálogos de comparação de credenciais mais claros e detalhes polidos em todo o aplicativo.</string>
+
     <string name="intro">Mostrar introdução</string>
     <string name="intro_1_head">Outra maneira de gerenciar senhas</string>
     <string name="intro_1_subtext">ANOTHERpass é outra maneira de gerenciar senhas. Veja o que isso significa:</string>

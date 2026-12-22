@@ -601,6 +601,16 @@
     <string name="whats_new_in_2_2_bullet_3_head">Mark certain credentials</string>
     <string name="whats_new_in_2_2_bullet_3_text">To make it easier to find the most important credentials in your vault, you can now mark them with a star. Marked credentials are usually displayed on the top of the list, so you can access them quicker.</string>
 
+    <string name="whats_new_in_3_0">What\'s new in version 3.0</string>
+    <string name="whats_new_in_3_0_bullet_1_head">Support of Passkeys</string>
+    <string name="whats_new_in_3_0_bullet_1_text">Store and use Passkeys in your vault on Android 14+ via Credential Manager. You can also export and import Passkeys securely via QR codes and NFC tags.</string>
+    <string name="whats_new_in_3_0_bullet_2_head">More customizable password generator</string>
+    <string name="whats_new_in_3_0_bullet_2_text">Instead of choosing only coarse password strength levels, you can now specify the password length down to the exact character using length sliders.</string>
+    <string name="whats_new_in_3_0_enable_length_slider">Yes, enable the password length slider!</string>
+    <string name="whats_new_in_3_0_enabled_length_slider">OK, the password length slider is enabled! You can change this anytime in Settings.</string>
+    <string name="whats_new_in_3_0_bullet_3_head">Polishing of the UI</string>
+    <string name="whats_new_in_3_0_bullet_3_text">Improved light and dark UI themes, refined layouts, clearer credential comparison dialogs, and polished details across the app.</string>
+
     <string name="intro">Show intro</string>
     <string name="intro_1_head">Another way to manage passwords</string>
     <string name="intro_1_subtext">ANOTHERpass is another way to manage passwords. See what it means:</string>

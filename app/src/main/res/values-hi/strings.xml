@@ -597,6 +597,16 @@
     <string name="whats_new_in_2_2_bullet_3_head">कुछ क्रेडेंशियल्स को चिह्नित करें</string>
     <string name="whats_new_in_2_2_bullet_3_text">अपने वॉल्ट में सबसे महत्वपूर्ण क्रेडेंशियल्स को खोजना आसान बनाने के लिए, अब आप उन्हें एक सितारे से चिह्नित कर सकते हैं। चिह्नित क्रेडेंशियल्स आमतौर पर सूची में सबसे ऊपर दिखाए जाते हैं, ताकि आप उन तक तेज़ी से पहुँच सकें।</string>
 
+    <string name="whats_new_in_3_0">संस्करण 3.0 में नया क्या है</string>
+    <string name="whats_new_in_3_0_bullet_1_head">Passkeys का समर्थन</string>
+    <string name="whats_new_in_3_0_bullet_1_text">Android 14+ पर क्रेडेंशियल मैनेजर के माध्यम से अपने वॉल्ट में Passkeys सहेजें और उपयोग करें। आप QR कोड और NFC टैग के ज़रिए Passkeys को सुरक्षित रूप से एक्सपोर्ट और इम्पोर्ट भी कर सकते हैं।</string>
+    <string name="whats_new_in_3_0_bullet_2_head">अधिक अनुकूलन योग्य पासवर्ड जनरेटर</string>
+    <string name="whats_new_in_3_0_bullet_2_text">केवल मोटे तौर पर पासवर्ड मज़बूती स्तर चुनने के बजाय, अब आप लंबाई स्लाइडर का उपयोग करके पासवर्ड की लंबाई को सटीक अक्षर तक निर्दिष्ट कर सकते हैं।</string>
+    <string name="whats_new_in_3_0_enable_length_slider">हाँ, पासवर्ड लंबाई स्लाइडर सक्षम करें!</string>
+    <string name="whats_new_in_3_0_enabled_length_slider">ठीक है, पासवर्ड लंबाई स्लाइडर सक्षम हो गया है! आप इसे सेटिंग्स में कभी भी बदल सकते हैं।</string>
+    <string name="whats_new_in_3_0_bullet_3_head">UI में निखार</string>
+    <string name="whats_new_in_3_0_bullet_3_text">बेहतर लाइट और डार्क UI थीम, परिष्कृत लेआउट, अधिक स्पष्ट क्रेडेंशियल तुलना संवाद और पूरे ऐप में निखरे हुए विवरण।</string>
+
     <string name="intro">परिचय दिखाएं</string>
     <string name="intro_1_head">पासवर्ड प्रबंधित करने का एक अलग तरीका</string>
     <string name="intro_1_subtext">ANOTHERpass पासवर्ड प्रबंधित करने का एक अन्य तरीका है। देखें इसका क्या अर्थ है:</string>

@@ -1,2 +1,7 @@
+* Add Passkey support
+* Improve the whole UI theme
+* Support customizable password lengths (settings)
+* Import credential overwrites from vault imports
 * Minimal supported Android changed from Android 7 to Android 8
-*
+* New supported languages
+* Bugfixes

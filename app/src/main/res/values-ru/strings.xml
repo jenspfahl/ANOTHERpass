@@ -597,6 +597,16 @@
     <string name="whats_new_in_2_2_bullet_3_head">Отметка важных учётных записей</string>
     <string name="whats_new_in_2_2_bullet_3_text">Чтобы быстрее находить самые важные учётные записи в хранилище, теперь вы можете отмечать их звёздочкой. Отмеченные учётные записи обычно отображаются вверху списка для быстрого доступа.</string>
 
+    <string name="whats_new_in_3_0">Что нового в версии 3.0</string>
+    <string name="whats_new_in_3_0_bullet_1_head">Поддержка ключей доступа (Passkeys)</string>
+    <string name="whats_new_in_3_0_bullet_1_text">Сохраняйте и используйте Passkeys в хранилище на Android 14+ через Credential Manager. Вы также можете безопасно экспортировать и импортировать Passkeys с помощью QR-кодов и NFC-меток.</string>
+    <string name="whats_new_in_3_0_bullet_2_head">Более настраиваемый генератор паролей</string>
+    <string name="whats_new_in_3_0_bullet_2_text">Вместо выбора только общих уровней надёжности теперь можно задавать длину пароля с точностью до символа с помощью ползунков длины.</string>
+    <string name="whats_new_in_3_0_enable_length_slider">Да, включить ползунок длины пароля!</string>
+    <string name="whats_new_in_3_0_enabled_length_slider">Готово, ползунок длины пароля включён! Вы можете изменить это в любое время в Настройках.</string>
+    <string name="whats_new_in_3_0_bullet_3_head">Улучшение интерфейса</string>
+    <string name="whats_new_in_3_0_bullet_3_text">Улучшенные светлая и тёмная темы оформления, доработанные макеты, более понятные диалоги сравнения учётных записей и аккуратные детали во всём приложении.</string>
+
     <string name="intro">Показать введение</string>
     <string name="intro_1_head">Иной способ управления паролями</string>
     <string name="intro_1_subtext">ANOTHERpass — это иной подход к управлению паролями. Узнайте, что это значит:</string>

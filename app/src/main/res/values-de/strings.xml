@@ -591,6 +591,16 @@
     <string name="whats_new_in_2_2_bullet_3_head">Bestimmte Zugangsdaten markieren</string>
     <string name="whats_new_in_2_2_bullet_3_text">Um die wichtigsten Zugangsdaten im Tresor leichter zu finden, können diese jetzt mit einem Stern markiert werden. Markierte Zugangsdaten werden in der Regel oben in der Liste angezeigt, sodass sie schneller gefunden werden können.</string>
 
+    <string name="whats_new_in_3_0">Was ist neu in Version 3.0</string>
+    <string name="whats_new_in_3_0_bullet_1_head">Unterstützung für Passkeys</string>
+    <string name="whats_new_in_3_0_bullet_1_text">Speichere und verwende Passkeys ab Android 14 über den Anmeldedaten-Manager in deinem Tresor. Außerdem kannst du Passkeys sicher per QR-Code und NFC-Tag exportieren und importieren.</string>
+    <string name="whats_new_in_3_0_bullet_2_head">Flexiblerer Passwort-Generator</string>
+    <string name="whats_new_in_3_0_bullet_2_text">Statt nur grobe Passwort-Stärkestufen zu wählen, kannst du die Passwortlänge nun mithilfe von Längen-Schiebereglern zeichengenau festlegen.</string>
+    <string name="whats_new_in_3_0_enable_length_slider">Ja, Passwortlängen-Regler aktivieren!</string>
+    <string name="whats_new_in_3_0_enabled_length_slider">OK, der Passwortlängen-Regler ist aktiviert! Du kannst dies jederzeit in den Einstellungen ändern.</string>
+    <string name="whats_new_in_3_0_bullet_3_head">Feinschliff der Benutzeroberfläche</string>
+    <string name="whats_new_in_3_0_bullet_3_text">Verbesserte helle und dunkle UI-Designs, verfeinerte Layouts, klarere Vergleichsdialoge beim Import und polierte Details in der gesamten App.</string>
+
     <string name="intro">Starte Intro</string>
     <string name="intro_1_head">Ein etwas anderer Passwortmanager</string>
     <string name="intro_1_subtext">ANOTHERpass bietet eine etwas andere Herangehensweise. Lies hier was das heißt:</string>

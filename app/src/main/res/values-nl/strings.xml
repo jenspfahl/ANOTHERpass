@@ -572,6 +572,16 @@ Deze waarschuwing kunt u deactiveren onder \'Instellingen/Beveiliging\'.</string
   <string name="whats_new_in_2_2_bullet_3_head">Markeer belangrijke inloggegevens</string>
   <string name="whats_new_in_2_2_bullet_3_text">Om de belangrijkste inloggegevens in je kluis gemakkelijker te vinden, kun je ze nu markeren met een ster. Gemarkeerde inloggegevens worden meestal bovenaan de lijst weergegeven zodat je er sneller bij kunt.</string>
 
+  <string name="whats_new_in_3_0">Wat is er nieuw in versie 3.0</string>
+  <string name="whats_new_in_3_0_bullet_1_head">Ondersteuning voor Passkeys</string>
+  <string name="whats_new_in_3_0_bullet_1_text">Bewaar en gebruik Passkeys in je kluis op Android 14+ via Credential Manager. Je kunt Passkeys ook veilig exporteren en importeren via QR-codes en NFC-tags.</string>
+  <string name="whats_new_in_3_0_bullet_2_head">Beter aanpasbare wachtwoordgenerator</string>
+  <string name="whats_new_in_3_0_bullet_2_text">In plaats van alleen grove wachtwoordsterktes te kiezen, kun je nu met lengteschuifregelaars de wachtwoordlengte tot op het teken nauwkeurig instellen.</string>
+  <string name="whats_new_in_3_0_enable_length_slider">Ja, schakel de wachtwoordlengte-schuifregelaar in!</string>
+  <string name="whats_new_in_3_0_enabled_length_slider">OK, de wachtwoordlengte-schuifregelaar is ingeschakeld! Je kunt dit altijd wijzigen in Instellingen.</string>
+  <string name="whats_new_in_3_0_bullet_3_head">Verfijning van de interface</string>
+  <string name="whats_new_in_3_0_bullet_3_text">Verbeterde lichte en donkere UI-thema\'s, verfijnde lay-outs, duidelijkere vergelijkingsvensters voor inloggegevens en afgewerkte details in de hele app.</string>
+
 
   <string name="intro">Begin met inleiden</string>
   <string name="intro_1_head">Een iets andere wachtwoordbeheerder</string>

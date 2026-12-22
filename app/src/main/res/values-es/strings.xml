@@ -593,6 +593,16 @@
     <string name="whats_new_in_2_2_bullet_3_head">Marca credenciales importantes</string>
     <string name="whats_new_in_2_2_bullet_3_text">Para encontrar más rápido tus credenciales más importantes, ahora puedes marcarlas con una estrella para mostrarlas arriba del todo en la lista.</string>
 
+    <string name="whats_new_in_3_0">Novedades en la versión 3.0</string>
+    <string name="whats_new_in_3_0_bullet_1_head">Compatibilidad con Passkeys</string>
+    <string name="whats_new_in_3_0_bullet_1_text">Guarda y usa Passkeys en tu bóveda en Android 14+ mediante el Gestor de credenciales. También puedes exportar e importar Passkeys de forma segura mediante códigos QR y etiquetas NFC.</string>
+    <string name="whats_new_in_3_0_bullet_2_head">Generador de contraseñas más personalizable</string>
+    <string name="whats_new_in_3_0_bullet_2_text">En lugar de elegir solo niveles generales de seguridad, ahora puedes especificar la longitud de la contraseña hasta el carácter exacto mediante controles deslizantes.</string>
+    <string name="whats_new_in_3_0_enable_length_slider">¡Sí, activar el control deslizante de longitud!</string>
+    <string name="whats_new_in_3_0_enabled_length_slider">Listo, ¡el control deslizante de longitud está activado! Puedes cambiarlo en cualquier momento en Ajustes.</string>
+    <string name="whats_new_in_3_0_bullet_3_head">Pulido de la interfaz</string>
+    <string name="whats_new_in_3_0_bullet_3_text">Temas claro y oscuro mejorados, diseños refinados, diálogos de comparación de credenciales más claros y detalles pulidos en toda la aplicación.</string>
+
     <string name="intro">Ver introducción</string>
     <string name="intro_1_head">Otra forma de gestionar contraseñas</string>
     <string name="intro_1_subtext">ANOTHERpass es otra manera de gestionar contraseñas. Descubre qué significa:</string>
