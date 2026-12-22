@@ -2710,6 +2710,14 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             searchItem.expandActionView()
             searchPlate.text = SpannableStringBuilder(searchQuery)
             searchPlate.selectAll()
+            if (searchString.isNotEmpty()) {
+                searchView.clearFocus()
+                hideKeyboard(searchPlate)
+                searchPlate.post {
+                    searchView.clearFocus()
+                    hideKeyboard(searchPlate)
+                }
+            }
             return true
         }
         return false
