@@ -50,7 +50,7 @@ object HttpServer {
     val SERVER_LOG_PREFIX = Constants.LOG_PREFIX + "HttpServer"
 
     private val REGEX_WEB_CLIENT_ID = Regex("[A-Z]{3}-[A-Z]{3}")
-    private var latestDownloadKey: String? = null
+    private val pendingDownloadStore = PendingDownloadStore()
 
     enum class Action {LINKING, REQUEST_CREDENTIAL}
 
@@ -187,7 +187,8 @@ object HttpServer {
 
                             Log.i("HTTP", "download request for $downloadKey")
 
-                            if (downloadKey != latestDownloadKey) {
+                            val pending = pendingDownloadStore.consume(downloadKey)
+                            if (pending == null) {
                                 respondError(
                                     null,
                                     HttpStatusCode.NotFound,
@@ -204,10 +205,39 @@ object HttpServer {
                                     "continuing download request for $webClientId and ${file?.name}"
                                 )
 
-                                if (file != null) {
-
-                                    respondFile(webClientId, file)
+                                if (file != null && file.exists()) {
+                                    val secretKey = pending.secretKey
+                                    if (secretKey != null) {
+                                        val encContext = lockCheckContext ?: appContext
+                                        if (encContext == null) {
+                                            secretKey.clear()
+                                            file.delete()
+                                            respondError(
+                                                webClientId,
+                                                HttpStatusCode.InternalServerError,
+                                                "Missing encryption context"
+                                            )
+                                            return@get
+                                        }
+                                        val aesHolder = SecretService.buildAesKey(secretKey, encContext)
+                                        try {
+                                            val plainText = file.readText(Charsets.UTF_8)
+                                            val encrypted = SecretService.encryptCommonString(
+                                                EncryptedType(EncryptedType.Types.ENC_WEB_MESSAGE),
+                                                aesHolder,
+                                                plainText
+                                            )
+                                            respondEncryptedFile(webClientId, file.name, encrypted.toBase64String())
+                                        } finally {
+                                            secretKey.clear()
+                                            aesHolder.destroy()
+                                            file.delete()
+                                        }
+                                    } else {
+                                        respondFile(webClientId, file)
+                                    }
                                 } else {
+                                    pending.secretKey?.clear()
                                     respondError(
                                         webClientId,
                                         HttpStatusCode.NotFound,
@@ -571,6 +601,8 @@ object HttpServer {
         currentActivity = null
         unregisterWifiMonitor(appContext)
         requestThrottle.clear()
+        pendingDownloadStore.clear()
+        TempFileService.unholdVaultBackupFile()?.delete()
         isHttpServerRunning = false
 
         val serverToStop = httpServer ?: run {
@@ -891,6 +923,26 @@ object HttpServer {
         call.respondFile(file)
     }
 
+    private suspend fun RoutingContext.respondEncryptedFile(
+        webClientId: String,
+        fileName: String,
+        encryptedPayload: String,
+    ) {
+        requestThrottle.recordSuccess(call.request.origin.remoteAddress)
+
+        serverLog(
+            origin = call.request.origin,
+            webClientId = webClientId,
+            msg = "Respond Encrypted File $fileName",
+        )
+
+        call.respondText(
+            text = encryptedPayload,
+            contentType = ContentType.Text.Plain,
+            status = HttpStatusCode.OK
+        )
+    }
+
     private suspend fun RoutingContext.respondIfThrottled(webClientId: String?): Boolean {
         val remainingMillis = requestThrottle.remainingCooldownMillis(call.request.origin.remoteAddress)
         if (remainingMillis <= 0L) {
@@ -944,16 +996,21 @@ object HttpServer {
         respondError(webClientId, code, toErrorJson(msg))
     }
 
-    fun generateAndRegisterDownloadKey(webClientId: String, context: Context): String {
+    fun generateAndRegisterDownloadKey(
+        webClientId: String,
+        context: Context,
+        withEncryption: Boolean = false,
+    ): Pair<String, Key?> {
         val key = SecretService.generateRandomKey(32, context)
 
         val keyAsString = key.toBase64String().replace(Regex("[^a-zA-Z0-9]"), "")
         val url = "${webClientId}_$keyAsString"
         key.clear()
 
-        this.latestDownloadKey = url
+        val downloadSecret = if (withEncryption) createSymmetricKey(context) else null
+        pendingDownloadStore.register(url, downloadSecret)
 
-        return url
+        return Pair(url, downloadSecret)
     }
 
 }

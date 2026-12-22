@@ -253,18 +253,18 @@ Returns no data.
 
 * `download_vault_backup`
 
-Initiates a download of a backup file of the app vault. Returns the filename and the download path used to eventually download the file with HTTP GET under a one-time path.
+Initiates a download of a backup file of the app vault. Clients that support decrypting the downloaded file locally should set `"supportsEncryptedDownload": true` in the encrypted request payload. Returns the filename, the single-use download path (`TTL = 60s`), and—when `"supportsEncryptedDownload": true` is sent—a Base64-encoded ephemeral AES key `"downloadSecret"`:
 ```
 {
     "filename": "anotherpassvault_xxx.json",
-    "downloadKey": "XXX-YYY_zzzzzzzzzzzzzzzzzzzzzzzzzzz" 
-    ..
+    "downloadKey": "XXX-YYY_zzzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "downloadSecret": "..."
 }
 ```
 
-The file can now be downloaded once under http://\<server\>:\<port\>/\<downloadKey\>.
-
-Note! This download is not encrypted by the configured end-to-end-encryption, because of restrictions of the Browser Extension JavaScript Download API used by possible clients like the browser extension. The reason is that a client can not manipulate (like encrypt) a download stream. Usually the backup file is encrypted but contains plain metadata which could be revealed in an untrusted local network.
+The file can now be downloaded once under `http://<server>:<port>/<downloadKey>`:
+* If `"downloadSecret"` was negotiated, the server returns an `ENC_WEB_MESSAGE` (`EWM:<iv>:<ciphertext>`) string encrypted with `"downloadSecret"` (AES-GCM), protecting both the backup metadata and contents in transit, and deletes the temporary file immediately.
+* For legacy clients that omit `"supportsEncryptedDownload"`, the server omits `"downloadSecret"` and serves the vault backup JSON file directly on `GET /<downloadKey>` for backwards compatibility.
 
 
 #### Client Key for client based encryption

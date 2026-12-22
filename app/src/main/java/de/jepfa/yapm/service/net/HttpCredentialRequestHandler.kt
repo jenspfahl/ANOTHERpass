@@ -108,6 +108,7 @@ object HttpCredentialRequestHandler {
         val user = message.optString("user")
         val uid = message.optString("uid")
         val uids = message.optJSONArray("uids")
+        val supportsEncryptedDownload = message.optBoolean("supportsEncryptedDownload", false)
 
 
         if (webClientRequestIdentifier != incomingRequestIdentifier) {
@@ -315,7 +316,7 @@ object HttpCredentialRequestHandler {
                     postCredentialsByUidsExceptVeiled(requestFlows, key, webClientId, uids)
                 }
                 else if (command == FetchCredentialCommand.DOWNLOAD_VAULT_BACKUP) {
-                    postVaultBackupFileUrl(requestFlows, key, webClientId)
+                    postVaultBackupFileUrl(requestFlows, key, webClientId, supportsEncryptedDownload)
                 }
                 else {
                     // if a new holder holds a selected cred like AutofillCredentialHolder
@@ -983,27 +984,37 @@ object HttpCredentialRequestHandler {
         requestFlows: RequestFlows,
         key: SecretKeyHolder,
         webClientId: String,
+        supportsEncryptedDownload: Boolean,
     ): Pair<HttpStatusCode, JSONObject> {
+        val activity = requestFlows.getLifeCycleActivity()
         val includeSettings = PreferenceService.getAsBool(
-            PREF_INCLUDE_SETTINGS_IN_BACKUP_FILE, true, requestFlows.getLifeCycleActivity())
+            PREF_INCLUDE_SETTINGS_IN_BACKUP_FILE, true, activity)
         val includeMasterKey = PreferenceService.getAsBool(
-            PREF_INCLUDE_MASTER_KEY_IN_BACKUP_FILE, true, requestFlows.getLifeCycleActivity())
+            PREF_INCLUDE_MASTER_KEY_IN_BACKUP_FILE, true, activity)
         val input = ShareVaultUseCase.Input(includeMasterKey, includeSettings)
 
-        val vaultFile = ShareVaultUseCase.createVaultTempFile(input, requestFlows.getLifeCycleActivity())
+        val vaultFile = ShareVaultUseCase.createVaultTempFile(input, activity)
         if (vaultFile == null) {
             return toErrorResponse(HttpStatusCode.InternalServerError, "Cannot create vault backup")
         }
         TempFileService.holdVaultBackupFile(vaultFile)
 
-        val clientKey = SecretService.deriveClientKey(key, webClientId, requestFlows.getLifeCycleActivity())
+        val clientKey = SecretService.deriveClientKey(key, webClientId, activity)
 
-        val downloadKey = HttpServer.generateAndRegisterDownloadKey(webClientId, requestFlows.getLifeCycleActivity())
+        val (downloadKey, downloadSecret) = HttpServer.generateAndRegisterDownloadKey(
+            webClientId,
+            activity,
+            withEncryption = supportsEncryptedDownload
+        )
         val response = JSONObject()
 
         response.put("clientKey", clientKey.toBase64String())
         response.put("downloadKey", downloadKey)
         response.put("filename", vaultFile.name)
+        if (downloadSecret != null) {
+            response.put("downloadSecret", downloadSecret.toBase64String())
+            downloadSecret.clear()
+        }
 
         clientKey.clear()
 
@@ -1012,7 +1023,7 @@ object HttpCredentialRequestHandler {
 
         CoroutineScope(Dispatchers.Main).launch {
             serverSnackbar?.dismiss()
-            toastText(requestFlows.getLifeCycleActivity(), requestFlows.getLifeCycleActivity().getString(R.string.vault_backup_file_sent))
+            toastText(activity, activity.getString(R.string.vault_backup_file_sent))
         }
 
         return Pair(HttpStatusCode.OK, response)
