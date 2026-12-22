@@ -1093,6 +1093,9 @@
     <string name="pref_passkey_direct_selection_summary">Si activé, les comptes avec clé d\'accès correspondants sont affichés directement dans le sélecteur d\'identifiants d\'Android. Désactivez cette option pour sélectionner l\'identifiant dans ANOTHERpass à la place.</string>
     <string name="action_select_passkey_title">Sélectionner une clé d\'accès dans ANOTHERpass</string>
     <string name="passkey_auth_select_credential">Sélectionnez l\'identifiant pour %1$s afin de vous connecter avec une clé d\'accès</string>
+    <string name="autofill_select_credential_for">Sélectionnez un identifiant pour %1$s ou créez-en un nouveau</string>
+    <string name="autofill_select_credential">Sélectionnez un identifiant pour la saisie automatique ou créez-en un nouveau</string>
+    <string name="abort">Annuler</string>
     <string name="passkey_auth_no_matching_credential">Aucune clé d\'accès correspondante trouvée pour %1$s</string>
     <string name="configure_passkey">Configurer la clé d\'accès</string>
     <string name="passkey_config_explanation">Ici, vous pouvez consulter les détails de la clé d\'accès. Vous pouvez également afficher les clés publique et privée — traitez-les comme un mot de passe.</string>

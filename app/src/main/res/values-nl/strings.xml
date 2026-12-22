@@ -1061,6 +1061,9 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
     <string name="pref_passkey_direct_selection_summary">Indien ingeschakeld worden overeenkomende passkeys direct in de Android-systeemkiezer getoond. Schakel uit om de inloggegevens in ANOTHERpass te kiezen.</string>
     <string name="action_select_passkey_title">Passkey kiezen in ANOTHERpass</string>
     <string name="passkey_auth_select_credential">Selecteer het item voor %1$s om in te loggen met passkey</string>
+    <string name="autofill_select_credential_for">Selecteer een item voor %1$s of maak een nieuw aan</string>
+    <string name="autofill_select_credential">Selecteer een item voor Autofill of maak een nieuw aan</string>
+    <string name="abort">Afbreken</string>
     <string name="passkey_auth_no_matching_credential">Geen overeenkomende passkey gevonden voor %1$s</string>
     <string name="configure_passkey">Passkey configureren</string>
     <string name="passkey_config_explanation">Hier kun je de passkey-gegevens bekijken. Je kunt ook de publieke en privésleutel bekijken — behandel deze als een wachtwoord.</string>

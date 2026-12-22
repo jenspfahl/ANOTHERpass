@@ -1091,6 +1091,9 @@
     <string name="pref_passkey_direct_selection_summary">Wenn aktiviert, werden passende Passkey-Konten direkt in der Android-Auswahl angezeigt. Deaktivieren, um den Eintrag stattdessen in ANOTHERpass auszuwählen.</string>
     <string name="action_select_passkey_title">Passkey in ANOTHERpass auswählen</string>
     <string name="passkey_auth_select_credential">Wähle den Eintrag für %1$s zum Anmelden mit Passkey aus</string>
+    <string name="autofill_select_credential_for">Wähle einen Eintrag für %1$s aus oder erstelle einen neuen</string>
+    <string name="autofill_select_credential">Wähle einen Eintrag für Autofill aus oder erstelle einen neuen</string>
+    <string name="abort">Abbrechen</string>
     <string name="passkey_auth_no_matching_credential">Kein passender Passkey für %1$s gefunden</string>
     <string name="configure_passkey">Passkey konfigurieren</string>
     <string name="passkey_config_explanation">Hier kannst du die Passkey-Details einsehen. Du kannst auch den öffentlichen und privaten Schlüssel anzeigen — behandle sie wie ein Passwort.</string>

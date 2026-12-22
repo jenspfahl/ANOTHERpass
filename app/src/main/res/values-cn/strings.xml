@@ -1098,6 +1098,9 @@
     <string name="pref_passkey_direct_selection_summary">启用后，将在 Android 凭据选择器中直接显示匹配的通行密钥账户。关闭后则需在 ANOTHERpass 内选择凭据。</string>
     <string name="action_select_passkey_title">在 ANOTHERpass 中选择通行密钥</string>
     <string name="passkey_auth_select_credential">选择用于 %1$s 通行密钥登录的凭据</string>
+    <string name="autofill_select_credential_for">为 %1$s 选择一条凭据或新建一条</string>
+    <string name="autofill_select_credential">为自动填充选择一条凭据或新建一条</string>
+    <string name="abort">中止</string>
     <string name="passkey_auth_no_matching_credential">未找到与 %1$s 匹配的通行密钥</string>
     <string name="configure_passkey">配置通行密钥</string>
     <string name="passkey_config_explanation">在此处您可以查看通行密钥详情。您还可以查看公钥和私钥——请像对待密码一样谨慎保管它们。</string>

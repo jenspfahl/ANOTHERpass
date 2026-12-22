@@ -213,6 +213,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
     private var nextReminderItem: MenuItem? = null
     private var expandAllItem: MenuItem? = null
     private var collapseAllItem: MenuItem? = null
+    private var activeActionSnackbar: Snackbar? = null
 
     val newOrUpdateCredentialActivityRequestCode = 1
 
@@ -1272,12 +1273,30 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                 if (action.startsWith(Constants.ACTION_OPEN_VAULT_FOR_AUTOFILL)) {
                     val suggestCredentials =
                         PreferenceService.getAsBool(PREF_AUTOFILL_SUGGEST_CREDENTIALS, true, this)
-                    if (suggestCredentials) {
-                        val searchString = action.substringAfter(ACTION_DELIMITER).substringBeforeLast(ACTION_DELIMITER).lowercase()
-                        if (searchString.isNotBlank()) {
-                            startSearchFor("!$searchString")
-                            if (refreshCredentials) {
-                                refreshCredentials()
+                    val searchString = action.substringAfter(ACTION_DELIMITER).substringBeforeLast(ACTION_DELIMITER).lowercase()
+                    val domainString = action.substringAfterLast(ACTION_DELIMITER)
+                    val started = if (suggestCredentials && searchString.isNotBlank()) {
+                        startSearchFor("!$searchString")
+                    } else {
+                        true
+                    }
+                    if (started) {
+                        intent.action = null // one shot, don't trigger again
+                        if (refreshCredentials || !credentialViewModel.allCredentials.hasActiveObservers()) {
+                            refreshCredentials()
+                        } else {
+                            listCredentialAdapter?.notifyDataSetChanged()
+                        }
+
+                        if (shouldPushBackAutoFill()) {
+                            val target = domainString.ifBlank { searchString }
+                            val message = if (target.isNotBlank()) {
+                                getString(R.string.autofill_select_credential_for, target)
+                            } else {
+                                getString(R.string.autofill_select_credential)
+                            }
+                            showActionSnackbar(message) {
+                                abortAutofill()
                             }
                         }
                     }
@@ -1320,13 +1339,10 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                                 listCredentialAdapter?.notifyDataSetChanged()
                             }
 
-                            showPasskeySnackbar(
+                            showActionSnackbar(
                                 "Select the credential for ${creationOptions.rp.name} to add the passkey to or create a new credential first",
                             ) {
-                                pendingPasskeyCreation = null
-                                Session.lock()
-                                setResult(RESULT_CANCELED)
-                                finish()
+                                abortPasskey()
                             }
                         }
                     }
@@ -1358,13 +1374,10 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                                 listCredentialAdapter?.notifyDataSetChanged()
                             }
 
-                            showPasskeySnackbar(
+                            showActionSnackbar(
                                 getString(R.string.passkey_auth_select_credential, requestOptions.rpId),
                             ) {
-                                pendingPasskeyAuth = null
-                                Session.lock()
-                                setResult(RESULT_CANCELED)
-                                finish()
+                                abortPasskey()
                             }
                         }
                     }
@@ -1373,16 +1386,25 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
         }
     }
 
-    private fun showPasskeySnackbar(
+    private fun abortPasskey() {
+        pendingPasskeyCreation = null
+        pendingPasskeyAuth = null
+        Session.lock()
+        setResult(RESULT_CANCELED)
+        finish()
+    }
+
+    private fun showActionSnackbar(
         message: String,
         onAbort: () -> Unit,
     ) {
+        activeActionSnackbar?.dismiss()
         val snackbar = Snackbar.make(
             this@ListCredentialsActivity.getRootView(),
             message,
             300_000,
         )
-            .setAction("Abort") {
+            .setAction(R.string.abort) {
                 onAbort()
             }
             .setTextMaxLines(7)
@@ -1390,8 +1412,16 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                 override fun onShown(bar: Snackbar) {
                     this@ListCredentialsActivity.getRootView().updatePadding(bottom = bar.view.measuredHeight)
                 }
+
+                override fun onDismissed(bar: Snackbar, event: Int) {
+                    if (activeActionSnackbar === bar) {
+                        activeActionSnackbar = null
+                        this@ListCredentialsActivity.getRootView().updatePadding(bottom = 0)
+                    }
+                }
             })
 
+        activeActionSnackbar = snackbar
         snackbar.show()
     }
 
@@ -1913,8 +1943,11 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
     override fun onBackPressed() {
         if (rootView.isDrawerOpen(GravityCompat.START)) {
             rootView.closeDrawer(GravityCompat.START)
-        }
-        else {
+        } else if (shouldPushBackAutoFill()) {
+            abortAutofill()
+        } else if (isInPasskeyCreateMode() || isInPasskeyAuthMode()) {
+            abortPasskey()
+        } else {
             super.onBackPressed()
         }
     }

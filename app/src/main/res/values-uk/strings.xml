@@ -1093,6 +1093,9 @@
     <string name="pref_passkey_direct_selection_summary">Якщо увімкнено, відповідні облікові записи Passkey відображатимуться прямо в системному виборі облікових даних Android. Вимкніть, щоб вибирати обліковий запис усередині ANOTHERpass.</string>
     <string name="action_select_passkey_title">Вибрати Passkey в ANOTHERpass</string>
     <string name="passkey_auth_select_credential">Виберіть обліковий запис для %1$s, щоб увійти за допомогою Passkey</string>
+    <string name="autofill_select_credential_for">Виберіть обліковий запис для %1$s або створіть новий</string>
+    <string name="autofill_select_credential">Виберіть обліковий запис для автозаповнення або створіть новий</string>
+    <string name="abort">Перервати</string>
     <string name="passkey_auth_no_matching_credential">Не знайдено відповідного Passkey для %1$s</string>
     <string name="configure_passkey">Налаштувати Passkey</string>
     <string name="passkey_config_explanation">Тут ви можете переглянути деталі Passkey. Також можна переглянути відкритий та закритий ключі — поводьтеся з ними так само обережно, як із паролем.</string>

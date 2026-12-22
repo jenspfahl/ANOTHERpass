@@ -1093,6 +1093,9 @@
     <string name="pref_passkey_direct_selection_summary">Если включено, подходящие аккаунты с ключами доступа отображаются прямо в системном окне выбора Android. Отключите, чтобы выбирать учётную запись внутри ANOTHERpass.</string>
     <string name="action_select_passkey_title">Выбрать ключ доступа в ANOTHERpass</string>
     <string name="passkey_auth_select_credential">Выберите учётную запись для %1$s, чтобы войти с ключом доступа</string>
+    <string name="autofill_select_credential_for">Выберите учётную запись для %1$s или создайте новую</string>
+    <string name="autofill_select_credential">Выберите учётную запись для автозаполнения или создайте новую</string>
+    <string name="abort">Прервать</string>
     <string name="passkey_auth_no_matching_credential">Подходящий ключ доступа для %1$s не найден</string>
     <string name="configure_passkey">Настроить ключ доступа (Passkey)</string>
     <string name="passkey_config_explanation">Здесь можно просмотреть сведения о ключе доступа. Также можно увидеть открытый и закрытый ключи — относитесь к ним как к паролю.</string>

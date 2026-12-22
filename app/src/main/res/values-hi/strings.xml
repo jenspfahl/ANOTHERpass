@@ -1093,6 +1093,9 @@
     <string name="pref_passkey_direct_selection_summary">सक्षम होने पर, मिलान करने वाले पासकी खाते सीधे Android के क्रेडेंशियल चयनकर्ता में दिखाए जाते हैं। इसके बजाय ANOTHERpass के अंदर क्रेडेंशियल चुनने के लिए इसे बंद करें।</string>
     <string name="action_select_passkey_title">ANOTHERpass में पासकी चुनें</string>
     <string name="passkey_auth_select_credential">पासकी से साइन इन करने के लिए %1$s का क्रेडेंशियल चुनें</string>
+    <string name="autofill_select_credential_for">%1$s के लिए क्रेडेंशियल चुनें या नया बनाएँ</string>
+    <string name="autofill_select_credential">ऑटोफ़िल के लिए क्रेडेंशियल चुनें या नया बनाएँ</string>
+    <string name="abort">रद्द करें</string>
     <string name="passkey_auth_no_matching_credential">%1$s के लिए कोई मिलान करने वाली पासकी नहीं मिली</string>
     <string name="configure_passkey">पासकी कॉन्फ़िगर करें</string>
     <string name="passkey_config_explanation">यहाँ आप पासकी का विवरण देख सकते हैं। आप पब्लिक और प्राइवेट कुंजियाँ भी देख सकते हैं — इन्हें पासवर्ड की तरह सुरक्षित रखें।</string>

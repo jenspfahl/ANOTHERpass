@@ -1100,6 +1100,9 @@
     <string name="pref_passkey_direct_selection_summary">If enabled, matching passkey accounts are shown directly in Android\'s credential selector. Turn off to select the credential inside ANOTHERpass instead.</string>
     <string name="action_select_passkey_title">Select passkey in ANOTHERpass</string>
     <string name="passkey_auth_select_credential">Select the credential for %1$s to sign in with passkey</string>
+    <string name="autofill_select_credential_for">Select a credential for %1$s or create a new one</string>
+    <string name="autofill_select_credential">Select a credential for Autofill or create a new one</string>
+    <string name="abort">Abort</string>
     <string name="passkey_auth_no_matching_credential">No matching passkey found for %1$s</string>
     <string name="configure_passkey">Configure Passkey</string>
     <string name="passkey_config_explanation">Here you can inspect the passkey details. You can also view the public and private keys — treat them like a password.</string>

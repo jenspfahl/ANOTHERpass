@@ -1093,6 +1093,9 @@
     <string name="pref_passkey_direct_selection_summary">Se ativado, as contas com passkey correspondentes são mostradas diretamente no seletor de credenciais do Android. Desative para selecionar a credencial dentro do ANOTHERpass.</string>
     <string name="action_select_passkey_title">Selecionar passkey no ANOTHERpass</string>
     <string name="passkey_auth_select_credential">Selecione a credencial para %1$s entrar com passkey</string>
+    <string name="autofill_select_credential_for">Selecione uma credencial para %1$s ou crie uma nova</string>
+    <string name="autofill_select_credential">Selecione uma credencial para preenchimento automático ou crie uma nova</string>
+    <string name="abort">Abortar</string>
     <string name="passkey_auth_no_matching_credential">Nenhuma passkey correspondente encontrada para %1$s</string>
     <string name="configure_passkey">Configurar Passkey</string>
     <string name="passkey_config_explanation">Aqui você pode inspecionar os detalhes da passkey. Também pode visualizar as chaves pública e privada — trate-as como uma senha.</string>

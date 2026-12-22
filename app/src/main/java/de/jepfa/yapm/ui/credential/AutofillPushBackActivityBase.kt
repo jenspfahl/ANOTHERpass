@@ -9,6 +9,7 @@ import android.view.autofill.AutofillManager.EXTRA_AUTHENTICATION_RESULT
 import android.view.inputmethod.InlineSuggestionsRequest
 import de.jepfa.yapm.model.encrypted.EncCredential
 import de.jepfa.yapm.model.secret.Key
+import de.jepfa.yapm.model.session.Session
 import de.jepfa.yapm.service.autofill.AutofillCredentialHolder
 import de.jepfa.yapm.service.autofill.ResponseFiller
 import de.jepfa.yapm.ui.SecureActivity
@@ -20,14 +21,24 @@ abstract class AutofillPushBackActivityBase : SecureActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AutofillCredentialHolder.clear()
-        if (ResponseFiller.isAutofillSupported()) {
-            assistStructure = intent.getParcelableExtra(AutofillManager.EXTRA_ASSIST_STRUCTURE)
-        }
-        if (ResponseFiller.isInlinePresentationSupported()) {
-            inlineSuggestionsRequest = intent.getParcelableExtra(AutofillManager.EXTRA_INLINE_SUGGESTIONS_REQUEST)
-        }
+        extractAutofillExtras(intent)
         super.onCreate(savedInstanceState)
 
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        extractAutofillExtras(intent)
+    }
+
+    private fun extractAutofillExtras(intent: Intent?) {
+        if (intent == null) return
+        if (ResponseFiller.isAutofillSupported() && intent.hasExtra(AutofillManager.EXTRA_ASSIST_STRUCTURE)) {
+            assistStructure = intent.getParcelableExtra(AutofillManager.EXTRA_ASSIST_STRUCTURE)
+        }
+        if (ResponseFiller.isInlinePresentationSupported() && intent.hasExtra(AutofillManager.EXTRA_INLINE_SUGGESTIONS_REQUEST)) {
+            inlineSuggestionsRequest = intent.getParcelableExtra(AutofillManager.EXTRA_INLINE_SUGGESTIONS_REQUEST)
+        }
     }
 
     fun shouldPushBackAutoFill() : Boolean {
@@ -37,6 +48,15 @@ abstract class AutofillPushBackActivityBase : SecureActivity() {
     fun pushBackAutofill(credential: EncCredential, deobfuscationKey: Key?) {
         AutofillCredentialHolder.update(credential, deobfuscationKey)
         pushBackAutofill()
+    }
+
+    fun abortAutofill() {
+        assistStructure = null
+        inlineSuggestionsRequest = null
+        AutofillCredentialHolder.clear()
+        Session.lock()
+        setResult(RESULT_CANCELED)
+        finish()
     }
 
     fun pushBackAutofill(ignoreCurrentApp: Boolean = false, allowCreateAuthentication: Boolean = false) {
