@@ -19,14 +19,14 @@ object BiometricUtils {
 
     fun hasBiometricsEnrolled(context: Context): Boolean {
         val bm = BiometricManager.from(context)
-        val canAuthenticate = bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+        val canAuthenticate = bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
         return canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS
     }
 
     // supported but not enrolled
     fun isBiometricsSupported(context: Context): Boolean {
         val bm = BiometricManager.from(context)
-        val canAuthenticate = bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+        val canAuthenticate = bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)
         return canAuthenticate == BiometricManager.BIOMETRIC_SUCCESS || canAuthenticate == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
     }
 

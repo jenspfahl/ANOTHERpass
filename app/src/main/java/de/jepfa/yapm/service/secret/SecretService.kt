@@ -578,10 +578,16 @@ object SecretService {
 
             if (androidKey.requireUserAuth && BiometricUtils.isBiometricsAvailable(context)) {
                 val deviceRequiresUserAuth = isDeviceSecure(context)
-                spec
-                    .setUserAuthenticationRequired(deviceRequiresUserAuth)
-                    .setInvalidatedByBiometricEnrollment(true)
-
+                if (deviceRequiresUserAuth) {
+                    spec
+                        // Avoid Android 12+ Keystore2 UserNotAuthenticatedException on per-use biometric keys
+                        .setUnlockedDeviceRequired(false)
+                        .setUserAuthenticationRequired(true)
+                        .setInvalidatedByBiometricEnrollment(true)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        spec.setUserAuthenticationParameters(0, KeyProperties.AUTH_BIOMETRIC_STRONG)
+                    }
+                }
             }
         }
 
