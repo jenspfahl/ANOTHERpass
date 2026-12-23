@@ -35,8 +35,8 @@ import org.json.JSONObject
 
 class AddWebExtensionActivity : ReadQrCodeOrNfcActivityBase(), HttpServer.HttpCallback {
 
-    private var currentLockTimeout: Int = 0
-    private var currentLogoutTimeout: Int = 0
+    private var currentLockTimeout: Int? = null
+    private var currentLogoutTimeout: Int? = null
     private lateinit var progressBar: ProgressBar
     private var webExtension: EncWebExtension? = null
     private var webClientId: String? = null
@@ -51,16 +51,16 @@ class AddWebExtensionActivity : ReadQrCodeOrNfcActivityBase(), HttpServer.HttpCa
         onlyQrCodeScan = true
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        currentLockTimeout = PreferenceService.getAsInt(PreferenceService.PREF_LOCK_TIMEOUT, this)
-        currentLogoutTimeout = PreferenceService.getAsInt(PreferenceService.PREF_LOGOUT_TIMEOUT, this)
+    override fun onLayoutCreated(savedInstanceState: Bundle?) {
+        val lockTimeout = PreferenceService.getAsInt(PreferenceService.PREF_LOCK_TIMEOUT, this)
+        val logoutTimeout = PreferenceService.getAsInt(PreferenceService.PREF_LOGOUT_TIMEOUT, this)
+        currentLockTimeout = lockTimeout
+        currentLogoutTimeout = logoutTimeout
 
         // give the user at max 15 minutes to hassle with the extension
         Session.setTimeouts(
-            currentLockTimeout.coerceAtLeast(15),
-            currentLogoutTimeout.coerceAtLeast(15),
+            lockTimeout.coerceAtLeast(15),
+            logoutTimeout.coerceAtLeast(15),
         )
 
         val explanationTextView = findViewById<TextView>(R.id.add_web_extension_intro)
@@ -185,11 +185,17 @@ class AddWebExtensionActivity : ReadQrCodeOrNfcActivityBase(), HttpServer.HttpCa
     }
 
     override fun onDestroy() {
-        HttpServer.linkHttpCallback = null
-        Session.setTimeouts(
-            currentLockTimeout,
-            currentLogoutTimeout,
-        )
+        if (HttpServer.linkHttpCallback === this) {
+            HttpServer.linkHttpCallback = null
+        }
+        val lockTimeout = currentLockTimeout
+        val logoutTimeout = currentLogoutTimeout
+        if (lockTimeout != null && logoutTimeout != null) {
+            Session.setTimeouts(
+                lockTimeout,
+                logoutTimeout,
+            )
+        }
         super.onDestroy()
     }
 

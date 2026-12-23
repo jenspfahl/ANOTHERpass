@@ -27,7 +27,7 @@ abstract class ReadQrCodeOrNfcActivityBase : NfcBaseActivity() {
         enableBack = true
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    final override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         if (Session.isDenied()) {
@@ -55,7 +55,14 @@ abstract class ReadQrCodeOrNfcActivityBase : NfcBaseActivity() {
             }
         }
 
+        onLayoutCreated(savedInstanceState)
     }
+
+    /**
+     * Called after [setContentView] when the session is active. Subclasses should initialize
+     * their views here instead of overriding [onCreate].
+     */
+    protected open fun onLayoutCreated(savedInstanceState: Bundle?) {}
 
     open fun isAllowedToScanQrCode(): Boolean = true
 

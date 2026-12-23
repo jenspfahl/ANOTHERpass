@@ -37,11 +37,8 @@ class VerifyActivity : ReadQrCodeOrNfcActivityBase() {
     }
 
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
+    override fun onLayoutCreated(savedInstanceState: Bundle?) {
         verifyResultText = findViewById(R.id.verify_status_text_result)
-
     }
 
     override fun getLayoutId(): Int = R.layout.activity_verify

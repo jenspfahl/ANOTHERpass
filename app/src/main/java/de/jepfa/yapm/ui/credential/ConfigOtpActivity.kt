@@ -66,8 +66,7 @@ class ConfigOtpActivity : ReadQrCodeOrNfcActivityBase() {
 
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+    override fun onLayoutCreated(savedInstanceState: Bundle?) {
 
         otpViewer = OtpViewer(createEmptyOtpConfig(), this, hotpCounterChanged = {
             counterOrPeriodEditText.setText(otpViewer.otpConfig?.counter.toString())
@@ -242,8 +241,10 @@ class ConfigOtpActivity : ReadQrCodeOrNfcActivityBase() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        otpViewer.otpConfig?.let {
-            outState.putString("OTP", it.toString())
+        if (::otpViewer.isInitialized) {
+            otpViewer.otpConfig?.let {
+                outState.putString("OTP", it.toString())
+            }
         }
     }
 
@@ -251,7 +252,9 @@ class ConfigOtpActivity : ReadQrCodeOrNfcActivityBase() {
 
     override fun onDestroy() {
         super.onDestroy()
-        otpViewer.stop()
+        if (::otpViewer.isInitialized) {
+            otpViewer.stop()
+        }
     }
 
     private fun updateOtpAuthTextView() {
