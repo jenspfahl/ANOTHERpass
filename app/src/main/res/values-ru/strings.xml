@@ -534,8 +534,8 @@
     <string name="reminder_duration_title">Как долго показывать напоминание</string>
     <string name="pref_auth_smp_with_biometric_title">Защищать сохранённый мастер-пароль биометрией</string>
     <string name="pref_auth_smp_with_biometric_summary">Настоятельно рекомендуется защитить сохранённый мастер-пароль, например отпечатком пальца, чтобы снизить риск его кражи вредоносным ПО. (Только если устройство поддерживает это.) Примечание: изменение этого параметра не влияет на уже сохранённый мастер-пароль — чтобы настройка вступила в силу, удалите его и сохраните заново.</string>
-    <string name="pref_lock_after_external_interaction_title">Блокировать хранилище после внешнего запроса</string>
-    <string name="pref_lock_after_external_interaction_summary">Автоматически блокировать хранилище (с небольшой задержкой для завершения авторезервирования) после выполнения запроса автозаполнения, Passkey или расширения браузера. Включение также останавливает сервер расширения после каждого запроса.</string>
+    <string name="pref_lock_after_external_interaction_title">Блокировать после автозаполнения и Passkey</string>
+    <string name="pref_lock_after_external_interaction_summary">Автоматически блокировать хранилище после завершения или отмены автозаполнения или входа по Passkey (при сохранении — с небольшой задержкой для завершения авторезервирования).</string>
     <string name="auth_to_decrypt_emp_omit">Сканировать мастер-пароль</string>
     <string name="whats_new">Что нового</string>
     <string name="whats_new_subtext">Помимо различных исправлений и улучшений, появились следующие основные функции:</string>

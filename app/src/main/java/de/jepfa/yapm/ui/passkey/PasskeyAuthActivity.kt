@@ -165,6 +165,7 @@ class PasskeyAuthActivity : SecureActivity() {
             resultIntent,
             GetCredentialUnknownException(message),
         )
+        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext, immediate = true)
         setResult(RESULT_OK, resultIntent)
         finish()
     }

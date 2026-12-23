@@ -1,7 +1,9 @@
-* Add Passkey support
-* Improve the whole UI theme
-* Support customizable password lengths (settings)
-* Import credential overwrites from vault imports
-* Minimal supported Android changed from Android 7 to Android 8
-* New supported languages
-* Bugfixes
+* Add Passkey support (incl. QR/NFC export & import)
+* Auto-lock vault after Autofill or Passkey use
+* Abort option for Autofill requests
+* Customizable password length sliders
+* Show field differences on credential import overwrites
+* Encrypted extension backup download & server rate limiting
+* UI theme polish & improved dark/light switching
+* Minimum Android raised from 7 to 8
+* New supported languages & bugfixes

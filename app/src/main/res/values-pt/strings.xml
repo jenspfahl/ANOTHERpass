@@ -534,8 +534,8 @@
     <string name="reminder_duration_title">Por quanto tempo mostrar um lembrete</string>
     <string name="pref_auth_smp_with_biometric_title">Autorizar senha mestra armazenada com biometria</string>
     <string name="pref_auth_smp_with_biometric_summary">É altamente recomendável proteger a senha mestra armazenada com, por exemplo, uma impressão digital para reduzir o risco de roubo por malware. (Somente se o seu dispositivo suportar.) Observação: uma senha mestra já armazenada não é alterada ao mudar esta configuração agora. Você deve removê-la e configurá-la novamente para que a configuração tenha efeito.</string>
-    <string name="pref_lock_after_external_interaction_title">Bloquear cofre após interação externa</string>
-    <string name="pref_lock_after_external_interaction_summary">Bloqueia automaticamente o cofre (com um pequeno atraso para permitir que o backup automático seja concluído) assim que uma solicitação de preenchimento automático, passkey ou extensão do navegador for concluída. Ativar isso também interrompe o servidor da extensão após cada solicitação.</string>
+    <string name="pref_lock_after_external_interaction_title">Bloquear cofre após preenchimento ou passkey</string>
+    <string name="pref_lock_after_external_interaction_summary">Bloqueia automaticamente o cofre quando uma interação de preenchimento automático ou passkey for concluída ou abortada (com um pequeno atraso ao salvar para concluir o backup automático).</string>
     <string name="auth_to_decrypt_emp_omit">Escanear Senha Mestra</string>
     <string name="whats_new">Novidades</string>
     <string name="whats_new_subtext">Além de várias correções de erros e melhorias, estes novos recursos principais foram adicionados:</string>

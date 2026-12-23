@@ -538,8 +538,8 @@
     <string name="reminder_duration_title">How long to show a reminder</string>
     <string name="pref_auth_smp_with_biometric_title">Authorize stored master password with biometric</string>
     <string name="pref_auth_smp_with_biometric_summary">It is highly recommended to protect stored master password with e.g. a fingerprint to mitigate the risk of getting it stolen by compromised malware. (Only if your device supports it.) Note: An already stored master password is not touched by changing this setting now. You have to remove it and set it again for this setting to take effect.</string>
-    <string name="pref_lock_after_external_interaction_title">Lock vault after external interaction</string>
-    <string name="pref_lock_after_external_interaction_summary">Automatically lock the vault (with a short delay to allow Auto-Backup to finish) once an Autofill, Passkey, or Browser Extension request has been fulfilled. Enabling this also stops a running Browser Extension server after each request.</string>
+    <string name="pref_lock_after_external_interaction_title">Lock vault after Autofill or Passkey</string>
+    <string name="pref_lock_after_external_interaction_summary">Automatically lock the vault once an Autofill or Passkey interaction is completed or aborted (with a short delay on save so Auto-Backup can finish).</string>
     <string name="auth_to_decrypt_emp_omit">Scan Master Password</string>
     <string name="whats_new">What\'s new</string>
     <string name="whats_new_subtext">Besides several bugfixes and improvements these fresh main features are new:</string>

@@ -1389,7 +1389,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
     private fun abortPasskey() {
         pendingPasskeyCreation = null
         pendingPasskeyAuth = null
-        Session.lock()
+        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext, immediate = true)
         setResult(RESULT_CANCELED)
         finish()
     }

@@ -23,9 +23,13 @@ object LockVaultUseCase: BasicUseCase<SecureActivity>() {
         return true
     }
 
-    fun lockAfterExternalInteractionIfEnabled(context: Context) {
+    fun lockAfterExternalInteractionIfEnabled(context: Context, immediate: Boolean = false) {
         val appContext = context.applicationContext
-        if (!PreferenceService.getAsBool(PreferenceService.PREF_LOCK_AFTER_EXTERNAL_INTERACTION, false, appContext)) {
+        if (!PreferenceService.getAsBool(PreferenceService.PREF_LOCK_AFTER_EXTERNAL_INTERACTION, true, appContext)) {
+            return
+        }
+        if (immediate) {
+            Session.lock()
             return
         }
         Session.scheduleDelayedLock(

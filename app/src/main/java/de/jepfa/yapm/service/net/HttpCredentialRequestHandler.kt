@@ -26,7 +26,6 @@ import de.jepfa.yapm.service.net.HttpServer.toErrorResponse
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.SecureActivity
 import de.jepfa.yapm.ui.ServerRequestBottomSheet
-import de.jepfa.yapm.usecase.vault.LockVaultUseCase
 import de.jepfa.yapm.usecase.vault.ShareVaultUseCase
 import de.jepfa.yapm.util.ensureHttp
 import de.jepfa.yapm.util.extractDomain
@@ -856,7 +855,6 @@ object HttpCredentialRequestHandler {
             toastText(requestFlows.getLifeCycleActivity(),
                 requestFlows.getLifeCycleActivity().getString(R.string.credential_posted, name))
         }
-        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(requestFlows.getLifeCycleActivity())
 
         return Pair(HttpStatusCode.OK, response)
     }
@@ -896,7 +894,6 @@ object HttpCredentialRequestHandler {
             toastText(requestFlows.getLifeCycleActivity(),
                 requestFlows.getLifeCycleActivity().getString(R.string.selected_credentials_posted))
         }
-        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(requestFlows.getLifeCycleActivity())
 
         return Pair(HttpStatusCode.OK, response)
     }
@@ -932,7 +929,6 @@ object HttpCredentialRequestHandler {
             serverSnackbar?.dismiss()
             toastText(requestFlows.getLifeCycleActivity(), requestFlows.getLifeCycleActivity().getString(R.string.all_credentials_posted))
         }
-        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(requestFlows.getLifeCycleActivity())
 
         return Pair(HttpStatusCode.OK, response)
     }
@@ -980,7 +976,6 @@ object HttpCredentialRequestHandler {
             serverSnackbar?.dismiss()
             toastText(requestFlows.getLifeCycleActivity(), requestFlows.getLifeCycleActivity().getString(R.string.credentials_posted))
         }
-        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(requestFlows.getLifeCycleActivity())
 
         return Pair(HttpStatusCode.OK, response)
     }
@@ -1054,7 +1049,6 @@ object HttpCredentialRequestHandler {
             serverSnackbar?.dismiss()
             toastText(requestFlows.getLifeCycleActivity(), requestFlows.getLifeCycleActivity().getString(R.string.local_vault_unlocked))
         }
-        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(requestFlows.getLifeCycleActivity())
 
         return Pair(HttpStatusCode.OK, response)
     }

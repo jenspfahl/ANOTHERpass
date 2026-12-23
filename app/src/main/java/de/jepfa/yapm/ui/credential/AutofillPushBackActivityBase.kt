@@ -9,7 +9,6 @@ import android.view.autofill.AutofillManager.EXTRA_AUTHENTICATION_RESULT
 import android.view.inputmethod.InlineSuggestionsRequest
 import de.jepfa.yapm.model.encrypted.EncCredential
 import de.jepfa.yapm.model.secret.Key
-import de.jepfa.yapm.model.session.Session
 import de.jepfa.yapm.service.autofill.AutofillCredentialHolder
 import de.jepfa.yapm.service.autofill.ResponseFiller
 import de.jepfa.yapm.ui.SecureActivity
@@ -55,7 +54,7 @@ abstract class AutofillPushBackActivityBase : SecureActivity() {
         assistStructure = null
         inlineSuggestionsRequest = null
         AutofillCredentialHolder.clear()
-        Session.lock()
+        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext, immediate = true)
         setResult(RESULT_CANCELED)
         finish()
     }

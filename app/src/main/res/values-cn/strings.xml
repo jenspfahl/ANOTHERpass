@@ -524,8 +524,8 @@
     <string name="reminder_duration_title">显示提醒的持续时间</string>
     <string name="pref_auth_smp_with_biometric_title">使用生物识别验证存储的主密码</string>
     <string name="pref_auth_smp_with_biometric_summary">强烈建议使用例如指纹来保护存储的主密码，以降低被恶意软件窃取的风险。（仅当您的设备支持时。）注意：更改此设置现在不会影响已存储的主密码。您必须移除它并重新设置才能使此设置生效。</string>
-    <string name="pref_lock_after_external_interaction_title">外部交互后锁定保险库</string>
-    <string name="pref_lock_after_external_interaction_summary">在自动填充、通行密钥或浏览器扩展请求完成后，自动锁定保险库（会短暂延迟以确保自动备份完成）。启用此项也会在每次请求后停止运行中的浏览器扩展服务器。</string>
+    <string name="pref_lock_after_external_interaction_title">自动填充或通行密钥后锁定保险库</string>
+    <string name="pref_lock_after_external_interaction_summary">在自动填充或通行密钥交互完成或中止后自动锁定保险库（保存时会短暂延迟以确保自动备份完成）。</string>
     <string name="auth_to_decrypt_emp_omit">扫描主密码</string>
     <string name="whats_new">新功能</string>
     <string name="whats_new_subtext">除了几个错误修复和改进之外，这些主要新功能是：</string>

@@ -534,8 +534,8 @@
     <string name="reminder_duration_title">Durée d\'affichage d\'un rappel</string>
     <string name="pref_auth_smp_with_biometric_title">Autoriser le mot de passe maître stocké par biométrie</string>
     <string name="pref_auth_smp_with_biometric_summary">Il est fortement recommandé de protéger le mot de passe maître stocké, par ex. avec une empreinte digitale, afin de limiter le risque qu\'il soit volé par un logiciel malveillant. (Uniquement si votre appareil le prend en charge.) Remarque : modifier ce paramètre maintenant n\'affecte pas un mot de passe maître déjà stocké. Vous devez le supprimer et le définir à nouveau pour que ce paramètre prenne effet.</string>
-    <string name="pref_lock_after_external_interaction_title">Verrouiller le coffre après une interaction externe</string>
-    <string name="pref_lock_after_external_interaction_summary">Verrouille automatiquement le coffre-fort (avec un court délai pour laisser la sauvegarde automatique se terminer) dès qu\'une demande de saisie automatique, de clé d\'accès ou d\'extension navigateur est terminée. Cela arrête également le serveur de l\'extension après chaque requête.</string>
+    <string name="pref_lock_after_external_interaction_title">Verrouiller le coffre après saisie auto ou clé d\'accès</string>
+    <string name="pref_lock_after_external_interaction_summary">Verrouille automatiquement le coffre-fort dès qu\'une interaction de saisie automatique ou de clé d\'accès est terminée ou annulée (avec un court délai lors de l\'enregistrement pour laisser la sauvegarde automatique se terminer).</string>
     <string name="auth_to_decrypt_emp_omit">Scanner le mot de passe maître</string>
     <string name="whats_new">Nouveautés</string>
     <string name="whats_new_subtext">Outre plusieurs corrections de bugs et améliorations, voici les principales nouveautés :</string>
