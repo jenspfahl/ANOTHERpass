@@ -910,6 +910,7 @@
     <string name="credentials_posted">Identifiants envoyés</string>
     <string name="local_vault_unlocked">Coffre-fort associé déverrouillé</string>
     <string name="vault_backup_file_sent">Fichier de sauvegarde du coffre-fort envoyé</string>
+    <string name="import_credentials_file_received">Fichier d\'identifiants reçu</string>
     <string name="requested_credential_to_sync_not_found">Identifiant demandé à synchroniser introuvable.</string>
     <string name="request_denied">Requête refusée</string>
     <string name="request_denied_and_bypass_revoked">Requête refusée et autorisation automatique révoquée</string>
@@ -928,6 +929,8 @@
     <string name="request_user_action_create_by_website">Créez un nouvel identifiant pour \'%1$s\' afin de répondre à la requête.</string>
     <string name="request_detail_download_vault_backup">souhaite télécharger le fichier de sauvegarde du coffre-fort.</string>
     <string name="request_user_action_download_vault_backup">Renvoi du fichier de sauvegarde du coffre-fort …</string>
+    <string name="request_detail_import_credentials_file">souhaite importer des identifiants depuis le fichier \'%1$s\' (%2$s).</string>
+    <string name="request_user_action_import_credentials_file">Réception du fichier d\'identifiants \'%1$s\' …</string>
     <string name="request_detail_client_key">souhaite déverrouiller le coffre-fort associé.</string>
     <string name="request_user_action_client_key">Déverrouillage du coffre-fort associé …</string>
     <string name="request_detail_fetch_any">souhaite demander n\'importe quel identifiant. Veuillez en sélectionner un.</string>

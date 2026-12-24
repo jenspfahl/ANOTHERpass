@@ -8,12 +8,12 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class PendingDownloadStoreTest {
+class PendingFileTransferStoreTest {
 
     @Test
     fun testSingleUseConsumeAndMismatchPreservesValidEntry() {
         var now = 1_000L
-        val store = PendingDownloadStore(ttlMillis = 60_000L, clock = { now })
+        val store = PendingFileTransferStore(ttlMillis = 60_000L, clock = { now })
 
         val secret = Key(byteArrayOf(1, 2, 3, 4))
         store.register("ABC-DEF_token1", secret)
@@ -24,7 +24,7 @@ class PendingDownloadStoreTest {
 
         val consumed = store.consume("ABC-DEF_token1")
         assertNotNull(consumed)
-        assertEquals("ABC-DEF_token1", consumed!!.downloadKey)
+        assertEquals("ABC-DEF_token1", consumed!!.transferKey)
         assertNotNull(consumed.secretKey)
         assertArrayEquals(byteArrayOf(1, 2, 3, 4), consumed.secretKey!!.data)
         consumed.secretKey!!.clear()
@@ -36,7 +36,7 @@ class PendingDownloadStoreTest {
     @Test
     fun testExpiredEntryReturnsNullAndWipesSecret() {
         var now = 10_000L
-        val store = PendingDownloadStore(ttlMillis = 5_000L, clock = { now })
+        val store = PendingFileTransferStore(ttlMillis = 5_000L, clock = { now })
 
         store.register("ABC-DEF_token2", Key(byteArrayOf(9, 8, 7)))
         now += 5_001L
@@ -46,7 +46,7 @@ class PendingDownloadStoreTest {
 
     @Test
     fun testReRegisterAndClearWipePreviousSecretBytes() {
-        val store = PendingDownloadStore()
+        val store = PendingFileTransferStore()
         store.register("ABC-DEF_first", Key(byteArrayOf(5, 6, 7, 8)))
         store.register("ABC-DEF_second", null)
 

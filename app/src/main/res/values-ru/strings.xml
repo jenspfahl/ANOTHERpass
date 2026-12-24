@@ -910,6 +910,7 @@
     <string name="credentials_posted">Учётные записи отправлены</string>
     <string name="local_vault_unlocked">Связанное хранилище разблокировано</string>
     <string name="vault_backup_file_sent">Файл резервной копии хранилища отправлен</string>
+    <string name="import_credentials_file_received">Файл учётных данных получен</string>
     <string name="requested_credential_to_sync_not_found">Запрошенная для синхронизации учётная запись не найдена.</string>
     <string name="request_denied">Запрос отклонён</string>
     <string name="request_denied_and_bypass_revoked">Запрос отклонён, а автоподтверждение отозвано</string>
@@ -928,6 +929,8 @@
     <string name="request_user_action_create_by_website">Создайте новую учётную запись для \'%1$s\', чтобы выполнить запрос.</string>
     <string name="request_detail_download_vault_backup">хочет загрузить файл резервной копии хранилища.</string>
     <string name="request_user_action_download_vault_backup">Отправка файла резервной копии хранилища …</string>
+    <string name="request_detail_import_credentials_file">хочет импортировать учётные данные из файла \'%1$s\' (%2$s).</string>
+    <string name="request_user_action_import_credentials_file">Получение файла учётных данных \'%1$s\' …</string>
     <string name="request_detail_client_key">хочет разблокировать связанное хранилище.</string>
     <string name="request_user_action_client_key">Разблокировка связанного хранилища …</string>
     <string name="request_detail_fetch_any">хочет запросить любую учётную запись. Пожалуйста, выберите одну.</string>

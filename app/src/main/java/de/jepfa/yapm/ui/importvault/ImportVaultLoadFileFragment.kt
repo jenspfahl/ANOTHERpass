@@ -11,9 +11,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import androidx.core.net.toUri
 import androidx.navigation.fragment.findNavController
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.encrypted.CipherAlgorithm
+import de.jepfa.yapm.model.session.Session
+import de.jepfa.yapm.service.io.TempFileService
 import de.jepfa.yapm.service.secret.SaltService
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.BaseFragment
@@ -23,6 +26,7 @@ import de.jepfa.yapm.util.DebugInfo
 import de.jepfa.yapm.util.FileUtil
 import de.jepfa.yapm.util.PermissionChecker
 import de.jepfa.yapm.util.toastText
+import java.io.File
 
 class ImportVaultLoadFileFragment : BaseFragment() {
 
@@ -62,6 +66,19 @@ class ImportVaultLoadFileFragment : BaseFragment() {
                 startActivityForResult(chooserIntent, importVaultFile)
             }
         }
+
+        val incomingFilePath = importVaultActivity.intent.getStringExtra(ImportVaultActivity.EXTRA_IMPORT_FILE_PATH)
+        if (!incomingFilePath.isNullOrBlank() && !Session.isDenied()) {
+            importVaultActivity.intent.removeExtra(ImportVaultActivity.EXTRA_IMPORT_FILE_PATH)
+            importVaultActivity.intent.removeExtra(ImportVaultActivity.EXTRA_IMPORT_FILE_NAME)
+            val file = File(incomingFilePath)
+            if (TempFileService.isOwnedTempFile(importVaultActivity, file) && file.exists()) {
+                importVaultActivity.uploadedTempFilePath = file.absolutePath
+                handleSelectedVaultFile(importVaultActivity, file.toUri())
+            } else {
+                toastText(importVaultActivity, R.string.toast_import_vault_failure)
+            }
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -69,49 +86,58 @@ class ImportVaultLoadFileFragment : BaseFragment() {
         val importVaultActivity = getImportVaultActivity()
 
         if (resultCode == RESULT_OK && requestCode == importVaultFile) {
-            data?.let {
-                val selectedFile = data.data
+            val selectedFile = data?.data
+            if (selectedFile != null && FileUtil.isExternalStorageReadable()) {
+                handleSelectedVaultFile(importVaultActivity, selectedFile)
+            } else {
+                validateAndProceedWithParsedVault(importVaultActivity)
+            }
+        }
+    }
 
-                if (selectedFile != null && FileUtil.isExternalStorageReadable()) {
-                    try {
-                        val baseActivity = getBaseActivity() ?: return
-                        val content = FileUtil.readFile(baseActivity, selectedFile)
-                        if (content != null) {
-                            getImportVaultActivity().parsedVault = ImportVaultUseCase.parseVaultFileContent(
-                                content, importVaultActivity, handleBlob = true)
-                        }
-                    } catch (e: Exception) {
-                        DebugInfo.logException("RESTORE", "cannot import file $selectedFile", e)
-                    }
-                }
+    private fun handleSelectedVaultFile(
+        importVaultActivity: ImportVaultActivity,
+        selectedFile: android.net.Uri,
+    ) {
+        importVaultActivity.parsedVault = null
+        try {
+            val content = FileUtil.readFile(importVaultActivity, selectedFile)
+            if (content != null) {
+                importVaultActivity.parsedVault = ImportVaultUseCase.parseVaultFileContent(
+                    content, importVaultActivity, handleBlob = true)
             }
+        } catch (e: Exception) {
+            DebugInfo.logException("RESTORE", "cannot import file $selectedFile", e)
+        }
+        validateAndProceedWithParsedVault(importVaultActivity)
+    }
 
-            val parsedVault = importVaultActivity.parsedVault
-            if (parsedVault == null) {
-                toastText(activity, R.string.toast_import_vault_failure)
-            }
-            else if ((parsedVault.appVersionCode ?: 0) > DebugInfo.getVersionCode(importVaultActivity)) {
-                toastText(activity, R.string.toast_import_vault_from_future_app_version)
-            }
-            else if (importVaultActivity.isOverrideMode() && parsedVault.vaultId != null && !sameVaultId(parsedVault.vaultId, importVaultActivity)) {
-                toastText(activity, R.string.toast_import_vault_failure_no_vault_match)
-            }
-            else if(parsedVault.cipherAlgorithm != null && !cipherVersionSupported(parsedVault.cipherAlgorithm)) {
-                toastText(activity, R.string.toast_import_vault_failure_cipher_not_supported)
-            }
-            else if (importVaultActivity.isOverrideMode() && parsedVault.cipherAlgorithm != null && !sameCipherAlgorithm(parsedVault.cipherAlgorithm, importVaultActivity)) {
-                toastText(activity, R.string.toast_import_vault_failure_not_same_algo)
-            }
-            else if (parsedVault.content == null || parsedVault.vaultId == null || parsedVault.cipherAlgorithm == null) {
-                toastText(activity, R.string.toast_import_vault_failure)
+    private fun validateAndProceedWithParsedVault(importVaultActivity: ImportVaultActivity) {
+        val parsedVault = importVaultActivity.parsedVault
+        if (parsedVault == null) {
+            toastText(activity, R.string.toast_import_vault_failure)
+        }
+        else if ((parsedVault.appVersionCode ?: 0) > DebugInfo.getVersionCode(importVaultActivity)) {
+            toastText(activity, R.string.toast_import_vault_from_future_app_version)
+        }
+        else if (importVaultActivity.isOverrideMode() && parsedVault.vaultId != null && !sameVaultId(parsedVault.vaultId, importVaultActivity)) {
+            toastText(activity, R.string.toast_import_vault_failure_no_vault_match)
+        }
+        else if (parsedVault.cipherAlgorithm != null && !cipherVersionSupported(parsedVault.cipherAlgorithm)) {
+            toastText(activity, R.string.toast_import_vault_failure_cipher_not_supported)
+        }
+        else if (importVaultActivity.isOverrideMode() && parsedVault.cipherAlgorithm != null && !sameCipherAlgorithm(parsedVault.cipherAlgorithm, importVaultActivity)) {
+            toastText(activity, R.string.toast_import_vault_failure_not_same_algo)
+        }
+        else if (parsedVault.content == null || parsedVault.vaultId == null || parsedVault.cipherAlgorithm == null) {
+            toastText(activity, R.string.toast_import_vault_failure)
+        }
+        else {
+            if (importVaultActivity.isOverrideMode()) {
+                findNavController().navigate(R.id.action_importVault_LoadFileFragment_to_ImportFileOVerrideVaultFragment)
             }
             else {
-                if (importVaultActivity.isOverrideMode()) {
-                    findNavController().navigate(R.id.action_importVault_LoadFileFragment_to_ImportFileOVerrideVaultFragment)
-                }
-                else {
-                    findNavController().navigate(R.id.action_importVault_LoadFileFragment_to_ImportFileFragment)
-                }
+                findNavController().navigate(R.id.action_importVault_LoadFileFragment_to_ImportFileFragment)
             }
         }
     }

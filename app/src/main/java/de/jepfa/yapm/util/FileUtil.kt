@@ -21,7 +21,7 @@ import java.io.*
  */
 object FileUtil {
 
-    private const val MAX_FILE_SIZE_MB = 1024 * 1024 * 50
+    const val MAX_FILE_SIZE_MB = 1024 * 1024 * 50
 
 
     /** Checks if external storage is available for read and write  */

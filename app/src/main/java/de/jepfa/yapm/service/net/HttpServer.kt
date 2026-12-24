@@ -1,6 +1,7 @@
 package de.jepfa.yapm.service.net
 
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -22,6 +23,8 @@ import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.service.io.TempFileService
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.SecureActivity
+import de.jepfa.yapm.ui.importcredentials.ImportCredentialsActivity
+import de.jepfa.yapm.ui.importvault.ImportVaultActivity
 import de.jepfa.yapm.util.*
 import io.ktor.http.*
 import io.ktor.server.engine.*
@@ -46,10 +49,12 @@ object HttpServer {
 
     const val NO_IP_ADDRESS_AVAILABLE = "0.0.0.0"
     const val DEFAULT_HTTP_SERVER_PORT = 8787
+    const val MAX_UPLOAD_PAYLOAD_CHARS = FileUtil.MAX_FILE_SIZE_MB * 2
     val SERVER_LOG_PREFIX = Constants.LOG_PREFIX + "HttpServer"
 
     private val REGEX_WEB_CLIENT_ID = Regex("[A-Z]{3}-[A-Z]{3}")
-    private val pendingDownloadStore = PendingDownloadStore()
+    private val pendingDownloadStore = PendingFileTransferStore()
+    private val pendingUploadStore = PendingFileTransferStore()
 
     enum class Action {LINKING, REQUEST_CREDENTIAL}
 
@@ -129,6 +134,25 @@ object HttpServer {
                         call.response.header(
                             "Access-Control-Allow-Headers",
                             "X-WebClientId,Content-Type"
+                        )
+
+                        call.respond(
+                            status = HttpStatusCode.OK,
+                            message = ""
+                        )
+                    }
+                    options("/{uploadKey}") {
+                        call.response.header(
+                            "Access-Control-Allow-Origin",
+                            "*"
+                        )
+                        call.response.header(
+                            "Access-Control-Allow-Headers",
+                            "X-WebClientId,Content-Type"
+                        )
+                        call.response.header(
+                            "Access-Control-Allow-Methods",
+                            "GET,POST,OPTIONS"
                         )
 
                         call.respond(
@@ -251,6 +275,181 @@ object HttpServer {
                                 HttpStatusCode.BadRequest,
                                 "Missing download key"
                             )
+                        }
+                    }
+                    post("/{uploadKey}") {
+                        call.response.header(
+                            "Access-Control-Allow-Origin",
+                            "*"
+                        )
+
+                        if (Session.isDenied()) {
+                            respondError(
+                                null,
+                                HttpStatusCode.Unauthorized,
+                                "no active session",
+                            )
+                            shutdownAllAsync()
+                            return@post
+                        }
+
+                        if (respondIfThrottled(null)) {
+                            return@post
+                        }
+
+                        val activeActivity = currentActivity?.get()
+                        val lockCheckContext = activeActivity ?: appContext
+                        if (lockCheckContext != null && SecretService.isDeviceLocked(lockCheckContext)) {
+                            respondError(
+                                null,
+                                HttpStatusCode.Unauthorized,
+                                "device locked",
+                            )
+                            return@post
+                        }
+
+                        if (activeActivity == null) {
+                            respondError(
+                                null,
+                                HttpStatusCode.ServiceUnavailable,
+                                "no active activity",
+                            )
+                            return@post
+                        }
+
+                        val uploadKey = call.parameters["uploadKey"]
+                        if (uploadKey.isNullOrEmpty()) {
+                            respondError(
+                                null,
+                                HttpStatusCode.BadRequest,
+                                "Missing upload key",
+                            )
+                            return@post
+                        }
+
+                        val contentLength = call.request.headers[HttpHeaders.ContentLength]?.toLongOrNull()
+                        if (contentLength != null && contentLength > MAX_UPLOAD_PAYLOAD_CHARS) {
+                            respondError(
+                                null,
+                                HttpStatusCode.PayloadTooLarge,
+                                "Upload payload too large",
+                            )
+                            return@post
+                        }
+
+                        val pending = pendingUploadStore.consume(uploadKey)
+                        if (pending == null) {
+                            respondError(
+                                null,
+                                HttpStatusCode.NotFound,
+                                "Unknown upload key",
+                            )
+                            return@post
+                        }
+
+                        val webClientId = uploadKey.substringBefore("_")
+                        val secretKey = pending.secretKey
+                        if (secretKey == null) {
+                            respondError(
+                                webClientId,
+                                HttpStatusCode.InternalServerError,
+                                "Missing upload secret",
+                            )
+                            return@post
+                        }
+
+                        val aesHolder = SecretService.buildAesKey(secretKey, activeActivity)
+                        try {
+                            val body = call.receiveText()
+                            if (body.length > MAX_UPLOAD_PAYLOAD_CHARS) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.PayloadTooLarge,
+                                    "Upload payload too large",
+                                )
+                                return@post
+                            }
+
+                            val encrypted = Encrypted.fromEncryptedBase64StringWithCheck(body)
+                            if (encrypted == null) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "Malformed encrypted upload payload",
+                                )
+                                return@post
+                            }
+
+                            val decryptedJson = SecretService.decryptCommonString(aesHolder, encrypted)
+                            if (decryptedJson == FAILED_STRING) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "Cannot decrypt uploaded file",
+                                )
+                                return@post
+                            }
+
+                            val uploadObj = JSONObject(decryptedJson)
+                            val rawFilename = uploadObj.optString("filename")
+                            if (!TempFileService.isSupportedImportFileName(rawFilename)) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "Unsupported import file type",
+                                )
+                                return@post
+                            }
+                            val sanitizedFilename = TempFileService.sanitizeImportFileName(rawFilename)
+                            val dataBase64 = uploadObj.optString("dataBase64")
+                            val fileBytes = Base64.decode(dataBase64, Base64.DEFAULT)
+                            if (fileBytes.isEmpty() || fileBytes.size > FileUtil.MAX_FILE_SIZE_MB) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "Invalid import file size",
+                                )
+                                return@post
+                            }
+
+                            val tempFile = TempFileService.createImportTempFile(
+                                activeActivity,
+                                sanitizedFilename,
+                                fileBytes,
+                            )
+
+                            val okResponse = JSONObject().put("status", "ok")
+                            respond(webClientId, okResponse.toString(), Pair(HttpStatusCode.OK, okResponse))
+
+                            CoroutineScope(Dispatchers.Main).launch {
+                                toastText(
+                                    activeActivity,
+                                    activeActivity.getString(R.string.import_credentials_file_received),
+                                )
+                                val importIntent = if (TempFileService.isVaultBackupFileName(sanitizedFilename)) {
+                                    Intent(activeActivity, ImportVaultActivity::class.java).apply {
+                                        putExtra(ImportVaultActivity.EXTRA_MODE, ImportVaultActivity.EXTRA_MODE_OVERRIDE_IMPORT)
+                                        putExtra(ImportVaultActivity.EXTRA_IMPORT_FILE_PATH, tempFile.absolutePath)
+                                        putExtra(ImportVaultActivity.EXTRA_IMPORT_FILE_NAME, sanitizedFilename)
+                                    }
+                                } else {
+                                    Intent(activeActivity, ImportCredentialsActivity::class.java).apply {
+                                        putExtra(ImportCredentialsActivity.EXTRA_IMPORT_FILE_PATH, tempFile.absolutePath)
+                                        putExtra(ImportCredentialsActivity.EXTRA_IMPORT_FILE_NAME, sanitizedFilename)
+                                    }
+                                }
+                                activeActivity.startActivity(importIntent)
+                            }
+                        } catch (e: Exception) {
+                            DebugInfo.logException("HTTP", "Upload failed", e)
+                            respondError(
+                                webClientId,
+                                HttpStatusCode.BadRequest,
+                                "Invalid upload payload",
+                            )
+                        } finally {
+                            secretKey.clear()
+                            aesHolder.destroy()
                         }
                     }
                     post("/") {
@@ -601,6 +800,7 @@ object HttpServer {
         unregisterWifiMonitor(appContext)
         requestThrottle.clear()
         pendingDownloadStore.clear()
+        pendingUploadStore.clear()
         TempFileService.unholdVaultBackupFile()?.delete()
         isHttpServerRunning = false
 
@@ -1000,16 +1200,29 @@ object HttpServer {
         context: Context,
         withEncryption: Boolean = false,
     ): Pair<String, Key?> {
-        val key = SecretService.generateRandomKey(32, context)
-
-        val keyAsString = key.toBase64String().replace(Regex("[^a-zA-Z0-9]"), "")
-        val url = "${webClientId}_$keyAsString"
-        key.clear()
+        val url = generateTransferToken(webClientId, context)
 
         val downloadSecret = if (withEncryption) createSymmetricKey(context) else null
         pendingDownloadStore.register(url, downloadSecret)
 
         return Pair(url, downloadSecret)
+    }
+
+    fun generateAndRegisterUploadKey(
+        webClientId: String,
+        context: Context,
+    ): Pair<String, Key> {
+        val url = generateTransferToken(webClientId, context)
+        val uploadSecret = createSymmetricKey(context)
+        pendingUploadStore.register(url, uploadSecret)
+        return Pair(url, uploadSecret)
+    }
+
+    private fun generateTransferToken(webClientId: String, context: Context): String {
+        val key = SecretService.generateRandomKey(32, context)
+        val keyAsString = key.toBase64String().replace(Regex("[^a-zA-Z0-9]"), "")
+        key.clear()
+        return "${webClientId}_$keyAsString"
     }
 
 }

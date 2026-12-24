@@ -68,5 +68,57 @@ object TempFileService {
         return tempFile
     }
 
+    fun isSupportedImportFileName(fileName: String?): Boolean {
+        if (fileName.isNullOrBlank()) {
+            return false
+        }
+        val ext = File(fileName).name.substringAfterLast('.', "").lowercase()
+        return ext == "csv" || ext == "kdbx" || ext == "json"
+    }
+
+    fun isVaultBackupFileName(fileName: String?): Boolean {
+        if (fileName.isNullOrBlank()) {
+            return false
+        }
+        return File(fileName).name.substringAfterLast('.', "").lowercase() == "json"
+    }
+
+    fun sanitizeImportFileName(fileName: String?): String {
+        val baseName = fileName?.let { File(it).name } ?: ""
+        val sanitized = baseName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
+        return if (isSupportedImportFileName(sanitized)) sanitized else "import.csv"
+    }
+
+    fun createImportTempFile(context: Context, fileName: String, bytes: ByteArray): File {
+        val sharesPath = File(context.cacheDir, SHARE_FOLDER)
+        sharesPath.mkdirs()
+        val safeName = sanitizeImportFileName(fileName)
+        val ext = safeName.substringAfterLast('.', "csv").lowercase()
+        val prefix = safeName.substringBeforeLast('.', "import").ifBlank { "import" }
+        val tempFile = File.createTempFile("${prefix}_", ".$ext", sharesPath)
+        tempFile.deleteOnExit()
+        tempFile.writeBytes(bytes)
+        return tempFile
+    }
+
+    fun isOwnedTempFile(context: Context, file: File): Boolean {
+        return try {
+            val sharesRoot = File(context.cacheDir, SHARE_FOLDER).canonicalPath + File.separator
+            file.canonicalPath.startsWith(sharesRoot)
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun deleteOwnedTempFile(context: Context, filePath: String?) {
+        if (filePath.isNullOrBlank()) {
+            return
+        }
+        val file = File(filePath)
+        if (isOwnedTempFile(context, file) && file.exists()) {
+            file.delete()
+        }
+    }
+
 
 }

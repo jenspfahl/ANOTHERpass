@@ -8,25 +8,26 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.webkit.MimeTypeMap
 import android.widget.*
 import androidx.appcompat.app.AlertDialog
+import androidx.core.net.toUri
 import androidx.core.view.setPadding
 import androidx.navigation.fragment.findNavController
 import de.jepfa.yapm.R
-import de.jepfa.yapm.model.secret.Password
+import de.jepfa.yapm.model.session.Session
 import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.service.io.CsvService
 import de.jepfa.yapm.service.io.KdbxService
+import de.jepfa.yapm.service.io.TempFileService
 import de.jepfa.yapm.service.label.LabelService
 import de.jepfa.yapm.ui.AsyncWithProgressBar
 import de.jepfa.yapm.ui.BaseFragment
 import de.jepfa.yapm.ui.credential.KeepassPasswordDialog
-import de.jepfa.yapm.util.DebugInfo
 import de.jepfa.yapm.util.FileUtil
 import de.jepfa.yapm.util.FileUtil.getFileName
 import de.jepfa.yapm.util.PermissionChecker
 import de.jepfa.yapm.util.toastText
+import java.io.File
 
 class ImportCredentialsLoadFileFragment : BaseFragment() {
 
@@ -67,6 +68,20 @@ class ImportCredentialsLoadFileFragment : BaseFragment() {
 
         importCredentialsActivity.fileName?.let {
             setColumnsLink.text = getString(R.string.define_columns_of_given_csv_file, it)
+        }
+
+        val incomingFilePath = importCredentialsActivity.intent.getStringExtra(ImportCredentialsActivity.EXTRA_IMPORT_FILE_PATH)
+        val incomingFileName = importCredentialsActivity.intent.getStringExtra(ImportCredentialsActivity.EXTRA_IMPORT_FILE_NAME)
+        if (!incomingFilePath.isNullOrBlank() && !Session.isDenied()) {
+            importCredentialsActivity.intent.removeExtra(ImportCredentialsActivity.EXTRA_IMPORT_FILE_PATH)
+            importCredentialsActivity.intent.removeExtra(ImportCredentialsActivity.EXTRA_IMPORT_FILE_NAME)
+            val file = File(incomingFilePath)
+            if (TempFileService.isOwnedTempFile(importCredentialsActivity, file) && file.exists()) {
+                importCredentialsActivity.uploadedTempFilePath = file.absolutePath
+                handleSelectedFile(importCredentialsActivity, file.toUri(), incomingFileName ?: file.name)
+            } else {
+                toastText(importCredentialsActivity, R.string.cannot_read_file)
+            }
         }
 
         setColumnsLink.setOnClickListener {
@@ -217,81 +232,87 @@ class ImportCredentialsLoadFileFragment : BaseFragment() {
                 val selectedFile = data.data
 
                 if (selectedFile != null && FileUtil.isExternalStorageReadable()) {
-                    importCredentialsActivity.fileName = getFileName(importCredentialsActivity, selectedFile)
-
-                    //detect whether CSV or KDBX is selected
-                    val fileExtension = MimeTypeMap.getFileExtensionFromUrl(importCredentialsActivity.fileName)
-                    if (fileExtension.lowercase() == "kdbx") {
-
-                        setColumnsLink.visibility = View.INVISIBLE
-                        val inputStream = FileUtil.openInputStreamFromFile(importCredentialsActivity, selectedFile)
-                        if (inputStream == null) {
-                            toastText(importCredentialsActivity, R.string.cannot_read_file)
-                            return
-                        }
-
-                        LabelService.externalHolder.copyFrom(LabelService.defaultHolder)
-
-
-                        KeepassPasswordDialog.openAskForUnlockPasswordDialog(
-                            importCredentialsActivity
-                        )
-                        {
-                            password ->
-
-                            if (password != null) {
-
-
-                                AsyncWithProgressBar(importCredentialsActivity,
-                                    {
-                                        val records = KdbxService.readKdbxContent(
-                                            password,
-                                            inputStream
-                                        )
-                                        password.clear()
-
-                                        if (records == null) {
-                                            false
-                                        }
-                                        else {
-                                            importCredentialsActivity.records = records
-                                            true
-                                        }
-                                    },
-                                    { success ->
-                                        if (success) {
-                                            findNavController().navigate(R.id.action_importCredentials_LoadFileFragment_to_ImportFileFragment)
-                                        }
-                                        else {
-                                            toastText(importCredentialsActivity, R.string.keepass_password_wrong)
-                                        }
-                                    })
-
-                            }
-                        }
-                    }
-                    else {
-
-                        setColumnsLink.visibility = View.VISIBLE
-
-                        val content = FileUtil.readFile(importCredentialsActivity, selectedFile)
-                        if (content == null) {
-                            toastText(importCredentialsActivity, R.string.cannot_read_file)
-                            return
-                        }
-
-                        val csv = CsvService.parseCsv(content)
-                        if (csv.isNullOrEmpty()) {
-                            toastText(importCredentialsActivity, R.string.empty_csv_credentials)
-                            return
-                        } else {
-                            importCredentialsActivity.csvContent = csv
-                            importCredentialsActivity.content = content
-
-                            processCsvContentAndMoveForward(importCredentialsActivity)
-                        }
-                    }
+                    handleSelectedFile(importCredentialsActivity, selectedFile)
                 }
+            }
+        }
+    }
+
+    private fun handleSelectedFile(
+        importCredentialsActivity: ImportCredentialsActivity,
+        selectedFile: android.net.Uri,
+        explicitFileName: String? = null,
+    ) {
+        val resolvedName = explicitFileName ?: getFileName(importCredentialsActivity, selectedFile)
+        importCredentialsActivity.fileName = resolvedName
+
+        // detect whether CSV or KDBX is selected
+        val fileExtension = resolvedName?.substringAfterLast('.', "")?.lowercase()
+        if (fileExtension == "kdbx") {
+            setColumnsLink.visibility = View.INVISIBLE
+            val fileSize = FileUtil.getFileSize(importCredentialsActivity, selectedFile)
+            if (fileSize == null) {
+                toastText(importCredentialsActivity, R.string.cannot_read_file)
+                return
+            }
+
+            LabelService.externalHolder.copyFrom(LabelService.defaultHolder)
+
+            KeepassPasswordDialog.openAskForUnlockPasswordDialog(
+                importCredentialsActivity
+            ) { password ->
+                if (password != null) {
+                    val inputStream = FileUtil.openInputStreamFromFile(importCredentialsActivity, selectedFile)
+                    if (inputStream == null) {
+                        password.clear()
+                        toastText(importCredentialsActivity, R.string.cannot_read_file)
+                        return@openAskForUnlockPasswordDialog
+                    }
+
+                    AsyncWithProgressBar(importCredentialsActivity,
+                        {
+                            val records = inputStream.use { stream ->
+                                KdbxService.readKdbxContent(
+                                    password,
+                                    stream
+                                )
+                            }
+                            password.clear()
+
+                            if (records == null) {
+                                false
+                            } else {
+                                importCredentialsActivity.records = records
+                                true
+                            }
+                        },
+                        { success ->
+                            if (success) {
+                                findNavController().navigate(R.id.action_importCredentials_LoadFileFragment_to_ImportFileFragment)
+                            } else {
+                                toastText(importCredentialsActivity, R.string.keepass_password_wrong)
+                            }
+                        })
+                }
+            }
+        } else {
+            setColumnsLink.visibility = View.VISIBLE
+
+            val content = FileUtil.readFile(importCredentialsActivity, selectedFile)
+            if (content == null) {
+                toastText(importCredentialsActivity, R.string.cannot_read_file)
+                return
+            }
+
+            val csv = CsvService.parseCsv(content)
+            if (csv.isNullOrEmpty()) {
+                toastText(importCredentialsActivity, R.string.empty_csv_credentials)
+                return
+            } else {
+                importCredentialsActivity.csvContent = csv
+                importCredentialsActivity.content = content
+
+                processCsvContentAndMoveForward(importCredentialsActivity)
             }
         }
     }

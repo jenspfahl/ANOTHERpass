@@ -918,6 +918,7 @@
     <string name="credentials_posted">凭据已发送</string>
     <string name="local_vault_unlocked">链接的保险库已解锁</string>
     <string name="vault_backup_file_sent">保险库备份文件已发送</string>
+    <string name="import_credentials_file_received">已接收凭据文件</string>
     <string name="requested_credential_to_sync_not_found">未找到请求同步的凭据。</string>
     <string name="request_denied">请求被拒绝</string>
     <string name="request_denied_and_bypass_revoked">请求被拒绝且绕过已撤销</string>
@@ -936,6 +937,8 @@
     <string name="request_user_action_create_by_website">为 \'%1$s\' 创建新凭据以满足请求。</string>
     <string name="request_detail_download_vault_backup">想要下载保险库备份文件。</string>
     <string name="request_user_action_download_vault_backup">返回保险库备份文件…</string>
+    <string name="request_detail_import_credentials_file">想要从文件 \'%1$s\' (%2$s) 导入凭据。</string>
+    <string name="request_user_action_import_credentials_file">正在接收凭据文件 \'%1$s\' …</string>
     <string name="request_detail_client_key">想要解锁链接的保险库。</string>
     <string name="request_user_action_client_key">解锁链接的保险库…</string>
     <string name="request_detail_fetch_any">想要请求任何凭据。请选择一个。</string>

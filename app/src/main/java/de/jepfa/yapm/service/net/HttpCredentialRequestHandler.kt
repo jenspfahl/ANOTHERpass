@@ -4,6 +4,7 @@ import android.graphics.Typeface
 import android.os.Build
 import android.text.Spannable
 import android.text.SpannableString
+import android.text.format.Formatter
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
@@ -27,6 +28,7 @@ import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.SecureActivity
 import de.jepfa.yapm.ui.ServerRequestBottomSheet
 import de.jepfa.yapm.usecase.vault.ShareVaultUseCase
+import de.jepfa.yapm.util.FileUtil
 import de.jepfa.yapm.util.ensureHttp
 import de.jepfa.yapm.util.extractDomain
 import de.jepfa.yapm.util.observeOnce
@@ -109,6 +111,17 @@ object HttpCredentialRequestHandler {
         val uid = message.optString("uid")
         val uids = message.optJSONArray("uids")
         val supportsEncryptedDownload = message.optBoolean("supportsEncryptedDownload", false)
+        val uploadFilename = message.optString("filename")
+        val uploadFileSize = message.optLong("fileSize", -1L)
+
+        if (command == FetchCredentialCommand.IMPORT_CREDENTIALS_FILE) {
+            if (!TempFileService.isSupportedImportFileName(uploadFilename)) {
+                return toErrorResponse(HttpStatusCode.BadRequest, "unsupported import file")
+            }
+            if (uploadFileSize == 0L || uploadFileSize > FileUtil.MAX_FILE_SIZE_MB) {
+                return toErrorResponse(HttpStatusCode.BadRequest, "invalid import file size")
+            }
+        }
 
 
         if (webClientRequestIdentifier != incomingRequestIdentifier) {
@@ -278,6 +291,18 @@ object HttpCredentialRequestHandler {
                             shortenedFingerprint
                         )
                     }
+                    else if (command == FetchCredentialCommand.IMPORT_CREDENTIALS_FILE) {
+                        startImportCredentialsFileFlow(
+                            requestFlows,
+                            webExtension,
+                            webClientTitle,
+                            webClientId,
+                            incomingRequestIdentifier,
+                            shortenedFingerprint,
+                            uploadFilename,
+                            uploadFileSize
+                        )
+                    }
                     else {
                         Logger.i("HTTP", "unhandled command: $command")
                     }
@@ -317,6 +342,9 @@ object HttpCredentialRequestHandler {
                 }
                 else if (command == FetchCredentialCommand.DOWNLOAD_VAULT_BACKUP) {
                     postVaultBackupFileUrl(requestFlows, key, webClientId, supportsEncryptedDownload)
+                }
+                else if (command == FetchCredentialCommand.IMPORT_CREDENTIALS_FILE) {
+                    postImportUploadUrl(requestFlows, webClientId)
                 }
                 else {
                     // if a new holder holds a selected cred like AutofillCredentialHolder
@@ -599,6 +627,39 @@ object HttpCredentialRequestHandler {
         )
         {
             // no user interaction
+        }
+    }
+
+    private fun startImportCredentialsFileFlow(
+        requestFlows: RequestFlows,
+        webExtension: EncWebExtension,
+        webClientTitle: String,
+        webClientId: String,
+        incomingRequestIdentifier: String,
+        shortenedFingerprint: String,
+        uploadFilename: String,
+        uploadFileSize: Long,
+    ) {
+        val activity = requestFlows.getLifeCycleActivity()
+        val safeName = TempFileService.sanitizeImportFileName(uploadFilename)
+        val formattedSize = if (uploadFileSize > 0L) {
+            Formatter.formatShortFileSize(activity, uploadFileSize)
+        } else {
+            "?"
+        }
+        showClientRequest(
+            requestFlows,
+            webExtension,
+            webClientTitle,
+            webClientId,
+            activity.getString(R.string.request_detail_import_credentials_file, safeName, formattedSize),
+            incomingRequestIdentifier,
+            shortenedFingerprint,
+            activity.getString(R.string.request_user_action_import_credentials_file, safeName),
+            showSnackbars = false,
+        )
+        {
+            // file upload starts once extension receives uploadKey
         }
     }
 
@@ -1024,6 +1085,28 @@ object HttpCredentialRequestHandler {
         CoroutineScope(Dispatchers.Main).launch {
             serverSnackbar?.dismiss()
             toastText(activity, activity.getString(R.string.vault_backup_file_sent))
+        }
+
+        return Pair(HttpStatusCode.OK, response)
+    }
+
+    private fun postImportUploadUrl(
+        requestFlows: RequestFlows,
+        webClientId: String,
+    ): Pair<HttpStatusCode, JSONObject> {
+        val activity = requestFlows.getLifeCycleActivity()
+        val (uploadKey, uploadSecret) = HttpServer.generateAndRegisterUploadKey(webClientId, activity)
+
+        val response = JSONObject()
+        response.put("uploadKey", uploadKey)
+        response.put("uploadSecret", uploadSecret.toBase64String())
+        uploadSecret.clear()
+
+        webClientRequestIdentifier = null
+        updateRequestState(CredentialRequestState.Fulfilled, requestFlows)
+
+        CoroutineScope(Dispatchers.Main).launch {
+            serverSnackbar?.dismiss()
         }
 
         return Pair(HttpStatusCode.OK, response)

@@ -910,6 +910,7 @@
     <string name="credentials_posted">क्रेडेंशियल्स भेजे गए</string>
     <string name="local_vault_unlocked">लिंक किया गया वॉल्ट अनलॉक हुआ</string>
     <string name="vault_backup_file_sent">वॉल्ट बैकअप फ़ाइल भेजी गई</string>
+    <string name="import_credentials_file_received">क्रेडेंशियल फ़ाइल प्राप्त हुई</string>
     <string name="requested_credential_to_sync_not_found">सिंक करने के लिए अनुरोधित क्रेडेंशियल नहीं मिला।</string>
     <string name="request_denied">अनुरोध अस्वीकृत</string>
     <string name="request_denied_and_bypass_revoked">अनुरोध अस्वीकृत और बायपास रद्द किया गया</string>
@@ -928,6 +929,8 @@
     <string name="request_user_action_create_by_website">अनुरोध पूरा करने के लिए \'%1$s\' हेतु नया क्रेडेंशियल बनाएं।</string>
     <string name="request_detail_download_vault_backup">वॉल्ट बैकअप फ़ाइल डाउनलोड करना चाहता है।</string>
     <string name="request_user_action_download_vault_backup">वॉल्ट बैकअप फ़ाइल भेजी जा रही है …</string>
+    <string name="request_detail_import_credentials_file">फ़ाइल \'%1$s\' (%2$s) से क्रेडेंशियल आयात करना चाहता है।</string>
+    <string name="request_user_action_import_credentials_file">क्रेडेंशियल फ़ाइल \'%1$s\' प्राप्त की जा रही है …</string>
     <string name="request_detail_client_key">लिंक किया गया वॉल्ट अनलॉक करना चाहता है।</string>
     <string name="request_user_action_client_key">लिंक किया गया वॉल्ट अनलॉक किया जा रहा है …</string>
     <string name="request_detail_fetch_any">कोई भी क्रेडेंशियल मांगना चाहता है। कृपया एक चुनें।</string>

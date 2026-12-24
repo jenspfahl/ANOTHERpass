@@ -13,6 +13,7 @@ import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.io.CredentialFileRecord
 import de.jepfa.yapm.service.io.CsvService
+import de.jepfa.yapm.service.io.TempFileService
 import de.jepfa.yapm.service.label.LabelService
 import de.jepfa.yapm.service.label.LabelsHolder
 import de.jepfa.yapm.service.secret.SecretService
@@ -23,11 +24,17 @@ import kotlin.math.max
 
 class ImportCredentialsActivity : SecureActivity() {
 
+    companion object {
+        const val EXTRA_IMPORT_FILE_PATH = "importFilePath"
+        const val EXTRA_IMPORT_FILE_NAME = "importFileName"
+    }
+
     var firstRecord: Map<String, String>? = null
     var fileName: String? = null
     var csvContent: List<Map<String, String>>? = null
     var content: String? = null
     var records: List<CredentialFileRecord>? = null
+    var uploadedTempFilePath: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -220,6 +227,9 @@ class ImportCredentialsActivity : SecureActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (isFinishing) {
+            TempFileService.deleteOwnedTempFile(this, uploadedTempFilePath)
+        }
         LabelService.externalHolder.clearAll()
     }
 

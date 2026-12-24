@@ -910,6 +910,7 @@
     <string name="credentials_posted">Облікові записи надіслано</string>
     <string name="local_vault_unlocked">Пов\'язане сховище розблоковано</string>
     <string name="vault_backup_file_sent">Файл резервної копії сховища надіслано</string>
+    <string name="import_credentials_file_received">Файл облікових даних отримано</string>
     <string name="requested_credential_to_sync_not_found">Запитаний для синхронізації обліковий запис не знайдено.</string>
     <string name="request_denied">Запит відхилено</string>
     <string name="request_denied_and_bypass_revoked">Запит відхилено, а автодозвіл скасовано</string>
@@ -928,6 +929,8 @@
     <string name="request_user_action_create_by_website">Створіть новий обліковий запис для \'%1$s\', щоб виконати запит.</string>
     <string name="request_detail_download_vault_backup">хоче завантажити файл резервної копії сховища.</string>
     <string name="request_user_action_download_vault_backup">Надсилання файлу резервної копії сховища …</string>
+    <string name="request_detail_import_credentials_file">хоче імпортувати облікові дані з файлу \'%1$s\' (%2$s).</string>
+    <string name="request_user_action_import_credentials_file">Отримання файлу облікових даних \'%1$s\' …</string>
     <string name="request_detail_client_key">хоче розблокувати пов\'язане сховище.</string>
     <string name="request_user_action_client_key">Розблокування пов\'язаного сховища …</string>
     <string name="request_detail_fetch_any">хоче запросити будь-який обліковий запис. Будь ласка, виберіть один.</string>

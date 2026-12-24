@@ -3,20 +3,20 @@ package de.jepfa.yapm.service.net
 import de.jepfa.yapm.model.secret.Key
 
 /**
- * Thread-safe, single-use store for pending backup download tokens with TTL expiration.
- * A mismatched download key leaves a valid pending download intact so failed probes cannot DoS it.
+ * Thread-safe, single-use store for pending file transfer tokens (downloads and uploads) with TTL expiration.
+ * A mismatched transfer key leaves a valid pending transfer intact so failed probes cannot DoS it.
  */
-class PendingDownloadStore(
+class PendingFileTransferStore(
     private val ttlMillis: Long = DEFAULT_TTL_MILLIS,
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) {
     data class Entry(
-        val downloadKey: String,
+        val transferKey: String,
         val secretKey: Key?,
     )
 
     private data class StoredEntry(
-        val downloadKey: String,
+        val transferKey: String,
         val secretKey: Key?,
         val createdAtMillis: Long,
     )
@@ -24,20 +24,20 @@ class PendingDownloadStore(
     private val lock = Any()
     private var current: StoredEntry? = null
 
-    fun register(downloadKey: String, secretKey: Key? = null) {
+    fun register(transferKey: String, secretKey: Key? = null) {
         val now = clock()
         val copy = secretKey?.let { Key(it.data.copyOf()) }
         synchronized(lock) {
             current?.secretKey?.clear()
-            current = StoredEntry(downloadKey, copy, now)
+            current = StoredEntry(transferKey, copy, now)
         }
     }
 
     /**
-     * Atomically consumes and returns the pending entry if [downloadKey] matches and has not expired.
+     * Atomically consumes and returns the pending entry if [transferKey] matches and has not expired.
      * Clears expired entries (wiping any secret key) while keeping valid non-matching entries.
      */
-    fun consume(downloadKey: String): Entry? {
+    fun consume(transferKey: String): Entry? {
         val now = clock()
         synchronized(lock) {
             val existing = current ?: return null
@@ -46,11 +46,11 @@ class PendingDownloadStore(
                 current = null
                 return null
             }
-            if (existing.downloadKey != downloadKey) {
+            if (existing.transferKey != transferKey) {
                 return null
             }
             current = null
-            return Entry(existing.downloadKey, existing.secretKey)
+            return Entry(existing.transferKey, existing.secretKey)
         }
     }
 

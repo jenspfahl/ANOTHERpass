@@ -905,6 +905,7 @@
     <string name="credentials_posted">Credenciales enviadas</string>
     <string name="local_vault_unlocked">Bóveda vinculada desbloqueada</string>
     <string name="vault_backup_file_sent">Archivo de respaldo de bóveda enviado</string>
+    <string name="import_credentials_file_received">Archivo de credenciales recibido</string>
     <string name="requested_credential_to_sync_not_found">No se encontró la credencial solicitada para sincronizar.</string>
     <string name="request_denied">Solicitud denegada</string>
     <string name="request_denied_and_bypass_revoked">Solicitud denegada y permiso automático revocado</string>
@@ -923,6 +924,8 @@
     <string name="request_user_action_create_by_website">Crea una nueva credencial para \'%1$s\' para responder a la solicitud.</string>
     <string name="request_detail_download_vault_backup">quiere descargar el archivo de respaldo de la bóveda.</string>
     <string name="request_user_action_download_vault_backup">Devolviendo el archivo de respaldo de la bóveda…</string>
+    <string name="request_detail_import_credentials_file">quiere importar credenciales del archivo \'%1$s\' (%2$s).</string>
+    <string name="request_user_action_import_credentials_file">Recibiendo el archivo de credenciales \'%1$s\'…</string>
     <string name="request_detail_client_key">quiere desbloquear la bóveda vinculada.</string>
     <string name="request_user_action_client_key">Desbloqueando bóveda vinculada…</string>
     <string name="request_detail_fetch_any">quiere pedir cualquier credencial. Por favor selecciona una.</string>

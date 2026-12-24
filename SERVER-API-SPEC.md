@@ -28,7 +28,7 @@ The server capability is designed to serve in local networks only, never as a pu
 `X-WebClientId` is the only custom header used by the server to identify the calling client. This identifier is generated once by the client during [the linking phase](https://github.com/jenspfahl/anotherpass-browserextension?tab=readme-ov-file#link-extension-with-the-app) and must be a random and unique 6 alphanumeric uppercase char sequence in the format `[A-Z]{3}-[A-Z]{3}` (e.g. `ABC-DEF`). It is the only value transferred in plaintext.
 
 ### HTTP routes
-The server replies only to the root route ("/").
+The server handles encrypted API commands on the root route (`POST /`), single-use vault backup downloads on `GET /<downloadKey>`, and single-use encrypted credential file uploads on `POST /<uploadKey>`.
 Other routes return HTTP error code 404.
 
 
@@ -265,6 +265,19 @@ Initiates a download of a backup file of the app vault. Clients that support dec
 The file can now be downloaded once under `http://<server>:<port>/<downloadKey>`:
 * If `"downloadSecret"` was negotiated, the server returns an `ENC_WEB_MESSAGE` (`EWM:<iv>:<ciphertext>`) string encrypted with `"downloadSecret"` (AES-GCM), protecting both the backup metadata and contents in transit, and deletes the temporary file immediately.
 * For legacy clients that omit `"supportsEncryptedDownload"`, the server omits `"downloadSecret"` and serves the vault backup JSON file directly on `GET /<downloadKey>` for backwards compatibility.
+
+
+* `import_credentials_file`
+
+Initiates an upload of a `.csv`, KeePass `.kdbx`, or vault backup `.json` file to start the app's import flow. Requires `"filename"` (ending in `.csv`, `.kdbx`, or `.json`) and `"fileSize"` (bytes, up to 50 MiB) in the encrypted request payload. Once approved by the user, returns a single-use upload path (`TTL = 60s`) and a Base64-encoded ephemeral AES key `"uploadSecret"`:
+```
+{
+    "uploadKey": "XXX-YYY_zzzzzzzzzzzzzzzzzzzzzzzzzzz",
+    "uploadSecret": "..."
+}
+```
+
+The client then encrypts the JSON object `{"filename": "...", "dataBase64": "..."}` as an `ENC_WEB_MESSAGE` (`EWM:<iv>:<ciphertext>`) using `"uploadSecret"` (AES-GCM) and sends it via `POST http://<server>:<port>/<uploadKey>` (`Content-Type: text/plain`). On success, the server stores the decrypted file temporarily and launches the CSV/KeePass credential import activity (or the vault override import activity for `.json` backup files).
 
 
 #### Client Key for client based encryption
