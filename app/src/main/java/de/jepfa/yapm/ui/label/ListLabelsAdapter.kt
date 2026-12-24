@@ -39,6 +39,13 @@ class ListLabelsAdapter(private val listLabelsActivity: ListLabelsActivity) :
 
         }
 
+        holder.listenForSearchLabel { pos, _ ->
+            if (!Session.isDenied()) {
+                val current = getItem(pos)
+                LabelDialogs.startLabelSearch(listLabelsActivity, current)
+            }
+        }
+
         holder.listenForDeleteLabel { pos, _ ->
 
             if (!Session.isDenied()) {
@@ -84,21 +91,20 @@ class ListLabelsAdapter(private val listLabelsActivity: ListLabelsActivity) :
     class LabelViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val labelChip: Chip = itemView.findViewById(R.id.label_chip)
         private val labelUsageTextView: TextView = itemView.findViewById(R.id.label_usage)
+        private val labelSearchImageView: ImageView = itemView.findViewById(R.id.label_search)
         private val labelDeleteImageView: ImageView = itemView.findViewById(R.id.label_delete)
 
+        private fun View.onValidPositionClick(event: (position: Int, type: Int) -> Unit) {
+            setOnClickListener {
+                if (adapterPosition != RecyclerView.NO_POSITION) {
+                    event.invoke(adapterPosition, itemViewType)
+                }
+            }
+        }
+
         fun listenForEditLabel(event: (position: Int, type: Int) -> Unit) {
-            labelChip.setOnClickListener {
-                if (adapterPosition == RecyclerView.NO_POSITION) {
-                    return@setOnClickListener
-                }
-                event.invoke(adapterPosition, itemViewType)
-            }
-            labelUsageTextView.setOnClickListener {
-                if (adapterPosition == RecyclerView.NO_POSITION) {
-                    return@setOnClickListener
-                }
-                event.invoke(adapterPosition, itemViewType)
-            }
+            labelChip.onValidPositionClick(event)
+            labelUsageTextView.onValidPositionClick(event)
         }
 
         fun listenForLongClick(event: (position: Int, type: Int) -> Unit) {
@@ -111,13 +117,12 @@ class ListLabelsAdapter(private val listLabelsActivity: ListLabelsActivity) :
             }
         }
 
+        fun listenForSearchLabel(event: (position: Int, type: Int) -> Unit) {
+            labelSearchImageView.onValidPositionClick(event)
+        }
+
         fun listenForDeleteLabel(event: (position: Int, type: Int) -> Unit) {
-            labelDeleteImageView.setOnClickListener {
-                if (adapterPosition == RecyclerView.NO_POSITION) {
-                    return@setOnClickListener
-                }
-                event.invoke(adapterPosition, itemViewType)
-            }
+            labelDeleteImageView.onValidPositionClick(event)
         }
 
         fun bind(key: SecretKeyHolder?, label: Label) {

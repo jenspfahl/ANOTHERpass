@@ -76,16 +76,7 @@ object LabelDialogs {
             if (showSearchButton) {
                 val buttonNeutral = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
                 buttonNeutral.setOnClickListener {
-                    val searchQuery =
-                        "${SearchCommand.SEARCH_COMMAND_SEARCH_LABEL.getCmd()}${label.name}${SEARCH_COMMAND_END}"
-                    if (activity is ListCredentialsActivity) {
-                        activity.startSearchFor(searchQuery)
-                    } else {
-                        val intent = Intent(activity, ListCredentialsActivity::class.java)
-                        intent.action =
-                            "${Constants.ACTION_OPEN_VAULT_FOR_FILTERING}${Constants.ACTION_DELIMITER}$searchQuery${Constants.ACTION_DELIMITER}"
-                        activity.startActivity(intent)
-                    }
+                    startLabelSearch(activity, label)
                     dialog.dismiss()
                 }
             }
@@ -97,6 +88,19 @@ object LabelDialogs {
         }
 
         dialog.show()
+    }
+
+    fun startLabelSearch(activity: SecureActivity, label: Label) {
+        val searchQuery =
+            "${SearchCommand.SEARCH_COMMAND_SEARCH_LABEL.getCmd()}${label.name.uppercase()}$SEARCH_COMMAND_END"
+        if (activity is ListCredentialsActivity) {
+            activity.startSearchFor(searchQuery)
+        } else {
+            val intent = Intent(activity, ListCredentialsActivity::class.java)
+            intent.action =
+                "${Constants.ACTION_OPEN_VAULT_FOR_FILTERING}${Constants.ACTION_DELIMITER}$searchQuery${Constants.ACTION_DELIMITER}"
+            activity.startActivity(intent)
+        }
     }
 
 
