@@ -225,6 +225,7 @@
     <string name="error_labelname_in_use">This label name is already in use by another label</string>
     <string name="title_new_label">New label</string>
     <string name="title_change_label">Edit label</string>
+    <string name="button_search">Search</string>
     <string name="title_new_username_template">New username template</string>
     <string name="title_change_username_template">Edit username template</string>
     <string name="title_change_web_extension">Change linked device</string>

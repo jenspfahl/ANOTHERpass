@@ -222,6 +222,7 @@
     <string name="error_labelname_in_use">此标签名称已被另一个标签使用</string>
     <string name="title_new_label">新建标签</string>
     <string name="title_change_label">编辑标签</string>
+    <string name="button_search">搜索</string>
     <string name="title_new_username_template">新建用户名模板</string>
     <string name="title_change_username_template">编辑用户名模板</string>
     <string name="title_change_web_extension">更改已链接设备</string>

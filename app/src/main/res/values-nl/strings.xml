@@ -215,6 +215,7 @@ Het scheiden van de gecodeerde hoofdsleutel van het kluisbestand maakt het besta
   <string name="error_labelname_in_use">Deze naam wordt al door een andere categorie gebruikt</string>
   <string name="title_new_label">Nieuwe categorie</string>
   <string name="title_change_label">Categorie bewerken</string>
+  <string name="button_search">Zoeken</string>
 
   <string name="title_new_username_template">Nieuw gebruikersnaam sjabloon</string>
   <string name="title_change_username_template">Gebruikersnaam sjabloon bewerken</string>

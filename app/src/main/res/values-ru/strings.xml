@@ -225,6 +225,7 @@
     <string name="error_labelname_in_use">Это название метки уже используется другой меткой</string>
     <string name="title_new_label">Новая метка</string>
     <string name="title_change_label">Редактировать метку</string>
+    <string name="button_search">Поиск</string>
     <string name="title_new_username_template">Новый шаблон имени пользователя</string>
     <string name="title_change_username_template">Редактировать шаблон имени пользователя</string>
     <string name="title_change_web_extension">Изменить связанное устройство</string>

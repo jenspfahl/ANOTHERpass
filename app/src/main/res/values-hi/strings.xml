@@ -225,6 +225,7 @@
     <string name="error_labelname_in_use">यह लेबल नाम पहले से ही किसी अन्य लेबल द्वारा उपयोग में है</string>
     <string name="title_new_label">नया लेबल</string>
     <string name="title_change_label">लेबल संपादित करें</string>
+    <string name="button_search">खोजें</string>
     <string name="title_new_username_template">नया उपयोगकर्ता नाम टेम्पलेट</string>
     <string name="title_change_username_template">उपयोगकर्ता नाम टेम्पलेट संपादित करें</string>
     <string name="title_change_web_extension">लिंक किया गया डिवाइस बदलें</string>

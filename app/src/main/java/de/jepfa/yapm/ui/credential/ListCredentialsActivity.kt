@@ -2728,7 +2728,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
         startSearchFor(SearchCommand.SEARCH_COMMAND_SHOW_EXPIRED.getCmd() + " ") // space at the end to not show suggestion menu popup
     }
 
-    private fun startSearchFor(searchString: String, commit: Boolean = true): Boolean {
+    fun startSearchFor(searchString: String, commit: Boolean = true): Boolean {
         Logger.i("LST", "searchItem=$searchItem")
         searchItem?.let { searchItem ->
             Logger.i("LST", "update search text")

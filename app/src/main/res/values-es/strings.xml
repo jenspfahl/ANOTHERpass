@@ -222,6 +222,7 @@
     <string name="error_labelname_in_use">Este nombre de etiqueta ya está en uso por otra etiqueta</string>
     <string name="title_new_label">Nueva etiqueta</string>
     <string name="title_change_label">Editar etiqueta</string>
+    <string name="button_search">Buscar</string>
     <string name="title_new_username_template">Nueva plantilla de usuario</string>
     <string name="title_change_username_template">Editar plantilla de usuario</string>
     <string name="title_change_web_extension">Editar dispositivo vinculado</string>

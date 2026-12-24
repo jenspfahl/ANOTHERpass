@@ -223,6 +223,7 @@
     <string name="error_labelname_in_use">Dieser Name wird schon von einer anderen Kategorie verwendet</string>
     <string name="title_new_label">Neue Kategorie</string>
     <string name="title_change_label">Kategorie bearbeiten</string>
+    <string name="button_search">Suchen</string>
     <string name="title_new_username_template">Neue Benutzernamenvorlage</string>
     <string name="title_change_username_template">Benutzernamenvorlage ändern</string>
     <string name="title_change_web_extension">Verknüpftes Gerät ändern</string>
