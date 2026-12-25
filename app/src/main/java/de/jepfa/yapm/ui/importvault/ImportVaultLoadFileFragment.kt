@@ -108,6 +108,9 @@ class ImportVaultLoadFileFragment : BaseFragment() {
             }
         } catch (e: Exception) {
             DebugInfo.logException("RESTORE", "cannot import file $selectedFile", e)
+        } finally {
+            TempFileService.deleteOwnedTempFile(importVaultActivity, importVaultActivity.uploadedTempFilePath)
+            importVaultActivity.uploadedTempFilePath = null
         }
         validateAndProceedWithParsedVault(importVaultActivity)
     }

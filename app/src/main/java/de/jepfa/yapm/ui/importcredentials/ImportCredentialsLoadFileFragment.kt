@@ -232,10 +232,16 @@ class ImportCredentialsLoadFileFragment : BaseFragment() {
                 val selectedFile = data.data
 
                 if (selectedFile != null && FileUtil.isExternalStorageReadable()) {
+                    consumeUploadedTempFile(importCredentialsActivity)
                     handleSelectedFile(importCredentialsActivity, selectedFile)
                 }
             }
         }
+    }
+
+    private fun consumeUploadedTempFile(importCredentialsActivity: ImportCredentialsActivity) {
+        TempFileService.deleteOwnedTempFile(importCredentialsActivity, importCredentialsActivity.uploadedTempFilePath)
+        importCredentialsActivity.uploadedTempFilePath = null
     }
 
     private fun handleSelectedFile(
@@ -252,6 +258,7 @@ class ImportCredentialsLoadFileFragment : BaseFragment() {
             setColumnsLink.visibility = View.INVISIBLE
             val fileSize = FileUtil.getFileSize(importCredentialsActivity, selectedFile)
             if (fileSize == null) {
+                consumeUploadedTempFile(importCredentialsActivity)
                 toastText(importCredentialsActivity, R.string.cannot_read_file)
                 return
             }
@@ -261,10 +268,13 @@ class ImportCredentialsLoadFileFragment : BaseFragment() {
             KeepassPasswordDialog.openAskForUnlockPasswordDialog(
                 importCredentialsActivity
             ) { password ->
-                if (password != null) {
+                if (password == null) {
+                    consumeUploadedTempFile(importCredentialsActivity)
+                } else {
                     val inputStream = FileUtil.openInputStreamFromFile(importCredentialsActivity, selectedFile)
                     if (inputStream == null) {
                         password.clear()
+                        consumeUploadedTempFile(importCredentialsActivity)
                         toastText(importCredentialsActivity, R.string.cannot_read_file)
                         return@openAskForUnlockPasswordDialog
                     }
@@ -288,6 +298,7 @@ class ImportCredentialsLoadFileFragment : BaseFragment() {
                         },
                         { success ->
                             if (success) {
+                                consumeUploadedTempFile(importCredentialsActivity)
                                 findNavController().navigate(R.id.action_importCredentials_LoadFileFragment_to_ImportFileFragment)
                             } else {
                                 toastText(importCredentialsActivity, R.string.keepass_password_wrong)
@@ -298,7 +309,11 @@ class ImportCredentialsLoadFileFragment : BaseFragment() {
         } else {
             setColumnsLink.visibility = View.VISIBLE
 
-            val content = FileUtil.readFile(importCredentialsActivity, selectedFile)
+            val content = try {
+                FileUtil.readFile(importCredentialsActivity, selectedFile)
+            } finally {
+                consumeUploadedTempFile(importCredentialsActivity)
+            }
             if (content == null) {
                 toastText(importCredentialsActivity, R.string.cannot_read_file)
                 return
