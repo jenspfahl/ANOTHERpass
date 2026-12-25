@@ -222,6 +222,7 @@
     <string name="error_labelname_in_use">此标签名称已被另一个标签使用</string>
     <string name="title_new_label">新建标签</string>
     <string name="title_change_label">编辑标签</string>
+    <string name="button_search">搜索</string>
     <string name="title_new_username_template">新建用户名模板</string>
     <string name="title_change_username_template">编辑用户名模板</string>
     <string name="title_change_web_extension">更改已链接设备</string>
@@ -333,6 +334,7 @@
     <string name="export_enc_credential_record">导出整个加密的凭据记录</string>
     <string name="export_plain_credential_record">导出明文凭据以共享</string>
     <string name="export_otp_config">导出一次性密码配置</string>
+    <string name="export_passkey_config">导出通行密钥 (CXF)</string>
     <string name="head_export_plain_passwd">"\'%1$s\' 的明文密码</string>
     <string name="sub_export_plain_passwd">妥善保管此二维码，因为它包含真实的明文密码！</string>
     <string name="head_export_enc_credential_record">"\'%1$s\' 的加密凭据记录 (ECR)</string>
@@ -432,6 +434,7 @@
     <string name="pref_general_show_labels">在概览列表中显示标签</string>
     <string name="pref_general_show_dividers">在概览列表中显示分隔线</string>
     <string name="pref_general_nav_menu_always_collapsed">始终以折叠的菜单树开始</string>
+    <string name="pref_general_old_status_bar_color">使用旧状态栏样式</string>
     <string name="pref_general_show_formatted_passwords">显示格式化的密码</string>
     <string name="pref_general_summary_show_formatted_passwords">显示按单词分隔的密码，并使用强调高亮颜色以提高可读性</string>
     <string name="pref_general_colorize_passwords">为显示的密码着色</string>
@@ -460,6 +463,8 @@
     <string name="pref_hide_number_pad_for_login_title">不为 PIN 登录提供数字键盘选项</string>
     <string name="pref_overlay_enable">启用密码叠加对话框功能</string>
     <string name="pref_overlay_summary_enable">密码叠加对话框显示在所有应用之上，以便轻松读取和复制/输入密码</string>
+    <string name="pref_overlay_use_pip">使用画中画 (PiP) 模式</string>
+    <string name="pref_overlay_summary_use_pip">使用系统画中画窗口显示分离的密码（无需悬浮窗权限，推荐 Android 16+ 使用）。关闭后将回退到经典悬浮窗口。</string>
     <string name="pref_overlay_transparent_overlay">透明的密码叠加</string>
     <string name="pref_overlay_show_user">如果存在则显示用户</string>
     <string name="pref_overlay_close_all">当叠加层被关闭时关闭整个应用并注销</string>
@@ -520,6 +525,8 @@
     <string name="reminder_duration_title">显示提醒的持续时间</string>
     <string name="pref_auth_smp_with_biometric_title">使用生物识别验证存储的主密码</string>
     <string name="pref_auth_smp_with_biometric_summary">强烈建议使用例如指纹来保护存储的主密码，以降低被恶意软件窃取的风险。（仅当您的设备支持时。）注意：更改此设置现在不会影响已存储的主密码。您必须移除它并重新设置才能使此设置生效。</string>
+    <string name="pref_lock_after_external_interaction_title">自动填充或通行密钥后锁定保险库</string>
+    <string name="pref_lock_after_external_interaction_summary">在自动填充或通行密钥交互完成或中止后自动锁定保险库（保存时会短暂延迟以确保自动备份完成）。</string>
     <string name="auth_to_decrypt_emp_omit">扫描主密码</string>
     <string name="whats_new">新功能</string>
     <string name="whats_new_subtext">除了几个错误修复和改进之外，这些主要新功能是：</string>
@@ -578,6 +585,17 @@
     <string name="whats_new_in_2_2_bullet_2_text">为了更好地组织所有凭据，您现在可以选择按名称或标签对它们进行分组。这将有助于保持对所有凭据的概览。</string>
     <string name="whats_new_in_2_2_bullet_3_head">标记某些凭据</string>
     <string name="whats_new_in_2_2_bullet_3_text">为了更容易在保险库中找到最重要的凭据，您现在可以用星号标记它们。标记的凭据通常显示在列表顶部，因此您可以更快地访问它们。</string>
+
+    <string name="whats_new_in_3_0">版本 3.0 中的新功能</string>
+    <string name="whats_new_in_3_0_bullet_1_head">支持通行密钥（Passkeys）</string>
+    <string name="whats_new_in_3_0_bullet_1_text">在 Android 14 及更高版本上通过凭据管理器在保险库中存储和使用通行密钥。您还可以通过二维码和 NFC 标签安全地导出和导入通行密钥。</string>
+    <string name="whats_new_in_3_0_bullet_2_head">更具可定制性的密码生成器</string>
+    <string name="whats_new_in_3_0_bullet_2_text">您现在不必仅选择粗略的密码强度等级，而是可以使用长度滑块将密码长度精确指定到单个字符。</string>
+    <string name="whats_new_in_3_0_enable_length_slider">是的，启用密码长度滑块！</string>
+    <string name="whats_new_in_3_0_enabled_length_slider">好的，密码长度滑块已启用！您随时可以在设置中更改此项。</string>
+    <string name="whats_new_in_3_0_bullet_3_head">界面打磨与优化</string>
+    <string name="whats_new_in_3_0_bullet_3_text">改进的浅色与深色界面主题、优化的布局、更清晰的凭据对比对话框以及全应用范围的细节打磨。</string>
+
     <string name="intro">显示介绍</string>
     <string name="intro_1_head">另一种管理密码的方式</string>
     <string name="intro_1_subtext">ANOTHERpass 是另一种管理密码的方式。看看它意味着什么：</string>
@@ -661,6 +679,12 @@
     <string name="language_de">德语 (Deutsch)</string>
     <string name="language_nl">荷兰语 (Nederlands)</string>
     <string name="language_cn">中国人</string>
+    <string name="language_es">西班牙语 (Español)</string>
+    <string name="language_fr">法语 (Français)</string>
+    <string name="language_ru">俄语 (Русский)</string>
+    <string name="language_uk">乌克兰语 (Українська)</string>
+    <string name="language_hi">印地语 (हिन्दी)</string>
+    <string name="language_pt">葡萄牙语 (Português)</string>
 
     <!-- 大小选项 -->
     <string name="small">小</string>
@@ -828,6 +852,8 @@
     <string name="command_latest">显示最近修改的凭据</string>
     <string name="command_veiled">筛选模糊化的凭据</string>
     <string name="command_otp">筛选具有一次性密码的凭据</string>
+    <string name="command_passkey">筛选具有通行密钥的凭据</string>
+    <string name="command_passkey_rp">按 Relying Party ID 筛选通行密钥凭据</string>
     <string name="command_marked">筛选标记的凭据</string>
 
     <!-- 用户名模板（电子邮件别名） -->
@@ -892,6 +918,7 @@
     <string name="credentials_posted">凭据已发送</string>
     <string name="local_vault_unlocked">链接的保险库已解锁</string>
     <string name="vault_backup_file_sent">保险库备份文件已发送</string>
+    <string name="import_credentials_file_received">已接收凭据文件</string>
     <string name="requested_credential_to_sync_not_found">未找到请求同步的凭据。</string>
     <string name="request_denied">请求被拒绝</string>
     <string name="request_denied_and_bypass_revoked">请求被拒绝且绕过已撤销</string>
@@ -910,6 +937,8 @@
     <string name="request_user_action_create_by_website">为 \'%1$s\' 创建新凭据以满足请求。</string>
     <string name="request_detail_download_vault_backup">想要下载保险库备份文件。</string>
     <string name="request_user_action_download_vault_backup">返回保险库备份文件…</string>
+    <string name="request_detail_import_credentials_file">想要从文件 \'%1$s\' (%2$s) 导入凭据。</string>
+    <string name="request_user_action_import_credentials_file">正在接收凭据文件 \'%1$s\' …</string>
     <string name="request_detail_client_key">想要解锁链接的保险库。</string>
     <string name="request_user_action_client_key">解锁链接的保险库…</string>
     <string name="request_detail_fetch_any">想要请求任何凭据。请选择一个。</string>
@@ -1066,4 +1095,97 @@
     <!-- 信息 -->
     <string name="more_info">更多信息</string>
     <string name="password_strength_info">如果密码是作为“伪短语”生成的，则用于暴力破解的组合是不同的。但是，由于没有关于存储密码生成的信息，因此组合是按普通密码计算的。</string>
+
+    <string name="show_number_keyboard_for_login">PIN 码使用数字键盘</string>
+    <string name="show_common_keyboard_for_login">PIN 码使用常规键盘</string>
+
+    <string name="pref_header_passkeys">通行密钥</string>
+    <string name="pref_passkey_direct_selection_title">在系统选择器中直接显示通行密钥</string>
+    <string name="pref_passkey_direct_selection_summary">启用后，将在 Android 凭据选择器中直接显示匹配的通行密钥账户。关闭后则需在 ANOTHERpass 内选择凭据。</string>
+    <string name="action_select_passkey_title">在 ANOTHERpass 中选择通行密钥</string>
+    <string name="passkey_auth_select_credential">选择用于 %1$s 通行密钥登录的凭据</string>
+    <string name="autofill_select_credential_for">为 %1$s 选择一条凭据或新建一条</string>
+    <string name="autofill_select_credential">为自动填充选择一条凭据或新建一条</string>
+    <string name="abort">中止</string>
+    <string name="passkey_auth_no_matching_credential">未找到与 %1$s 匹配的通行密钥</string>
+    <string name="configure_passkey">配置通行密钥</string>
+    <string name="passkey_config_explanation">在此处您可以查看通行密钥详情。您还可以查看公钥和私钥——请像对待密码一样谨慎保管它们。</string>
+    <string name="passkey_rp_id">依赖方 (rpId)</string>
+    <string name="passkey_user_id">用户 ID</string>
+    <string name="passkey_credential_id">凭据 ID</string>
+    <string name="passkey_public_key">公钥 (PEM)</string>
+    <string name="passkey_private_key">私钥 (PKCS#8 PEM)</string>
+    <string name="passkey_private_key_masked">********************************</string>
+    <string name="passkey_remove_config_title">移除通行密钥</string>
+    <string name="passkey_remove_config_message">确定要从“%1$s”移除通行密钥吗？</string>
+    <string name="passkey_registered">已成功注册“%1$s”的通行密钥。</string>
+    <string name="passkey_cannot_load_config">无法加载通行密钥配置</string>
+    <string name="passkey_config_headline">通行密钥导出 (CXF)</string>
+    <string name="passkey_exported_desc">此二维码包含 FIDO 凭据交换格式 (CXF) 数据，其中包含用于身份验证的全部信息（包括未加密的私钥）。请妥善保管。</string>
+    <string name="passkey_export_cxf_file">保存 CXF 文件</string>
+    <string name="passkey_share_cxf">分享 CXF</string>
+    <string name="passkey_copy_cxf">复制 CXF</string>
+    <string name="passkey_cxf_file_saved">CXF 文件已保存</string>
+    <string name="passkey_cxf_file_save_failed">无法保存 CXF 文件</string>
+    <string name="passkey_export_cxf_file_warning">这将导出包含未加密私钥的 FIDO 凭据交换格式 (CXF) JSON 数据，请妥善处理、保存和传输。</string>
+    <string name="import_passkey">导入通行密钥</string>
+    <string name="import_passkey_from_file">从 CXF 文件导入</string>
+    <string name="import_passkey_from_qr">扫描二维码</string>
+    <string name="import_passkey_from_nfc">读取 NFC 标签</string>
+    <string name="passkey_imported">已导入 \'%1$s\' 的通行密钥</string>
+    <string name="passkey_cannot_import_cxf">无法导入 CXF 通行密钥</string>
+    <string name="passkey_overwrite_title">覆盖通行密钥</string>
+    <string name="passkey_overwrite_message">此凭据已包含一个通行密钥 (%1$s)。确定要用 \'%2$s\' 覆盖它吗？</string>
+    <string name="detach_cycle_format">格式</string>
+    <string name="detach_back_to_app">返回 ANOTHERpass</string>
+    <string name="pref_password_generator_use_length_slider">使用密码长度滑块</string>
+    <string name="pref_password_generator_summary_use_length_slider">显示水平滑块代替强度预设，以按字符数精确设置密码长度或按词数设置伪短语长度</string>
+    <string name="passwd_length_chars">%1$d 个字符</string>
+    <string name="passwd_length_pseudophrase_chars_words">%1$d 个字符（%2$d 个词）</string>
+    <string name="differences_title">差异</string>
+    <string name="differences_none">未发现差异</string>
+    <string name="diff_name">名称不同</string>
+    <string name="diff_username">用户名不同</string>
+    <string name="diff_password">密码不同</string>
+    <string name="diff_password_obfuscation">密码混淆设置不同</string>
+    <string name="diff_website">网站不同</string>
+    <string name="diff_additional_info">附加信息不同</string>
+    <string name="diff_labels">标签不同</string>
+    <string name="diff_expiry_date">过期日期不同</string>
+    <string name="diff_marked_status">标记状态不同</string>
+    <string name="diff_otp_config">一次性密码配置不同</string>
+    <string name="diff_passkey_config">通行密钥配置不同</string>
+    <string name="diff_description">描述不同</string>
+    <string name="diff_color">颜色不同</string>
+    <string name="differences_hint_credential">点击左侧凭据名称可查看原始凭据，点击右侧可查看待导入的凭据。</string>
+    <string name="differences_hint_label">点击左侧标签可查看原始标签，点击右侧可查看待导入的标签。</string>
+    <string name="diff_name_missing">缺少名称</string>
+    <string name="diff_name_erased">名称将被清除</string>
+    <string name="diff_username_missing">缺少用户名</string>
+    <string name="diff_username_erased">用户名将被清除</string>
+    <string name="diff_password_missing">缺少密码</string>
+    <string name="diff_password_erased">密码将被清除</string>
+    <string name="diff_website_missing">缺少网站</string>
+    <string name="diff_website_erased">网站将被清除</string>
+    <string name="diff_additional_info_missing">缺少附加信息</string>
+    <string name="diff_additional_info_erased">附加信息将被清除</string>
+    <string name="diff_labels_missing">缺少标签</string>
+    <string name="diff_labels_erased">标签将被清除</string>
+    <string name="diff_expiry_date_missing">缺少过期日期</string>
+    <string name="diff_expiry_date_erased">过期日期将被清除</string>
+    <string name="diff_otp_config_missing">缺少一次性密码配置</string>
+    <string name="diff_otp_config_erased">一次性密码配置将被清除</string>
+    <string name="diff_passkey_config_missing">缺少通行密钥配置</string>
+    <string name="diff_passkey_config_erased">通行密钥配置将被清除</string>
+    <string name="diff_description_missing">缺少描述</string>
+    <string name="diff_description_erased">描述将被清除</string>
+    <string name="diff_color_missing">缺少颜色</string>
+    <string name="diff_color_erased">颜色将被清除</string>
+    <string name="otp_config_scanned">\u2705 已扫描 \'%1$s\' 的一次性密码 (OTP) 配置</string>
+    <string name="passkey_cxf_scanned">\u2705 已扫描 \'%1$s\' 的通行密钥 (CXF)</string>
+    <string name="posting_credentials">正在发送 %1$d 个凭据 …</string>
+    <string name="please_start_server_first">请先启动服务器</string>
+    <string name="please_enable_wifi_first">请先启用 Wi-Fi</string>
+    <string name="nfc_tag_no_id_for_verification">此 NFC 标签没有 ID，但验证需要该 ID。</string>
+    <string name="invalid_port_number">无效的端口号</string>
 </resources>

@@ -15,20 +15,27 @@ import app.keemobile.kotpass.models.EntryValue
 import app.keemobile.kotpass.models.Meta
 import app.keemobile.kotpass.models.TimeData
 import de.jepfa.yapm.model.encrypted.EncCredential
+import de.jepfa.yapm.model.passkey.PasskeyConfig
 import de.jepfa.yapm.model.secret.Password
 import de.jepfa.yapm.model.secret.SecretKeyHolder
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.label.LabelService
 import de.jepfa.yapm.service.secret.SaltService
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.label.Label
 import de.jepfa.yapm.util.DebugInfo
 import java.io.ByteArrayOutputStream
-import java.io.IOException
 import java.io.InputStream
 import java.util.*
 
 
 object KdbxService {
+
+    const val KPEX_PASSKEY_CREDENTIAL_ID = "KPEX_PASSKEY_CREDENTIAL_ID"
+    const val KPEX_PASSKEY_RELYING_PARTY = "KPEX_PASSKEY_RELYING_PARTY"
+    const val KPEX_PASSKEY_USER_HANDLE = "KPEX_PASSKEY_USER_HANDLE"
+    const val KPEX_PASSKEY_USERNAME = "KPEX_PASSKEY_USERNAME"
+    const val KPEX_PASSKEY_PRIVATE_KEY_PEM = "KPEX_PASSKEY_PRIVATE_KEY_PEM"
 
     private val credentialFactory: (String) -> Credentials = {
         Credentials.from(EncryptedValue.fromString(it)) //TODO use fromBinary
@@ -74,12 +81,15 @@ object KdbxService {
                                 EncryptedValue.fromString(password.toRawFormattedPassword().toString())
                             ),
                         )
+                        password.clear()
 
                         if (otpAuth != null) {
                             fields = fields.plus("otp" to EntryValue.Encrypted(
                                 EncryptedValue.fromString(otpAuth)
                             ))
                         }
+
+                        fields = addPasskeyFields(fields, secretKey, encCredential, user)
 
                         Entry(
                             encCredential.uid ?: UUID.randomUUID(),
@@ -130,29 +140,36 @@ object KdbxService {
                         val times = it.times
 
 
-                        if (fields.title != null && fields.password != null) {
+                        val packedPasskey = extractPackedPasskeyFromFields(fields)
+                        val otpContent = fields["otp"]?.content
+
+                        if (fields.title != null && (fields.password != null || packedPasskey != null || otpContent != null)) {
 
                             var expiresAt = if (times?.expiryTime != null) Date.from(times.expiryTime) else null
                             // For some unknown reasons sometimes credentials from Keepass have an expiry date equal or before the creation date.
                             // If so, we clear the expiration date.
-                            if (times?.creationTime != null && !times.creationTime!!.isBefore(times.expiryTime)) {
+                            if (times?.creationTime != null && times.expiryTime != null && !times.creationTime!!.isBefore(times.expiryTime)) {
                                 expiresAt = null
                             }
 
                             val modifiedAt = if (times?.lastModificationTime != null) Date.from(times.lastModificationTime) else null
+
+                            val recordUserName = fields.userName?.content?.takeIf { it.isNotBlank() }
+                                ?: fields[KPEX_PASSKEY_USERNAME]?.content
 
                             val record = CredentialFileRecord(
                                 it.uuid,
                                 count,
                                 fields.title?.content!!,
                                 fields.url?.content,
-                                fields.userName?.content,
-                                fields.password?.content!!,
+                                recordUserName,
+                                fields.password?.content.orEmpty(),
                                 fields.notes?.content.orEmpty(),
                                 if (expiresAt?.time == 0L) null else expiresAt,
                                 if (modifiedAt?.time == 0L) null else modifiedAt,
                                 it.tags,
-                                fields["otp"]?.content
+                                otpContent,
+                                packedPasskey,
                             )
 
                             it.tags.forEach { tag ->
@@ -174,6 +191,49 @@ object KdbxService {
         } catch (e: Exception) {
             DebugInfo.logException("KDBX", "Cannot read file", e)
             return null
+        }
+    }
+
+    private fun addPasskeyFields(
+        fields: EntryFields,
+        secretKey: SecretKeyHolder,
+        encCredential: EncCredential,
+        userName: String,
+    ): EntryFields {
+        if (encCredential.passkeyData == null) {
+            return fields
+        }
+        val passkeyConfig = PasskeyService.decryptPasskeyConfig(secretKey, encCredential) ?: return fields
+        val passkeyKeyPair = PasskeyService.decryptPasskeyKeyPair(secretKey, encCredential) ?: return fields
+        return try {
+            val privateKeyPem = PasskeyConfig.formatPrivateKeyPem(passkeyKeyPair.keyPair.private)
+            fields
+                .plus(KPEX_PASSKEY_CREDENTIAL_ID to EntryValue.Plain(passkeyConfig.credentialId))
+                .plus(KPEX_PASSKEY_RELYING_PARTY to EntryValue.Plain(passkeyConfig.rpId))
+                .plus(KPEX_PASSKEY_USER_HANDLE to EntryValue.Plain(passkeyConfig.userId))
+                .plus(KPEX_PASSKEY_USERNAME to EntryValue.Plain(userName))
+                .plus(KPEX_PASSKEY_PRIVATE_KEY_PEM to EntryValue.Encrypted(EncryptedValue.fromString(privateKeyPem)))
+        } finally {
+            passkeyKeyPair.clear()
+        }
+    }
+
+    private fun extractPackedPasskeyFromFields(fields: EntryFields): String? {
+        val credentialId = fields[KPEX_PASSKEY_CREDENTIAL_ID]?.content?.takeIf { it.isNotBlank() } ?: return null
+        val rpId = fields[KPEX_PASSKEY_RELYING_PARTY]?.content?.takeIf { it.isNotBlank() } ?: return null
+        val userHandle = fields[KPEX_PASSKEY_USER_HANDLE]?.content?.takeIf { it.isNotBlank() } ?: return null
+        val privateKeyPem = fields[KPEX_PASSKEY_PRIVATE_KEY_PEM]?.content?.takeIf { it.isNotBlank() } ?: return null
+
+        val passkeyKeyPair = PasskeyConfig.keyPairFromPrivateKeyPem(privateKeyPem) ?: return null
+        return try {
+            val config = PasskeyConfig(
+                credentialId = PasskeyConfig.normalizeBase64Url(credentialId),
+                rpId = rpId,
+                userId = PasskeyConfig.normalizeBase64Url(userHandle),
+            )
+            config.toPackedString(passkeyKeyPair.keyPair)
+        } finally {
+            passkeyKeyPair.clear()
         }
     }
 }

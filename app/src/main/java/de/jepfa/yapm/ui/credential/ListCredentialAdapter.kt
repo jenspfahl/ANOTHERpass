@@ -3,7 +3,7 @@ package de.jepfa.yapm.ui.credential
 import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
-import android.util.Log
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
@@ -28,6 +28,7 @@ import de.jepfa.yapm.service.PreferenceService.PREF_ENABLE_OVERLAY_FEATURE
 import de.jepfa.yapm.service.PreferenceService.PREF_EXPIRED_CREDENTIALS_ON_TOP
 import de.jepfa.yapm.service.PreferenceService.PREF_MARKED_CREDENTIALS_ON_TOP
 import de.jepfa.yapm.service.PreferenceService.PREF_SHOW_LABELS_IN_LIST
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.label.LabelFilter
 import de.jepfa.yapm.service.label.LabelService
 import de.jepfa.yapm.service.net.HttpCredentialRequestHandler
@@ -40,7 +41,6 @@ import de.jepfa.yapm.ui.label.Label.Companion.DEFAULT_CHIP_COLOR_ID
 import de.jepfa.yapm.ui.label.LabelDialogs
 import de.jepfa.yapm.usecase.credential.ExportCredentialUseCase
 import de.jepfa.yapm.util.*
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import java.util.*
 import kotlin.collections.HashSet
 
@@ -180,7 +180,8 @@ class ListCredentialAdapter(
 
             val enableOverlayFeature = PreferenceService.getAsBool(PREF_ENABLE_OVERLAY_FEATURE, listCredentialsActivity)
             val inAutofillMode = listCredentialsActivity.shouldPushBackAutoFill()
-            if (inAutofillMode || !enableOverlayFeature) {
+            val inPasskeyMode = listCredentialsActivity.isInPasskeyCreateMode() || listCredentialsActivity.isInPasskeyAuthMode()
+            if (inAutofillMode || inPasskeyMode || !enableOverlayFeature) {
                 holder.hideDetachPasswordIcon()
             }
 
@@ -202,6 +203,12 @@ class ListCredentialAdapter(
                     } else {
                         listCredentialsActivity.pushBackAutofill(credential, null)
                     }
+                } else if (listCredentialsActivity.isInPasskeyCreateMode()
+                    && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    listCredentialsActivity.completePasskeyCreation(credential)
+                } else if (listCredentialsActivity.isInPasskeyAuthMode()
+                    && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    listCredentialsActivity.completePasskeyAuthentication(credential)
                 } else {
                     val intent = Intent(listCredentialsActivity, ShowCredentialActivity::class.java)
 
@@ -560,6 +567,25 @@ class ListCredentialAdapter(
                                     filteredList.add(credential)
                                 }
                             }
+                            else if (SearchCommand.SEARCH_COMMAND_SEARCH_PASSKEY_RP.applies(charSequence)) {
+                                val searchRpId = SearchCommand.SEARCH_COMMAND_SEARCH_PASSKEY_RP.extractArg(charSequence)
+                                val passkeyConfig = PasskeyService.decryptPasskeyConfig(key, credential)
+                                if (passkeyConfig != null) {
+                                    val matches = if (exactMatch) {
+                                        passkeyConfig.rpId.lowercase() == searchRpId
+                                    } else {
+                                        containsValue(passkeyConfig.rpId, searchRpId)
+                                    }
+                                    if (matches) {
+                                        filteredList.add(credential)
+                                    }
+                                }
+                            }
+                            else if (SearchCommand.SEARCH_COMMAND_SHOW_PASSKEY.applies(charSequence)) {
+                                if (credential.passkeyData != null) {
+                                    filteredList.add(credential)
+                                }
+                            }
                             else if (SearchCommand.SEARCH_COMMAND_SHOW_MARKED.applies(charSequence)) {
                                 if (credential.pinned) {
                                     filteredList.add(credential)
@@ -640,39 +666,15 @@ class ListCredentialAdapter(
                                 }
                             }
                             else if (SearchCommand.SEARCH_COMMAND_SEARCH_IN_ALL.applies(charSequence)) {
-                                var searchString = SearchCommand.SEARCH_COMMAND_SEARCH_IN_ALL.extractArg(charSequence)
-                                if (containsValue(name, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(website, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(user, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(addInfo, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (uid != null && containsValue(uid, searchString)) {
+                                val searchString = SearchCommand.SEARCH_COMMAND_SEARCH_IN_ALL.extractArg(charSequence)
+                                if (matchesAllFields(key, credential, name, website, user, addInfo, uid, searchString)) {
                                     filteredList.add(credential)
                                 }
                             }
                             else if (charSequence.startsWith(SEARCH_COMMAND_START)) {
                                 // filter in all fields
-                                var searchString = charSequence.removePrefix(SEARCH_COMMAND_START).toString()
-                                if (containsValue(name, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(website, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(user, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (containsValue(addInfo, searchString)) {
-                                    filteredList.add(credential)
-                                }
-                                else if (uid != null && containsValue(uid, searchString)) {
+                                val searchString = charSequence.removePrefix(SEARCH_COMMAND_START).toString()
+                                if (matchesAllFields(key, credential, name, website, user, addInfo, uid, searchString)) {
                                     filteredList.add(credential)
                                 }
                             }
@@ -710,13 +712,36 @@ class ListCredentialAdapter(
                 }
                 else {
                     // in some cases the filter result is null in Android 13, recreate it
-                    Log.i(LOG_PREFIX + "LST", "Null in pop search result")
+                    Logger.i("LST", "Null in pop search result")
                     //listCredentialsActivity.recreate() this seems useless in most cases
                 }
             }
 
+            private fun matchesAllFields(
+                key: SecretKeyHolder,
+                credential: EncCredential,
+                name: String,
+                website: String,
+                user: String,
+                addInfo: String,
+                uid: String?,
+                searchString: String,
+            ): Boolean {
+                if (containsValue(name, searchString)
+                    || containsValue(website, searchString)
+                    || containsValue(user, searchString)
+                    || containsValue(addInfo, searchString)
+                    || (uid != null && containsValue(uid, searchString))
+                ) {
+                    return true
+                }
+                val passkeyConfig = PasskeyService.decryptPasskeyConfig(key, credential) ?: return false
+                return containsValue(passkeyConfig.rpId, searchString)
+                    || containsValue(passkeyConfig.credentialId, searchString)
+            }
+
             private fun containsValue(value: String, searchString: String): Boolean {
-                return value.lowercase().contains(searchString)
+                return value.contains(searchString, ignoreCase = true)
             }
 
         }

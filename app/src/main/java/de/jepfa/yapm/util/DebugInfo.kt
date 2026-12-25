@@ -3,7 +3,6 @@ package de.jepfa.yapm.util
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import de.jepfa.yapm.BuildConfig
 import de.jepfa.yapm.database.YapmDatabase
 import de.jepfa.yapm.service.PreferenceService
@@ -50,17 +49,17 @@ object DebugInfo {
         }
         exceptionLogger.add(value)
 
-        Log.e(prefix, msg, e)
+        Logger.e(prefix, msg, e)
     }
 
     fun logServer(msg: String) {
         serverLogger.add(msg)
-        Log.i(SERVER_LOG_PREFIX, msg)
+        Logger.i("HttpServer", msg)
     }
 
     fun getVersionName(context: Context): String {
         val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-        return pInfo.versionName
+        return pInfo.versionName?:""
     }
 
     fun getVersionCode(context: Context): Int {

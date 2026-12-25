@@ -1,7 +1,6 @@
 package de.jepfa.yapm.service.otp
 
 import android.net.Uri
-import android.util.Log
 import de.jepfa.yapm.model.encrypted.OtpData
 import de.jepfa.yapm.model.otp.OtpConfig
 import de.jepfa.yapm.model.otp.OtpMode
@@ -15,6 +14,7 @@ import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 import kotlin.experimental.and
 import kotlin.math.pow
+import de.jepfa.yapm.util.Logger
 
 
 object OtpService {
@@ -25,7 +25,7 @@ object OtpService {
         timestamp: Date
     ): Password? {
         if (!otpConfig.isValid()) {
-            Log.w("OTP", "empty config")
+            Logger.w("OTP", "empty config")
             return null
         }
         if (otpConfig.mode == OtpMode.HOTP) {

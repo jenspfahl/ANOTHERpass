@@ -16,7 +16,7 @@ object Constants {
     val LOG_PREFIX = "ANOSS/"
     val MIN_PIN_LENGTH = 6
     val MAX_LABELS_PER_CREDENTIAL = 5
-    val MAX_CREDENTIAL_PASSWD_LENGTH = 50
+    val MAX_CREDENTIAL_PASSWD_LENGTH = 100
 
     val MASTER_KEY_BYTE_SIZE = 128
 
@@ -37,7 +37,12 @@ object Constants {
     const val ACTION_EXCLUDE_FROM_AUTOFILL = "excludeFromAutofill"
     const val ACTION_PAUSE_AUTOFILL = "pauseAutofill"
     const val ACTION_PREFILLED_FROM_EXTENSION = "prefilledFromExtension"
-    const val ACTION_OPEN_AUTOFILL_DIALOG = "openAutofillDialog"
+    const val ACTION_PREFILLED_FROM_PASSKEY = "prefilledFromPasskey"
+    const val ACTION_OPEN_AUTO_BACKUP_DIALOG = "openAutoBackupDialog"
+    const val ACTION_CREATE_PASSKEY = "createPasskey"
+    const val ACTION_GET_PASSKEY = "getPasskey"
+    const val ACTION_GET_PASSKEY_FROM_LIST = "getPasskeyFromList"
+    const val ACTION_UNLOCK_FOR_PASSKEY = "unlockForPasskey"
 
 
 

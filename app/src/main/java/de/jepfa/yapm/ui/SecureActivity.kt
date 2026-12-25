@@ -2,25 +2,35 @@ package de.jepfa.yapm.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.MotionEvent
 import android.view.WindowManager
 import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.model.session.Session
+import de.jepfa.yapm.service.overlay.DetachActivity
 import de.jepfa.yapm.service.overlay.OverlayShowingService
 import de.jepfa.yapm.ui.login.LoginActivity
 import de.jepfa.yapm.util.ClipboardUtil
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import java.util.concurrent.TimeUnit
+import de.jepfa.yapm.util.Logger
 
 abstract class SecureActivity : BaseActivity() {
 
     @Volatile
     protected var checkSession = true
 
+    @Volatile
+    internal var waitingForLoginResult = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         checkSecret()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == SecretChecker.loginRequestCode) {
+            waitingForLoginResult = false
+        }
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -37,7 +47,9 @@ abstract class SecureActivity : BaseActivity() {
         super.onResume()
         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         closeOverlayDialogs()
-        checkSecret()
+        if (!isFinishing) {
+            checkSecret()
+        }
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
@@ -61,6 +73,7 @@ abstract class SecureActivity : BaseActivity() {
     fun closeOverlayDialogs() {
         val intent = Intent(this, OverlayShowingService::class.java)
         stopService(intent)
+        DetachActivity.closeActiveDetach()
     }
 
     @Synchronized
@@ -82,6 +95,7 @@ abstract class SecureActivity : BaseActivity() {
 
         const val fromSecretChecker = "fromSecretChecker"
         const val fromAutofill = "fromAutofill"
+        const val fromPasskey = "fromPasskey"
         const val fromNotification = "fromNotification"
         const val loginRequestCode = 38632
 
@@ -106,12 +120,14 @@ abstract class SecureActivity : BaseActivity() {
                     activity.closeOverlayDialogs()
                 }
 
-                if (!isLoginIntended()) {
+                if (!activity.waitingForLoginResult && !isLoginIntended()) {
                     val intent = Intent(activity, LoginActivity::class.java)
                     intent.putExtras(incomingIntent)
                     intent.putExtra(fromSecretChecker, true)
                     intent.action = incomingIntent.action
-                    if (incomingIntent.getBooleanExtra(fromAutofill, false)) {
+                    if (incomingIntent.getBooleanExtra(fromAutofill, false)
+                        || incomingIntent.getBooleanExtra(fromPasskey, false)) {
+                        activity.waitingForLoginResult = true
                         activity.startActivityForResult(intent, loginRequestCode)
                         activity.lock()
                     }
@@ -135,7 +151,7 @@ abstract class SecureActivity : BaseActivity() {
 
         private fun loginIntended(activity: SecureActivity) {
             loginActivityIntended = System.currentTimeMillis()
-            Log.i(LOG_PREFIX + "CS", "login intended at $loginActivityIntended from $activity")
+            Logger.i("CS", "login intended at $loginActivityIntended from $activity")
         }
     }
 }

@@ -9,9 +9,17 @@
         app:defaultValue="true"/>
 
     <SwitchPreferenceCompat
+        app:key="YAPM/pref:overlay_use_pip"
+        app:title="@string/pref_overlay_use_pip"
+        app:summary="@string/pref_overlay_summary_use_pip"
+        app:dependency="YAPM/pref:enable_overlay_feature"
+        app:iconSpaceReserved="false"
+        app:singleLineTitle="false"
+        app:defaultValue="true"/>
+
+    <SwitchPreferenceCompat
         app:key="YAPM/pref:transparent_overlay"
         app:title="@string/pref_overlay_transparent_overlay"
-        app:dependency="YAPM/pref:enable_overlay_feature"
         app:iconSpaceReserved="false"
         app:singleLineTitle="false"
         app:defaultValue="true"/>
@@ -38,7 +46,6 @@
         app:entryValues="@array/overlay_size_values"
         app:key="YAPM/pref:overlay_size"
         app:title="@string/pref_overlay_size_title"
-        app:dependency="YAPM/pref:enable_overlay_feature"
         app:iconSpaceReserved="false"
         app:singleLineTitle="false"
         app:useSimpleSummaryProvider="true"/>

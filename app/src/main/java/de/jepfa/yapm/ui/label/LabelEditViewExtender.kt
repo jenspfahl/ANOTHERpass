@@ -8,6 +8,7 @@ import android.widget.ImageView
 import androidx.core.view.iterator
 import androidx.core.view.size
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import de.jepfa.yapm.R
@@ -21,8 +22,11 @@ import de.jepfa.yapm.util.toastText
 import kotlin.random.Random
 
 
-class LabelEditViewExtender(private val activity: SecureActivity,
-                            view: View) {
+class LabelEditViewExtender(
+    private val activity: SecureActivity,
+    view: View,
+    lifecycleOwner: LifecycleOwner = activity,
+) {
 
     private val LAST_CHARS = listOf(' ', '\t', System.lineSeparator())
 
@@ -36,21 +40,29 @@ class LabelEditViewExtender(private val activity: SecureActivity,
 
         editCredentialLabelsTextView.setAdapter(allLabelAdapter)
 
+        ensureLabelsLoadedFromViewModel()
+
+        activity.labelViewModel.allLabels.observe(lifecycleOwner) { labels ->
+            activity.masterSecretKey?.let { key ->
+                LabelService.defaultHolder.initLabels(key, labels.toSet())
+                refreshAvailableLabels()
+            }
+        }
+
         editCredentialLabelsTextView.setOnItemClickListener { parent, _, position, _ ->
             editCredentialLabelsTextView.text = null
             val selectedLabel = parent.getItemAtPosition(position) as Label
             addLabelToLabelGroup(selectedLabel)
         }
 
+        editCredentialLabelsTextView.setOnClickListener {
+            if (editCredentialLabelsTextView.text.isNullOrBlank()) {
+                showAvailableLabelsDropDown(toastIfEmpty = false)
+            }
+        }
+
         view.findViewById<ImageView>(R.id.autocomplete_label_icon)?.setOnClickListener {
-            if (LabelService.defaultHolder.isEmpty()) {
-                toastText(activity, R.string.start_typing_to_filter_labels)
-            }
-            else {
-                // Doesn't work: editCredentialLabelsTextView.showDropDown()
-                editCredentialLabelsTextView.requestFocus()
-                editCredentialLabelsTextView.text.append(" ")
-            }
+            showAvailableLabelsDropDown(toastIfEmpty = true)
         }
 
         editCredentialLabelsTextView.setOnFocusChangeListener { v, hasFocus ->
@@ -99,10 +111,61 @@ class LabelEditViewExtender(private val activity: SecureActivity,
 
     fun addPersistedLabels(labels: List<Label>) {
         labels
-            .forEachIndexed { _, label ->
-                createAndAddChip(label, editCredentialLabelsChipGroup)
+            .forEach { label ->
+                if (!containsLabel(editCredentialLabelsChipGroup, label)) {
+                    createAndAddChip(label, editCredentialLabelsChipGroup)
+                }
             }
+    }
 
+    fun refreshAvailableLabels(showDropDownIfFocused: Boolean = true) {
+        val selectedNames = getCommittedLabelNames().toSet()
+        val availableLabels = LabelService.defaultHolder.getAllLabels()
+            .filterNot { selectedNames.contains(it.name) }
+        allLabelAdapter.updateLabels(availableLabels)
+        if (showDropDownIfFocused && (editCredentialLabelsTextView.hasFocus() || editCredentialLabelsTextView.isPopupShowing)) {
+            allLabelAdapter.filter.filter(editCredentialLabelsTextView.text) { count ->
+                if (count > 0 && (editCredentialLabelsTextView.hasFocus() || editCredentialLabelsTextView.isPopupShowing)) {
+                    editCredentialLabelsTextView.post {
+                        if (editCredentialLabelsTextView.isAttachedToWindow && editCredentialLabelsTextView.hasFocus()) {
+                            editCredentialLabelsTextView.showDropDown()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun ensureLabelsLoadedFromViewModel() {
+        if (LabelService.defaultHolder.isEmpty()) {
+            activity.masterSecretKey?.let { key ->
+                activity.labelViewModel.allLabels.value?.let { labels ->
+                    LabelService.defaultHolder.initLabels(key, labels.toSet())
+                    refreshAvailableLabels(showDropDownIfFocused = false)
+                }
+            }
+        }
+    }
+
+    private fun showAvailableLabelsDropDown(toastIfEmpty: Boolean) {
+        ensureLabelsLoadedFromViewModel()
+        if (LabelService.defaultHolder.isEmpty()) {
+            if (toastIfEmpty) {
+                toastText(activity, R.string.start_typing_to_filter_labels)
+            }
+            return
+        }
+        refreshAvailableLabels(showDropDownIfFocused = false)
+        editCredentialLabelsTextView.requestFocus()
+        allLabelAdapter.filter.filter(editCredentialLabelsTextView.text) { count ->
+            if (count > 0) {
+                editCredentialLabelsTextView.post {
+                    if (editCredentialLabelsTextView.isAttachedToWindow) {
+                        editCredentialLabelsTextView.showDropDown()
+                    }
+                }
+            }
+        }
     }
 
     fun getCommittedLabelNames(): List<String> {

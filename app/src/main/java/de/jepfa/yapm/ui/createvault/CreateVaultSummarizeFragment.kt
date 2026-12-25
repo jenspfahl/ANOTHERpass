@@ -2,7 +2,6 @@ package de.jepfa.yapm.ui.createvault
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -38,12 +37,12 @@ import de.jepfa.yapm.ui.createvault.CreateVaultActivity.Companion.ARG_ENC_MASTER
 import de.jepfa.yapm.usecase.secret.ExportEncMasterPasswordUseCase
 import de.jepfa.yapm.usecase.vault.BenchmarkLoginIterationsUseCase
 import de.jepfa.yapm.usecase.vault.CreateVaultUseCase
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
 import de.jepfa.yapm.util.PasswordColorizer
 import de.jepfa.yapm.util.getEncrypted
 import de.jepfa.yapm.util.toReadableFormat
 import de.jepfa.yapm.util.toastText
+import de.jepfa.yapm.util.Logger
 
 class CreateVaultSummarizeFragment : BaseFragment() {
 
@@ -270,7 +269,7 @@ class CreateVaultSummarizeFragment : BaseFragment() {
                 else
                     null
 
-                Log.d(LOG_PREFIX + "ITERATIONS", "final iterations=$iterations")
+                Logger.d("ITERATIONS", "final iterations=$iterations")
 
                 getBaseActivity()?.let { baseActivity ->
 

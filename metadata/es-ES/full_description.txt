@@ -1,0 +1,35 @@
+<b>¡Con ANOTHERpass no tienes que crear ni recordar una contraseña maestra larga y compleja!</b>
+
+ANOTHERpass ofrece una autenticación inteligente en dos factores para desbloquear tu bóveda de credenciales. Estos factores son el conocimiento (un PIN) y la posesión (la contraseña maestra como token físico). En lugar de memorizar una contraseña maestra larga y complicada, solo recuerdas un PIN y llevas contigo la contraseña maestra como código QR o etiqueta NFC. Además, puedes guardar la contraseña maestra de forma segura en el dispositivo protegida con datos biométricos (por ejemplo, huella dactilar).
+
+ANOTHERpass genera para ti contraseñas fáciles de escribir pero muy seguras. Las llamadas <i>pseudophrases</i> parecen palabras reales, pero siguen siendo aleatorias e impredecibles. ¡La fortaleza de la contraseña depende de su longitud (16–32 caracteres)!
+
+Con la <a href="https://anotherpass.jepfa.de/extension">extensión de navegador ANOTHERpass</a> para Firefox y Chrome también puedes usar tus credenciales en tu portátil en casa o en el trabajo.
+
+Además de otras funciones como búsqueda potente, agrupación e importación/exportación hacia y desde varios formatos como Keepass y CSV, la aplicación también funciona como una app de autenticación segura (2FA).
+
+
+<b>Funciones principales</b>
+
+– Autenticación sencilla en dos factores (PIN y contraseña maestra como token físico, o PIN y biometría para un acceso rápido y cómodo)
+– Sin contraseñas maestras débiles ni complicadas que memorizar: solo tienes que exportarla (a un código QR o etiqueta NFC)
+– Generador de contraseñas seguro pero fácil de leer (<i>pseudophrases</i> de longitud flexible)
+– Cifrado sólido y moderno, totalmente configurable (AES 128/256, Blowfish 128/256, Chacha20, Argon2, PBKDF)
+– Utiliza un chip de seguridad integrado o TEE (Trusted Execution Environment) si está disponible
+– Compatibilidad con Autocompletar (Autofill)
+- Funciona junto con la <a href="https://anotherpass.jepfa.de/extension">extensión de navegador ANOTHERpass</a> para compartir credenciales dentro de una red local (por ejemplo, de la app al ordenador de escritorio)
+– Totalmente sin conexión; el permiso de Internet solo es necesario para la compatibilidad con la extensión del navegador
+– Compatibilidad 2FA para contraseñas de un solo uso (HOTP y TOTP)
+– Notificación para credenciales caducadas
+- Portapapeles inseguro desactivado de forma predeterminada
+- Las contraseñas pueden mostrarse sobre otras aplicaciones para facilitar su copia manual
+– Exportación e importación (automática) de la bóveda de credenciales
+– Exportación separada de la bóveda y la clave maestra (esta última de forma analógica si se desea)
+- Opción para exportar o externalizar credenciales individuales
+- Ofuscación posible de contraseñas individuales como protección adicional
+- Modo opcional de autodestrucción tras demasiados intentos fallidos de inicio de sesión
+- Compatibilidad con tema oscuro ;-)
+
+Para más información, visita <a href="https://anotherpass.jepfa.de">anotherpass.jepfa.de</a>
+
+Si te gusta la aplicación, ¡dale una estrella en <a href="https://github.com/jenspfahl/ANOTHERpass">Github</a>!

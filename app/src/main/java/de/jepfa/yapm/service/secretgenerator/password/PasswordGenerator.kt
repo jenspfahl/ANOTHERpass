@@ -28,12 +28,13 @@ class PasswordGenerator(
     override fun calcCombinationCount(spec: PasswordGeneratorSpec): Double {
         val material = extractMaterial(spec)
         val specialChars = getSpecialCharsToUse(spec)
-        var combinations = Math.pow(material.length.toDouble(), spec.strength.ordinaryPasswordLength.toDouble())
+        val targetLength = getTargetLength(spec).toDouble()
+        var combinations = Math.pow(material.length.toDouble(), targetLength)
 
 
         // step 1: always remove all with no lower case
 
-        val withNoLowerCaseCombinations = Math.pow(material.length.toDouble() - lowerCase.length, spec.strength.ordinaryPasswordLength.toDouble())
+        val withNoLowerCaseCombinations = Math.pow(material.length.toDouble() - lowerCase.length, targetLength)
         combinations -= withNoLowerCaseCombinations
 
         // step 2: dynamic in-/exclusion
@@ -41,22 +42,22 @@ class PasswordGenerator(
         // if with upper case
         if (!spec.noUpperCase) {
             // remove all with no upper case
-            val noUpperCaseCombinations = Math.pow(material.length.toDouble() - upperCase.length, spec.strength.ordinaryPasswordLength.toDouble())
+            val noUpperCaseCombinations = Math.pow(material.length.toDouble() - upperCase.length, targetLength)
             combinations -= noUpperCaseCombinations
 
             // add back all with no upper case AND no lower case (still removed at step 1)
-            val noLowerCaseAndUpperCaseCombinations = Math.pow(material.length.toDouble() - lowerCase.length - upperCase.length, spec.strength.ordinaryPasswordLength.toDouble())
+            val noLowerCaseAndUpperCaseCombinations = Math.pow(material.length.toDouble() - lowerCase.length - upperCase.length, targetLength)
             combinations += noLowerCaseAndUpperCaseCombinations
         }
 
         // if with digits
         if (!spec.noDigits) {
             // remove all with no digits
-            val noDigitsCombinations = Math.pow(material.length.toDouble() - digits.length, spec.strength.ordinaryPasswordLength.toDouble())
+            val noDigitsCombinations = Math.pow(material.length.toDouble() - digits.length, targetLength)
             combinations -= noDigitsCombinations
 
             // add back all with no digits AND no lower case (still removed at step 1)
-            val noLowerCaseAndDigitsCombinations = Math.pow(material.length.toDouble() - lowerCase.length - digits.length, spec.strength.ordinaryPasswordLength.toDouble())
+            val noLowerCaseAndDigitsCombinations = Math.pow(material.length.toDouble() - lowerCase.length - digits.length, targetLength)
             combinations += noLowerCaseAndDigitsCombinations
         }
 
@@ -64,11 +65,11 @@ class PasswordGenerator(
         if (!spec.noSpecialChars) {
 
             // remove all with no special chars
-            val noSpecialCharsCombinations = Math.pow(material.length.toDouble() - specialChars.length, spec.strength.ordinaryPasswordLength.toDouble())
+            val noSpecialCharsCombinations = Math.pow(material.length.toDouble() - specialChars.length, targetLength)
             combinations -= noSpecialCharsCombinations
 
             // add back all with no special chars AND no lower case (still removed at step 1)
-            val noLowerCaseAndSpecialCharsCombinations = Math.pow(material.length.toDouble() - lowerCase.length - specialChars.length, spec.strength.ordinaryPasswordLength.toDouble())
+            val noLowerCaseAndSpecialCharsCombinations = Math.pow(material.length.toDouble() - lowerCase.length - specialChars.length, targetLength)
             combinations += noLowerCaseAndSpecialCharsCombinations
 
 
@@ -78,17 +79,17 @@ class PasswordGenerator(
 
         if (!spec.noUpperCase && !spec.noDigits) {
             // if with upper case AND digits, add back all with no upper case AND no digit (still removed at step 2)
-            val noUpperCaseAndNoDigitsCombinations = Math.pow(material.length.toDouble() - upperCase.length - digits.length, spec.strength.ordinaryPasswordLength.toDouble())
+            val noUpperCaseAndNoDigitsCombinations = Math.pow(material.length.toDouble() - upperCase.length - digits.length, targetLength)
             combinations += noUpperCaseAndNoDigitsCombinations
         }
         if (!spec.noUpperCase && !spec.noSpecialChars) {
             // if with upper case AND special chars, add back all with no upper case AND no special char (still removed at step 2)
-            val noUpperCaseAndNoSpecialCharsCombinations = Math.pow(material.length.toDouble() - upperCase.length - specialChars.length, spec.strength.ordinaryPasswordLength.toDouble())
+            val noUpperCaseAndNoSpecialCharsCombinations = Math.pow(material.length.toDouble() - upperCase.length - specialChars.length, targetLength)
             combinations += noUpperCaseAndNoSpecialCharsCombinations
         }
         if (!spec.noDigits && !spec.noSpecialChars) {
             // if with digits AND special chars, add back all with no digits AND no special char (still removed at step 2)
-            val noDigitsAndNoSpecialCharsCombinations = Math.pow(material.length.toDouble() - digits.length - specialChars.length, spec.strength.ordinaryPasswordLength.toDouble())
+            val noDigitsAndNoSpecialCharsCombinations = Math.pow(material.length.toDouble() - digits.length - specialChars.length, targetLength)
             combinations += noDigitsAndNoSpecialCharsCombinations
         }
 
@@ -98,19 +99,19 @@ class PasswordGenerator(
         if (!spec.noUpperCase && !spec.noDigits && !spec.noSpecialChars) {
 
             // remove only with lower case
-            val onlyLowerCaseCombinations = Math.pow(lowerCase.length.toDouble(), spec.strength.ordinaryPasswordLength.toDouble())
+            val onlyLowerCaseCombinations = Math.pow(lowerCase.length.toDouble(), targetLength)
             combinations -= onlyLowerCaseCombinations
 
             // remove all with only upper case
-            val onlyUpperCaseCombinations = Math.pow(upperCase.length.toDouble(), spec.strength.ordinaryPasswordLength.toDouble())
+            val onlyUpperCaseCombinations = Math.pow(upperCase.length.toDouble(), targetLength)
             combinations -= onlyUpperCaseCombinations
 
             // remove all with only digits
-            val onlyDigitsCombinations = Math.pow(digits.length.toDouble(), spec.strength.ordinaryPasswordLength.toDouble())
+            val onlyDigitsCombinations = Math.pow(digits.length.toDouble(), targetLength)
             combinations -= onlyDigitsCombinations
 
             // remove all with only special chars
-            val onlySpecialCharsCombinations = Math.pow(specialChars.length.toDouble(), spec.strength.ordinaryPasswordLength.toDouble())
+            val onlySpecialCharsCombinations = Math.pow(specialChars.length.toDouble(), targetLength)
             combinations -= onlySpecialCharsCombinations
         }
 
@@ -153,13 +154,17 @@ class PasswordGenerator(
     }
 
     private fun generatePassword(spec: PasswordGeneratorSpec, context: Context?): CharArray {
-        val buffer = CharArray(spec.strength.ordinaryPasswordLength)
+        val buffer = CharArray(getTargetLength(spec))
         val material = extractMaterial(spec)
 
         for (i in buffer.indices) {
             buffer[i] = random(material)
         }
         return buffer
+    }
+
+    private fun getTargetLength(spec: PasswordGeneratorSpec): Int {
+        return spec.length ?: spec.strength.ordinaryPasswordLength
     }
 
     private fun extractMaterial(spec: PasswordGeneratorSpec): String {

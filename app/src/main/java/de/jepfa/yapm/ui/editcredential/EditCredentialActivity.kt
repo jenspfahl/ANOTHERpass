@@ -36,6 +36,7 @@ class EditCredentialActivity : AutofillPushBackActivityBase(), RequestFlows {
 
     public override fun onCreate(savedInstanceState: Bundle?) {
 
+
         val idExtra = intent.getIntExtra(EncCredential.EXTRA_CREDENTIAL_ID, -1)
         if (idExtra == -1) {
             setTitle(R.string.title_new_credential)
@@ -58,7 +59,7 @@ class EditCredentialActivity : AutofillPushBackActivityBase(), RequestFlows {
                 suggestedWebSite = splitted.getOrNull(2)
                 suggestedUser = splitted.getOrNull(3)
             }
-            else if (isOpenedFromWebExtension()) {
+            else if (isOpenedFromWebExtension() || action == Constants.ACTION_PREFILLED_FROM_PASSKEY) {
                 suggestedCredentialName = intent.getStringExtra("name")
                 suggestedWebSite = intent.getStringExtra("domain")
                 suggestedUser = intent.getStringExtra("user")
@@ -74,7 +75,8 @@ class EditCredentialActivity : AutofillPushBackActivityBase(), RequestFlows {
         }
         setContentView(R.layout.activity_edit_credential)
 
-        rootView = findViewById(R.id.edit_credential)
+        rootView = findViewById(R.id.edit_credential_screen)
+        correctInsetsAndStatusBar(rootView)
 
         labelViewModel.allLabels.observe(this) { labels ->
             masterSecretKey?.let { key ->
@@ -115,6 +117,7 @@ class EditCredentialActivity : AutofillPushBackActivityBase(), RequestFlows {
             }
         }
     }
+
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)

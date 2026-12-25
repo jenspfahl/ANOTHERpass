@@ -12,6 +12,7 @@ import de.jepfa.yapm.model.otp.OtpConfig.Companion.stringToBase32Key
 import de.jepfa.yapm.model.otp.OtpMode
 import de.jepfa.yapm.model.secret.Password
 import de.jepfa.yapm.model.secret.SecretKeyHolder
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.util.DebugInfo
 import de.jepfa.yapm.util.toUUIDFromBase64String
@@ -31,6 +32,7 @@ data class DecryptedExportableCredential(
     val v: Boolean, // veiled
     val m: Long?, // modify timestamp,
     val a: Boolean?, // attached/pinned
+    val pk: String? = null, // packed passkey
 ) {
     fun toEncCredential(key: SecretKeyHolder): EncCredential {
         val encName = SecretService.encryptCommonString(key, n)
@@ -41,6 +43,7 @@ data class DecryptedExportableCredential(
         val encExpiresAt = if (e != null) SecretService.encryptLong(key, e) else SecretService.encryptLong(key, 0L)
         val encLabels = SecretService.encryptCommonString(key, l)
         val encOtpAuthUri = OtpConfig.createFromPacked(o, n, u)?.let {  SecretService.encryptCommonString(key, it.toString()) }
+        val passkeyData = PasskeyService.createPasskeyDataFromPacked(key, pk)
 
         p.clear()
         return EncCredential(
@@ -62,6 +65,7 @@ data class DecryptedExportableCredential(
                 encExpiresAt,
             ),
             if (encOtpAuthUri != null) OtpData(encOtpAuthUri) else null,
+            passkeyData,
             a?:false,
         )
     }
@@ -80,6 +84,7 @@ data class DecryptedExportableCredential(
         const val ATTRIB_VEILED = "v"
         const val ATTRIB_MODIFIED_AT = "m"
         const val ATTRIB_PINNED = "a"
+        const val ATTRIB_PASSKEY = "pk"
 
         fun fromJson(json: JsonElement): DecryptedExportableCredential? {
             try {
@@ -98,6 +103,7 @@ data class DecryptedExportableCredential(
                     jsonObject.get(ATTRIB_VEILED).asBoolean,
                     jsonObject.get(ATTRIB_MODIFIED_AT)?.asLong,
                     jsonObject.get(ATTRIB_PINNED)?.asBoolean,
+                    jsonObject.get(ATTRIB_PASSKEY)?.asString,
 
                     )
             } catch (e: Exception) {

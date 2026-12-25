@@ -27,6 +27,7 @@ class OtpViewer(
     private val activity: SecureActivity,
     private val hotpCounterChanged: () -> Unit,
     private var masked: Boolean = false,
+    private val collapseWhenHidden: Boolean = false,
     ) {
 
     private val timer = Handler(Looper.getMainLooper())
@@ -131,7 +132,7 @@ class OtpViewer(
     }
 
     private fun hideOtpView() {
-        otpView.visibility = View.INVISIBLE
+        otpView.visibility = if (collapseWhenHidden) View.GONE else View.INVISIBLE
     }
 
     private fun adjustHOTPCounter() {

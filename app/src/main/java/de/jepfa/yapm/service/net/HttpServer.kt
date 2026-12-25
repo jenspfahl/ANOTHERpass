@@ -1,6 +1,7 @@
 package de.jepfa.yapm.service.net
 
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -8,7 +9,6 @@ import android.net.NetworkRequest
 import android.net.wifi.WifiManager
 import android.text.format.Formatter
 import android.util.Base64
-import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.Validable.Companion.FAILED_STRING
@@ -23,19 +23,22 @@ import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.service.io.TempFileService
 import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.SecureActivity
+import de.jepfa.yapm.ui.importcredentials.ImportCredentialsActivity
+import de.jepfa.yapm.ui.importvault.ImportVaultActivity
 import de.jepfa.yapm.util.*
 import io.ktor.http.*
-import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
 import io.ktor.server.plugins.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.util.pipeline.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 import java.io.File
+import java.lang.ref.WeakReference
 import java.math.BigInteger
 import java.net.InetAddress
 import java.util.*
@@ -46,10 +49,12 @@ object HttpServer {
 
     const val NO_IP_ADDRESS_AVAILABLE = "0.0.0.0"
     const val DEFAULT_HTTP_SERVER_PORT = 8787
+    const val MAX_UPLOAD_PAYLOAD_CHARS = FileUtil.MAX_FILE_SIZE_MB * 2
     val SERVER_LOG_PREFIX = Constants.LOG_PREFIX + "HttpServer"
 
     private val REGEX_WEB_CLIENT_ID = Regex("[A-Z]{3}-[A-Z]{3}")
-    private var latestDownloadKey: String? = null
+    private val pendingDownloadStore = PendingFileTransferStore()
+    private val pendingUploadStore = PendingFileTransferStore()
 
     enum class Action {LINKING, REQUEST_CREDENTIAL}
 
@@ -70,340 +75,606 @@ object HttpServer {
     }
 
 
-    private var httpServer: NettyApplicationEngine? = null
+    private val serverMutex = Mutex()
+    private val requestThrottle = RequestFailureThrottle()
+    private var appContext: Context? = null
+    private var currentNetworkCallback: ConnectivityManager.NetworkCallback? = null
+
+    @Volatile
+    private var currentActivity: WeakReference<SecureActivity>? = null
+    @Volatile
+    private var serverStatusCallback: HttpServerCallback? = null
+
+    private var httpServer: EmbeddedServer<NettyApplicationEngine, NettyApplicationEngine.Configuration>? = null
+    @Volatile
     private var isHttpServerRunning = false
+    @Volatile
     private var isHttpServerStarting = false
+    @Volatile
     private var isHttpServerStopping = false
 
     var linkHttpCallback: HttpCallback? = null
     var requestCredentialHttpCallback: HttpCallback? = null
 
-    fun startApiServerAsync(
-        _port: Int, activity: SecureActivity,
-        httpServerCallback: HttpServerCallback,
-    ): Deferred<Boolean> {
+    fun attachUiCallbacks(activity: SecureActivity, httpServerCallback: HttpServerCallback) {
+        appContext = activity.applicationContext
+        currentActivity = WeakReference(activity)
+        serverStatusCallback = httpServerCallback
+    }
+
+    fun detachUiCallbacks(activity: SecureActivity) {
+        if (currentActivity?.get() === activity) {
+            currentActivity = null
+            serverStatusCallback = null
+        }
+        if (requestCredentialHttpCallback === activity) {
+            requestCredentialHttpCallback = null
+        }
+    }
+
+    private suspend fun startApiServerInternal(_port: Int): Boolean {
         isHttpServerStarting = true
-        return CoroutineScope(Dispatchers.IO).async {
 
-            Log.i("HTTP", "start API server")
-            try {
-                val environment = applicationEngineEnvironment {
-                    connector {
-                        port = _port
+        Logger.i("HTTP", "start API server")
+        try {
+
+            Logger.i("HTTP", "launch API server")
+            if (httpServer != null) {
+                httpServer?.stopSuspend(gracePeriodMillis = 100, timeoutMillis = 500)
+                httpServer = null
+            }
+
+            httpServer = embeddedServer(Netty, port = _port) {
+                routing {
+                    options {
+                        call.response.header(
+                            "Access-Control-Allow-Origin",
+                            "*"
+                        )
+                        call.response.header(
+                            "Access-Control-Allow-Headers",
+                            "X-WebClientId,Content-Type"
+                        )
+
+                        call.respond(
+                            status = HttpStatusCode.OK,
+                            message = ""
+                        )
                     }
-                    module {
-                        routing {
-                            options {
-                                call.response.header(
-                                    "Access-Control-Allow-Origin",
-                                    "*"
-                                )
-                                call.response.header(
-                                    "Access-Control-Allow-Headers",
-                                    "X-WebClientId,Content-Type"
-                                )
+                    options("/{uploadKey}") {
+                        call.response.header(
+                            "Access-Control-Allow-Origin",
+                            "*"
+                        )
+                        call.response.header(
+                            "Access-Control-Allow-Headers",
+                            "X-WebClientId,Content-Type"
+                        )
+                        call.response.header(
+                            "Access-Control-Allow-Methods",
+                            "GET,POST,OPTIONS"
+                        )
 
-                                call.respond(
-                                    status = HttpStatusCode.OK,
-                                    message = ""
+                        call.respond(
+                            status = HttpStatusCode.OK,
+                            message = ""
+                        )
+                    }
+                    get("/") {
+
+                        serverLog(
+                            origin = call.request.origin,
+                            msg = "GET request received, ignored",
+                        )
+
+                        call.respondText(
+                            text = "Download the ANOTHERpass browser extension to use the app as a credential server. It can be downloaded <a href=\"https://anotherpass.jepfa.de/extension/\">here</a>.",
+                            contentType = ContentType("text", "html"),
+                        )
+
+                    }
+                    get("/{downloadKey}") {
+
+                        call.response.header(
+                            "Access-Control-Allow-Origin",
+                            "*"
+                        )
+
+                        if (Session.isDenied()) {
+                            respondError(
+                                null,
+                                HttpStatusCode.Unauthorized,
+                                "no active session",
+                            )
+                            shutdownAllAsync()
+                            return@get
+                        }
+
+                        if (respondIfThrottled(null)) {
+                            return@get
+                        }
+
+                        val lockCheckContext = currentActivity?.get() ?: appContext
+                        if (lockCheckContext != null && SecretService.isDeviceLocked(lockCheckContext)) {
+                            respondError(
+                                null,
+                                HttpStatusCode.Unauthorized,
+                                "device locked",
+                            )
+                            return@get
+                        }
+
+                        val downloadKey = call.parameters["downloadKey"]
+
+                        if (!downloadKey.isNullOrEmpty()) {
+
+                            Logger.i("HTTP", "download request for $downloadKey")
+
+                            val pending = pendingDownloadStore.consume(downloadKey)
+                            if (pending == null) {
+                                respondError(
+                                    null,
+                                    HttpStatusCode.NotFound,
+                                    "Unknown file to download"
                                 )
                             }
-                            get("/") {
+                            else {
 
-                                serverLog(
-                                    origin = call.request.origin,
-                                    msg = "GET request received, ignored",
+                                val webClientId = downloadKey.substringBefore("_")
+                                val file = TempFileService.unholdVaultBackupFile()
+
+                                Logger.i(
+                                    "HTTP",
+                                    "continuing download request for $webClientId and ${file?.name}"
                                 )
 
-                                call.respondText(
-                                    text = "Download the ANOTHERpass browser extension to use the app as a credential server. It can be downloaded <a href=\"https://anotherpass.jepfa.de/extension/\">here</a>.",
-                                    contentType = ContentType("text", "html"),
-                                )
-
-                            }
-                            get("/{downloadKey}") {
-
-                                call.response.header(
-                                    "Access-Control-Allow-Origin",
-                                    "*"
-                                )
-
-                                if (SecretService.isDeviceLocked(activity)) {
-                                    respondError(
-                                        null,
-                                        HttpStatusCode.Unauthorized,
-                                        "device locked",
-                                    )
-                                    return@get
-                                }
-
-                                if (Session.isDenied()) {
-                                    respondError(
-                                        null,
-                                        HttpStatusCode.Unauthorized,
-                                        "no active session",
-                                    )
-                                    shutdownAllAsync()
-                                    return@get
-                                }
-
-                                val downloadKey = call.parameters["downloadKey"]
-
-                                if (!downloadKey.isNullOrEmpty()) {
-
-                                    Log.i("HTTP", "download request for $downloadKey")
-
-                                    if (downloadKey != latestDownloadKey) {
-                                        respondError(
-                                            null,
-                                            HttpStatusCode.NotFound,
-                                            "Unknown file to download"
-                                        )
-                                    }
-                                    else {
-
-                                        val webClientId = downloadKey.substringBefore("_")
-                                        val file = TempFileService.unholdVaultBackupFile()
-
-                                        Log.i(
-                                            "HTTP",
-                                            "continuing download request for $webClientId and ${file?.name}"
-                                        )
-
-                                        if (file != null) {
-
-                                            respondFile(webClientId, file)
-                                        } else {
+                                if (file != null && file.exists()) {
+                                    val secretKey = pending.secretKey
+                                    if (secretKey != null) {
+                                        val encContext = lockCheckContext ?: appContext
+                                        if (encContext == null) {
+                                            secretKey.clear()
+                                            file.delete()
                                             respondError(
                                                 webClientId,
-                                                HttpStatusCode.NotFound,
-                                                "No file to download"
+                                                HttpStatusCode.InternalServerError,
+                                                "Missing encryption context"
                                             )
+                                            return@get
                                         }
+                                        val aesHolder = SecretService.buildAesKey(secretKey, encContext)
+                                        try {
+                                            val plainText = file.readText(Charsets.UTF_8)
+                                            val encrypted = SecretService.encryptCommonString(
+                                                EncryptedType(EncryptedType.Types.ENC_WEB_MESSAGE),
+                                                aesHolder,
+                                                plainText
+                                            )
+                                            respondEncryptedFile(webClientId, file.name, encrypted.toBase64String())
+                                        } finally {
+                                            secretKey.clear()
+                                            aesHolder.destroy()
+                                            file.delete()
+                                        }
+                                    } else {
+                                        respondFile(webClientId, file)
                                     }
-                                }
-                                else {
-                                    respondError(
-                                        null,
-                                        HttpStatusCode.BadRequest,
-                                        "Missing download key"
-                                    )
-                                }
-                            }
-                            post("/") {
-                                var webClientId: String? = null
-                                try {
-                                    call.response.header(
-                                        "Access-Control-Allow-Origin",
-                                        "*"
-                                    )
-
-                                    webClientId = call.request.headers["X-WebClientId"]
-
-                                    serverLog(
-                                        webClientId = webClientId,
-                                        origin = call.request.origin,
-                                        msg = "POST request received",
-                                    )
-
-                                    if (SecretService.isDeviceLocked(activity)) {
-                                        respondError(
-                                            null,
-                                            HttpStatusCode.Unauthorized,
-                                            "device locked",
-                                        )
-                                        return@post
-                                    }
-
-                                    if (Session.isDenied()) {
-                                        respondError(
-                                            null,
-                                            HttpStatusCode.Unauthorized,
-                                            "no active session",
-                                        )
-                                        shutdownAllAsync()
-                                        return@post
-                                    }
-
-                                    httpServerCallback.handleOnIncomingRequest(webClientId)
-
-                                    if (webClientId == null) {
-                                        //fail
-                                        respondError(
-                                            null,
-                                            HttpStatusCode.BadRequest,
-                                            "X-WebClientId header missing",
-                                        )
-                                        return@post
-                                    }
-                                    if (!checkWebClientIdFormat(webClientId)) {
-                                        //fail
-                                        respondError(
-                                            null,
-                                            HttpStatusCode.BadRequest,
-                                            "X-WebClientId malformed",
-                                        )
-                                        return@post
-                                    }
-
-                                    val masterKey = activity.masterSecretKey
-                                    if (masterKey == null) {
-                                        respondError(
-                                            webClientId,
-                                            HttpStatusCode.Unauthorized,
-                                            "Locked",
-                                        )
-                                        return@post
-                                    }
-
-                                    val webExtension =
-                                        activity.getApp().webExtensionRepository.getAllSync()
-                                            .find {
-                                                SecretService.decryptCommonString(
-                                                    masterKey,
-                                                    it.webClientId
-                                                ) == webClientId
-                                            }
-                                    if (webExtension == null) {
-                                        respondError(
-                                            webClientId,
-                                            HttpStatusCode.NotFound,
-                                            "webClientId is unknown",
-                                        )
-                                        return@post
-                                    }
-                                    Log.d("HTTP", "checking WebExtensionId: ${webExtension.id}")
-
-                                    if (!webExtension.enabled) {
-                                        respondError(
-                                            webClientId,
-                                            HttpStatusCode.Forbidden,
-                                            "webClientId is blocked",
-                                        )
-                                        return@post
-                                    }
-                                    Log.d("HTTP", "handling WebExtensionId: ${webExtension.id}")
-
-                                    val body = call.receive<String>()
-
-                                    Log.d("HTTP", "requesting web extension: $webClientId")
-
-                                    val sharedBaseOrLinkingSessionKey = SecretService.decryptKey(masterKey, webExtension.sharedBaseKey)
-                                    if (!sharedBaseOrLinkingSessionKey.isValid()) {
-                                        Log.w("HTTP", "No configured base key")
-                                        respondError(
-                                            webClientId,
-                                            HttpStatusCode.BadRequest,
-                                            "No base key",
-                                        )
-                                        return@post
-                                    }
-
-                                    val payload = JSONObject(body)
-
-
-                                    val requestTransportKey = extractRequestTransportKey(
-                                        sharedBaseOrLinkingSessionKey,
-                                        webExtension,
-                                        payload.optString("encOneTimeKey")
-                                    )
-                                    if (requestTransportKey == null) {
-                                        respondError(
-                                            webClientId,
-                                            HttpStatusCode.BadRequest,
-                                            "Cannot derive request transport key",
-                                        )
-                                        return@post
-                                    }
-
-                                    val message = unwrapBody(
-                                        requestTransportKey,
-                                        payload,
-                                        activity
-                                    )
-                                    if (message == null) {
-                                        respondError(
-                                            webClientId,
-                                            HttpStatusCode.BadRequest,
-                                            "Cannot parse message",
-                                        )
-                                        return@post
-                                    }
-
-                                    val response = handleAction(call.request.origin, webExtension, webClientId, message)
-                                    if (response == null) {
-                                        respondError(
-                                            webClientId,
-                                            HttpStatusCode.InternalServerError,
-                                            "Missing action listener",
-                                        )
-                                        return@post
-                                    }
-
-                                    if (response.first != HttpStatusCode.OK) {
-                                        respondError(
-                                            webClientId,
-                                            response.first,
-                                            response.second,
-                                        )
-                                        return@post
-                                    }
-
-                                    val responseKeys = createResponseTransportKey(sharedBaseOrLinkingSessionKey, requestTransportKey, masterKey, webExtension, activity)
-                                    if (responseKeys == null) {
-                                        respondError(
-                                            webClientId,
-                                            HttpStatusCode.BadRequest,
-                                            "Cannot provide a valid response",
-                                        )
-                                        return@post
-                                    }
-
-                                    val text = wrapBody(
-                                        responseKeys,
-                                        masterKey,
-                                        webExtension,
-                                        response.second,
-                                        activity
-                                    )
-
-                                    respond(webClientId, text, response)
-
-                                    webExtension.touch()
-                                    activity.webExtensionViewModel.save(webExtension, activity)
-                                } catch (e: Exception) {
-                                    DebugInfo.logException("HTTP", "Something went wrong!!!", e)
+                                } else {
+                                    pending.secretKey?.clear()
                                     respondError(
                                         webClientId,
-                                        HttpStatusCode.InternalServerError,
-                                        "Unexpected error during handling post request: ${e.message ?: e.toString()}",
+                                        HttpStatusCode.NotFound,
+                                        "No file to download"
                                     )
-                                    return@post
                                 }
                             }
                         }
+                        else {
+                            respondError(
+                                null,
+                                HttpStatusCode.BadRequest,
+                                "Missing download key"
+                            )
+                        }
+                    }
+                    post("/{uploadKey}") {
+                        call.response.header(
+                            "Access-Control-Allow-Origin",
+                            "*"
+                        )
+
+                        if (Session.isDenied()) {
+                            respondError(
+                                null,
+                                HttpStatusCode.Unauthorized,
+                                "no active session",
+                            )
+                            shutdownAllAsync()
+                            return@post
+                        }
+
+                        if (respondIfThrottled(null)) {
+                            return@post
+                        }
+
+                        val activeActivity = currentActivity?.get()
+                        val lockCheckContext = activeActivity ?: appContext
+                        if (lockCheckContext != null && SecretService.isDeviceLocked(lockCheckContext)) {
+                            respondError(
+                                null,
+                                HttpStatusCode.Unauthorized,
+                                "device locked",
+                            )
+                            return@post
+                        }
+
+                        if (activeActivity == null) {
+                            respondError(
+                                null,
+                                HttpStatusCode.ServiceUnavailable,
+                                "no active activity",
+                            )
+                            return@post
+                        }
+
+                        val uploadKey = call.parameters["uploadKey"]
+                        if (uploadKey.isNullOrEmpty()) {
+                            respondError(
+                                null,
+                                HttpStatusCode.BadRequest,
+                                "Missing upload key",
+                            )
+                            return@post
+                        }
+
+                        val contentLength = call.request.headers[HttpHeaders.ContentLength]?.toLongOrNull()
+                        if (contentLength != null && contentLength > MAX_UPLOAD_PAYLOAD_CHARS) {
+                            respondError(
+                                null,
+                                HttpStatusCode.PayloadTooLarge,
+                                "Upload payload too large",
+                            )
+                            return@post
+                        }
+
+                        val pending = pendingUploadStore.consume(uploadKey)
+                        if (pending == null) {
+                            respondError(
+                                null,
+                                HttpStatusCode.NotFound,
+                                "Unknown upload key",
+                            )
+                            return@post
+                        }
+
+                        val webClientId = uploadKey.substringBefore("_")
+                        val secretKey = pending.secretKey
+                        if (secretKey == null) {
+                            respondError(
+                                webClientId,
+                                HttpStatusCode.InternalServerError,
+                                "Missing upload secret",
+                            )
+                            return@post
+                        }
+
+                        val aesHolder = SecretService.buildAesKey(secretKey, activeActivity)
+                        try {
+                            val body = call.receiveText()
+                            if (body.length > MAX_UPLOAD_PAYLOAD_CHARS) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.PayloadTooLarge,
+                                    "Upload payload too large",
+                                )
+                                return@post
+                            }
+
+                            val encrypted = Encrypted.fromEncryptedBase64StringWithCheck(body)
+                            if (encrypted == null) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "Malformed encrypted upload payload",
+                                )
+                                return@post
+                            }
+
+                            val decryptedJson = SecretService.decryptCommonString(aesHolder, encrypted)
+                            if (decryptedJson == FAILED_STRING) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "Cannot decrypt uploaded file",
+                                )
+                                return@post
+                            }
+
+                            val uploadObj = JSONObject(decryptedJson)
+                            val rawFilename = uploadObj.optString("filename")
+                            if (!TempFileService.isSupportedImportFileName(rawFilename)) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "Unsupported import file type",
+                                )
+                                return@post
+                            }
+                            val sanitizedFilename = TempFileService.sanitizeImportFileName(rawFilename)
+                            val dataBase64 = uploadObj.optString("dataBase64")
+                            val fileBytes = Base64.decode(dataBase64, Base64.DEFAULT)
+                            if (fileBytes.isEmpty() || fileBytes.size > FileUtil.MAX_FILE_SIZE_MB) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "Invalid import file size",
+                                )
+                                return@post
+                            }
+
+                            val tempFile = TempFileService.createImportTempFile(
+                                activeActivity,
+                                sanitizedFilename,
+                                fileBytes,
+                            )
+
+                            val okResponse = JSONObject().put("status", "ok")
+                            respond(webClientId, okResponse.toString(), Pair(HttpStatusCode.OK, okResponse))
+
+                            CoroutineScope(Dispatchers.Main).launch {
+                                toastText(
+                                    activeActivity,
+                                    activeActivity.getString(R.string.import_credentials_file_received),
+                                )
+                                val importIntent = if (TempFileService.isVaultBackupFileName(sanitizedFilename)) {
+                                    Intent(activeActivity, ImportVaultActivity::class.java).apply {
+                                        putExtra(ImportVaultActivity.EXTRA_MODE, ImportVaultActivity.EXTRA_MODE_OVERRIDE_IMPORT)
+                                        putExtra(ImportVaultActivity.EXTRA_IMPORT_FILE_PATH, tempFile.absolutePath)
+                                        putExtra(ImportVaultActivity.EXTRA_IMPORT_FILE_NAME, sanitizedFilename)
+                                    }
+                                } else {
+                                    Intent(activeActivity, ImportCredentialsActivity::class.java).apply {
+                                        putExtra(ImportCredentialsActivity.EXTRA_IMPORT_FILE_PATH, tempFile.absolutePath)
+                                        putExtra(ImportCredentialsActivity.EXTRA_IMPORT_FILE_NAME, sanitizedFilename)
+                                    }
+                                }
+                                activeActivity.startActivity(importIntent)
+                            }
+                        } catch (e: Exception) {
+                            DebugInfo.logException("HTTP", "Upload failed", e)
+                            respondError(
+                                webClientId,
+                                HttpStatusCode.BadRequest,
+                                "Invalid upload payload",
+                            )
+                        } finally {
+                            secretKey.clear()
+                            aesHolder.destroy()
+                        }
+                    }
+                    post("/") {
+                        var webClientId: String? = null
+                        try {
+                            call.response.header(
+                                "Access-Control-Allow-Origin",
+                                "*"
+                            )
+
+                            webClientId = call.request.headers["X-WebClientId"]
+
+                            serverLog(
+                                webClientId = webClientId,
+                                origin = call.request.origin,
+                                msg = "POST request received",
+                            )
+
+                            if (Session.isDenied()) {
+                                respondError(
+                                    null,
+                                    HttpStatusCode.Unauthorized,
+                                    "no active session",
+                                )
+                                shutdownAllAsync()
+                                return@post
+                            }
+
+                            if (respondIfThrottled(webClientId)) {
+                                return@post
+                            }
+
+                            val activeActivity = currentActivity?.get()
+                            val lockCheckContext = activeActivity ?: appContext
+                            if (lockCheckContext != null && SecretService.isDeviceLocked(lockCheckContext)) {
+                                respondError(
+                                    null,
+                                    HttpStatusCode.Unauthorized,
+                                    "device locked",
+                                )
+                                return@post
+                            }
+
+                            if (activeActivity == null) {
+                                respondError(
+                                    null,
+                                    HttpStatusCode.ServiceUnavailable,
+                                    "no active activity",
+                                )
+                                return@post
+                            }
+
+                            serverStatusCallback?.handleOnIncomingRequest(webClientId)
+
+                            if (webClientId == null) {
+                                //fail
+                                respondError(
+                                    null,
+                                    HttpStatusCode.BadRequest,
+                                    "X-WebClientId header missing",
+                                )
+                                return@post
+                            }
+                            if (!checkWebClientIdFormat(webClientId)) {
+                                //fail
+                                respondError(
+                                    null,
+                                    HttpStatusCode.BadRequest,
+                                    "X-WebClientId malformed",
+                                )
+                                return@post
+                            }
+
+                            val masterKey = activeActivity.masterSecretKey
+                            if (masterKey == null) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.Unauthorized,
+                                    "Locked",
+                                )
+                                return@post
+                            }
+
+                            val webExtension =
+                                activeActivity.getApp().webExtensionRepository.getAllSync()
+                                    .find {
+                                        SecretService.decryptCommonString(
+                                            masterKey,
+                                            it.webClientId
+                                        ) == webClientId
+                                    }
+                            if (webExtension == null) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.NotFound,
+                                    "webClientId is unknown",
+                                )
+                                return@post
+                            }
+                            Logger.d("HTTP", "checking WebExtensionId: ${webExtension.id}")
+
+                            if (!webExtension.enabled) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.Forbidden,
+                                    "webClientId is blocked",
+                                )
+                                return@post
+                            }
+                            Logger.d("HTTP", "handling WebExtensionId: ${webExtension.id}")
+
+                            val body = call.receive<String>()
+
+                            Logger.d("HTTP", "requesting web extension: $webClientId")
+
+                            val sharedBaseOrLinkingSessionKey = SecretService.decryptKey(masterKey, webExtension.sharedBaseKey)
+                            if (!sharedBaseOrLinkingSessionKey.isValid()) {
+                                Logger.w("HTTP", "No configured base key")
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "No base key",
+                                )
+                                return@post
+                            }
+
+                            val payload = JSONObject(body)
+
+
+                            val requestTransportKey = extractRequestTransportKey(
+                                sharedBaseOrLinkingSessionKey,
+                                webExtension,
+                                payload.optString("encOneTimeKey")
+                            )
+                            if (requestTransportKey == null) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "Cannot derive request transport key",
+                                )
+                                return@post
+                            }
+
+                            val message = unwrapBody(
+                                requestTransportKey,
+                                payload,
+                                activeActivity
+                            )
+                            if (message == null) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "Cannot parse message",
+                                )
+                                return@post
+                            }
+
+                            val response = handleAction(call.request.origin, webExtension, webClientId, message)
+                            if (response == null) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.InternalServerError,
+                                    "Missing action listener",
+                                )
+                                return@post
+                            }
+
+                            if (response.first != HttpStatusCode.OK) {
+                                respondError(
+                                    webClientId,
+                                    response.first,
+                                    response.second,
+                                )
+                                return@post
+                            }
+
+                            val responseKeys = createResponseTransportKey(sharedBaseOrLinkingSessionKey, requestTransportKey, masterKey, webExtension, activeActivity)
+                            if (responseKeys == null) {
+                                respondError(
+                                    webClientId,
+                                    HttpStatusCode.BadRequest,
+                                    "Cannot provide a valid response",
+                                )
+                                return@post
+                            }
+
+                            val text = wrapBody(
+                                responseKeys,
+                                masterKey,
+                                webExtension,
+                                response.second,
+                                activeActivity
+                            )
+
+                            respond(webClientId, text, response)
+
+                            webExtension.touch()
+                            activeActivity.webExtensionViewModel.save(webExtension, activeActivity)
+                        } catch (e: Exception) {
+                            DebugInfo.logException("HTTP", "Something went wrong!!!", e)
+                            respondError(
+                                webClientId,
+                                HttpStatusCode.InternalServerError,
+                                "Unexpected error during handling post request: ${e.message ?: e.toString()}",
+                            )
+                            return@post
+                        }
                     }
                 }
-
-                Log.i("HTTP", "launch API server")
-                if (httpServer != null) {
-                    httpServer?.stop(gracePeriodMillis = 100, timeoutMillis= 100)
-                }
-                httpServer = embeddedServer(Netty, environment)
-                httpServer?.start(wait = false)
-                Log.i("HTTP", "API server started")
-                isHttpServerStarting = false
-
-                isHttpServerRunning = true
-                true
-            } catch (e: Exception) {
-                isHttpServerStarting = false
-
-                DebugInfo.logException("HTTP", e.toString())
-                isHttpServerRunning = false
-                false
             }
+
+            httpServer?.startSuspend()
+
+            Logger.i("HTTP", "API server started")
+            isHttpServerStarting = false
+            isHttpServerRunning = true
+            return true
+        } catch (e: Exception) {
+            isHttpServerStarting = false
+
+            DebugInfo.logException("HTTP", e.toString())
+            isHttpServerRunning = false
+            return false
         }
+
     }
 
     fun startAllServersAsync(
@@ -412,36 +683,36 @@ object HttpServer {
     ): Deferred<Boolean> {
 
         return CoroutineScope(Dispatchers.IO).async {
-            Log.i("HTTP", "ensure shut down")
+            serverMutex.withLock {
+                Logger.i("HTTP", "ensure shut down")
 
-            val shutdownOk = shutdownAllAsync().await()
-            Log.i("HTTP", "shutdownOk=$shutdownOk")
+                val shutdownOk = shutdownInternal()
+                Logger.i("HTTP", "shutdownOk=$shutdownOk")
 
-            if (!isWifiEnabled(activity)) {
-                Log.w("HTTP", "Wifi not enabled")
-                return@async false
+                if (!isWifiEnabled(activity)) {
+                    Logger.w("HTTP", "Wifi not enabled")
+                    return@withLock false
+                }
+
+                attachUiCallbacks(activity, httpServerCallback)
+
+                var httpServerPort = PreferenceService.getAsInt(PreferenceService.PREF_SERVER_PORT, activity)
+                if (httpServerPort <= 0) httpServerPort = DEFAULT_HTTP_SERVER_PORT
+
+                Logger.i("HTTP", "awaiting start")
+                val successApiServer = startApiServerInternal(httpServerPort)
+                Logger.i("HTTP", "successApiServer = $successApiServer")
+
+                if (successApiServer) {
+                    monitorWifiEnablement(activity.applicationContext)
+                    serverLog(
+                        webClientId = null,
+                        msg = "Server started on port $httpServerPort",
+                    )
+                }
+
+                return@withLock successApiServer
             }
-
-
-            var httpServerPort = PreferenceService.getAsInt(PreferenceService.PREF_SERVER_PORT, activity)
-            if (httpServerPort <= 0) httpServerPort = DEFAULT_HTTP_SERVER_PORT
-            val startApiServerAsync = startApiServerAsync(httpServerPort, activity, httpServerCallback)
-            Log.i("HTTP", "awaiting start")
-
-            val (successApiServer) = awaitAll(startApiServerAsync)
-            Log.i("HTTP", "successApiServer = $successApiServer")
-
-            monitorWifiEnablement(activity, httpServerCallback)
-
-            val success = successApiServer
-            if (success) {
-                serverLog(
-                    webClientId = null,
-                    msg = "Server started on port $httpServerPort",
-                )
-            }
-
-            return@async success
         }
 
     }
@@ -451,10 +722,20 @@ object HttpServer {
         return wifi.isWifiEnabled
     }
 
-    private fun monitorWifiEnablement(
-        activity: SecureActivity,
-        httpServerCallback: HttpServerCallback
-    ) {
+    private fun unregisterWifiMonitor(context: Context?) {
+        val cb = currentNetworkCallback ?: return
+        currentNetworkCallback = null
+        try {
+            val connectivityManager = context?.getSystemService(ConnectivityManager::class.java)
+            connectivityManager?.unregisterNetworkCallback(cb)
+        } catch (e: Exception) {
+            Logger.d("HTTP", "Failed to unregister network callback: ${e.message}")
+        }
+    }
+
+    private fun monitorWifiEnablement(context: Context) {
+        unregisterWifiMonitor(context)
+
         val networkRequest = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_TRUSTED) // with trusted, we exclude unknown wifi AP
             .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
@@ -465,7 +746,7 @@ object HttpServer {
             override fun onAvailable(network: Network) {
                 super.onAvailable(network)
                 if (isHttpServerRunning && !isHttpServerStopping) {
-                    httpServerCallback.handleOnWifiEstablished()
+                    serverStatusCallback?.handleOnWifiEstablished()
                 }
             }
 
@@ -475,29 +756,27 @@ object HttpServer {
                 networkCapabilities: NetworkCapabilities
             ) {
                 super.onCapabilitiesChanged(network, networkCapabilities)
-                val unmetered =
-                    networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
             }
 
             // lost network connection
             override fun onLost(network: Network) {
                 super.onLost(network)
                 if (isHttpServerRunning && !isHttpServerStopping) {
-                    httpServerCallback.handleOnWifiUnavailable()
+                    serverStatusCallback?.handleOnWifiUnavailable()
                 }
             }
 
             override fun onUnavailable() {
                 super.onUnavailable()
                 if (isHttpServerRunning && !isHttpServerStopping) {
-                    httpServerCallback.handleOnWifiUnavailable()
+                    serverStatusCallback?.handleOnWifiUnavailable()
                 }
             }
         }
 
-
+        currentNetworkCallback = networkCallback
         val connectivityManager =
-            activity.getSystemService(ConnectivityManager::class.java) as ConnectivityManager
+            context.getSystemService(ConnectivityManager::class.java) as ConnectivityManager
         connectivityManager.requestNetwork(networkRequest, networkCallback)
     }
 
@@ -513,34 +792,54 @@ object HttpServer {
         return isHttpServerStopping
     }
 
-    fun shutdownAllAsync() : Deferred<Boolean> {
+    private suspend fun shutdownInternal(): Boolean {
         linkHttpCallback = null
         requestCredentialHttpCallback = null
+        serverStatusCallback = null
+        currentActivity = null
+        unregisterWifiMonitor(appContext)
+        requestThrottle.clear()
+        pendingDownloadStore.clear()
+        pendingUploadStore.clear()
+        TempFileService.unholdVaultBackupFile()?.delete()
         isHttpServerRunning = false
+
+        val serverToStop = httpServer ?: run {
+            isHttpServerStopping = false
+            return true
+        }
         isHttpServerStopping = true
 
+        return try {
+            Logger.i("HTTP", "shutdown all")
+            serverToStop.stopSuspend(gracePeriodMillis = 100, timeoutMillis = 500)
+            Logger.i("HTTP", "shutdown done")
+            serverLog(
+                webClientId = null,
+                msg = "Server stopped",
+            )
+            true
+        } catch (e: Exception) {
+            DebugInfo.logException("HTTP", e.toString())
+            false
+        } finally {
+            httpServer = null
+            isHttpServerStopping = false
+        }
+    }
+
+    fun shutdownAllAsync(): Deferred<Boolean> {
+        linkHttpCallback = null
+        requestCredentialHttpCallback = null
+        serverStatusCallback = null
+        isHttpServerRunning = false
+        if (httpServer != null) {
+            isHttpServerStopping = true
+        }
+
         return CoroutineScope(Dispatchers.IO).async {
-            try {
-                Log.i("HTTP", "shutdown all")
-
-                httpServer?.stop(gracePeriodMillis = 100, timeoutMillis= 100)
-                isHttpServerStopping = false
-
-                Log.i("HTTP", "shutdown done")
-
-                if (httpServer != null) { //server ran before
-                    serverLog(
-                        webClientId = null,
-                        msg = "Server stopped",
-                    )
-                }
-                httpServer = null
-
-                true
-            } catch (e: Exception) {
-                isHttpServerStopping = false
-                DebugInfo.logException("HTTP", e.toString())
-                false
+            serverMutex.withLock {
+                shutdownInternal()
             }
         }
     }
@@ -584,11 +883,11 @@ object HttpServer {
         else {
             val encOneTimeKey = Base64.decode(encOneTimeKeyBase64, Base64.DEFAULT)
             val serverPrivateKey = SecretService.getServerPrivateKey(webExtension.getServerKeyPairAlias()) ?: return null
-            Log.d("HTTP", "encOneTimeKey.size=" + encOneTimeKey.size)
+            Logger.d("HTTP", "encOneTimeKey.size=" + encOneTimeKey.size)
 
             val decOneTimeKey = SecretService.decryptKeyWithPrivateKey(serverPrivateKey, encOneTimeKey, workaroundMode = true)
             if (!decOneTimeKey.isValid()) {
-                Log.w("HTTP", "decOneTimeKey not valid")
+                Logger.w("HTTP", "decOneTimeKey not valid")
                 return null
             }
 
@@ -611,7 +910,7 @@ object HttpServer {
         else {
             val sharedBaseKey = SecretService.decryptKey(key, webExtension.sharedBaseKey)
             if (!sharedBaseKey.isValid()) {
-                Log.w("HTTP", "No configured base key")
+                Logger.w("HTTP", "No configured base key")
                 return null
             }
             // conjunct the requestTransportKey to the responseTransportKey to have kind of session secret in case oneTimeKeys and sharedBAseKey get revealed
@@ -625,12 +924,12 @@ object HttpServer {
         val envelope = body.getString("envelope")
         val encEnvelope = Encrypted.fromBase64String(envelope)
 
-        Log.d("HTTP", "reqTransportKey.length=${transportKey.data.size}")
+        Logger.d("HTTP", "reqTransportKey.length=${transportKey.data.size}")
 
         val secretKey = SecretService.buildAesKey(transportKey, context)
         val decryptedEnvelope = SecretService.decryptCommonString(secretKey, encEnvelope)
         if (decryptedEnvelope == FAILED_STRING) {
-            Log.w("HTTP", "Invalid envelope")
+            Logger.w("HTTP", "Invalid envelope")
             return null
         }
         val jsonBody = JSONObject(decryptedEnvelope)
@@ -687,7 +986,7 @@ object HttpServer {
                 }.hostName
                 callback(hostName.lowercase())
             } catch (e: Exception) {
-                Log.w("HTTP", "Cannot get host name from IP:", e)
+                Logger.w("HTTP", "Cannot get host name from IP:", e)
                 callback(null)
             }
         }
@@ -773,7 +1072,7 @@ object HttpServer {
         message: JSONObject,
         origin: RequestConnectionPoint,
     ): Pair<HttpStatusCode, JSONObject>? {
-        Log.d("HTTP", "linking ...")
+        Logger.d("HTTP", "linking ...")
         return linkHttpCallback?.handleHttpRequest(action, webClientId, webExtension, message, origin)
     }
 
@@ -784,15 +1083,16 @@ object HttpServer {
         message: JSONObject,
         origin: RequestConnectionPoint,
     ): Pair<HttpStatusCode, JSONObject>? {
-        Log.d("HTTP", "credential request ...")
+        Logger.d("HTTP", "credential request ...")
         return requestCredentialHttpCallback?.handleHttpRequest(action, webClientId, webExtension, message, origin)
     }
 
-    private suspend fun PipelineContext<Unit, ApplicationCall>.respond(
+    private suspend fun RoutingContext.respond(
         webClientId: String,
         text: String,
         response: Pair<HttpStatusCode, JSONObject>
     ) {
+        requestThrottle.recordSuccess(call.request.origin.remoteAddress)
 
         serverLog(
             origin = call.request.origin,
@@ -807,10 +1107,11 @@ object HttpServer {
         )
     }
 
-    private suspend fun PipelineContext<Unit, ApplicationCall>.respondFile(
+    private suspend fun RoutingContext.respondFile(
         webClientId: String,
         file: File
     ) {
+        requestThrottle.recordSuccess(call.request.origin.remoteAddress)
 
         serverLog(
             origin = call.request.origin,
@@ -821,11 +1122,57 @@ object HttpServer {
         call.respondFile(file)
     }
 
-    private suspend fun PipelineContext<Unit, ApplicationCall>.respondError(
+    private suspend fun RoutingContext.respondEncryptedFile(
+        webClientId: String,
+        fileName: String,
+        encryptedPayload: String,
+    ) {
+        requestThrottle.recordSuccess(call.request.origin.remoteAddress)
+
+        serverLog(
+            origin = call.request.origin,
+            webClientId = webClientId,
+            msg = "Respond Encrypted File $fileName",
+        )
+
+        call.respondText(
+            text = encryptedPayload,
+            contentType = ContentType.Text.Plain,
+            status = HttpStatusCode.OK
+        )
+    }
+
+    private suspend fun RoutingContext.respondIfThrottled(webClientId: String?): Boolean {
+        val remainingMillis = requestThrottle.remainingCooldownMillis(call.request.origin.remoteAddress)
+        if (remainingMillis <= 0L) {
+            return false
+        }
+        val retryAfterSeconds = maxOf(1L, (remainingMillis + 999L) / 1000L)
+        serverLog(
+            origin = call.request.origin,
+            webClientId = webClientId,
+            msg = "Throttled: 429 Too Many Requests (retry after ${retryAfterSeconds}s)",
+        )
+        call.response.header(HttpHeaders.RetryAfter, retryAfterSeconds.toString())
+        call.respondText(
+            text = toErrorJson("Too many failed requests").toString(4),
+            contentType = ContentType("application", "json"),
+            status = HttpStatusCode.TooManyRequests,
+        )
+        return true
+    }
+
+    private suspend fun RoutingContext.respondError(
         webClientId: String?,
         code: HttpStatusCode,
         json: JSONObject,
     ) {
+        val clientAddress = call.request.origin.remoteAddress
+        if (code.value in 200..299) {
+            requestThrottle.recordSuccess(clientAddress)
+        } else if (RequestFailureThrottle.shouldThrottleStatus(code.value)) {
+            requestThrottle.recordFailure(clientAddress)
+        }
 
         serverLog(
             origin = call.request.origin,
@@ -840,34 +1187,42 @@ object HttpServer {
         )
     }
 
-    private suspend fun PipelineContext<Unit, ApplicationCall>.respondError(
+    private suspend fun RoutingContext.respondError(
         webClientId: String?,
         code: HttpStatusCode,
         msg: String,
     ) {
-        serverLog(
-            origin = call.request.origin,
-            webClientId = webClientId,
-            msg = "Error response: $code - $msg",
-        )
-
-        call.respondText(
-            text = toErrorJson(msg).toString(4),
-            contentType = ContentType("application", "json"),
-            status = code
-        )
+        respondError(webClientId, code, toErrorJson(msg))
     }
 
-    fun generateAndRegisterDownloadKey(webClientId: String, context: Context): String {
+    fun generateAndRegisterDownloadKey(
+        webClientId: String,
+        context: Context,
+        withEncryption: Boolean = false,
+    ): Pair<String, Key?> {
+        val url = generateTransferToken(webClientId, context)
+
+        val downloadSecret = if (withEncryption) createSymmetricKey(context) else null
+        pendingDownloadStore.register(url, downloadSecret)
+
+        return Pair(url, downloadSecret)
+    }
+
+    fun generateAndRegisterUploadKey(
+        webClientId: String,
+        context: Context,
+    ): Pair<String, Key> {
+        val url = generateTransferToken(webClientId, context)
+        val uploadSecret = createSymmetricKey(context)
+        pendingUploadStore.register(url, uploadSecret)
+        return Pair(url, uploadSecret)
+    }
+
+    private fun generateTransferToken(webClientId: String, context: Context): String {
         val key = SecretService.generateRandomKey(32, context)
-
         val keyAsString = key.toBase64String().replace(Regex("[^a-zA-Z0-9]"), "")
-        val url = "${webClientId}_$keyAsString"
         key.clear()
-
-        this.latestDownloadKey = url
-
-        return url
+        return "${webClientId}_$keyAsString"
     }
 
 }

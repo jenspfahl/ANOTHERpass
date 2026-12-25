@@ -3,17 +3,16 @@ package de.jepfa.yapm.service
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
-import android.util.Log
 import androidx.preference.PreferenceManager
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.encrypted.Encrypted
 import de.jepfa.yapm.util.Constants
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
 import java.text.ParsePosition
 import java.util.*
+import de.jepfa.yapm.util.Logger
 
 object PreferenceService {
 
@@ -27,7 +26,7 @@ object PreferenceService {
      * TODO If you add new preference xml files inside #initDefaults, they should be recognised as well.
      * To achieve this, count the version value up here.
      */
-    private const val STATE_DEFAULT_INIT_DONE_VERSION = "DONE_VERSION_27"
+    private const val STATE_DEFAULT_INIT_DONE_VERSION = "DONE_VERSION_30"
 
     private const val ENC_SHARED_PREFERENCES_NAME = "de.jepfa.yapm.enc-preferences"
     private const val SYSTEM_SHARED_PREFERENCES_NAME = "de.jepfa.yapm.sys-preferences"
@@ -60,6 +59,8 @@ object PreferenceService {
     const val DATA_VAULT_MODIFIED_AT = DATA_PREFIX + "vault_modified_at"
     const val DATA_VAULT_EXPORT_NOTIFICATION_SHOWED_AT = DATA_PREFIX + "vault_export_notification_showed_at"
     const val DATA_VAULT_EXPORT_NOTIFICATION_SHOWED_AS = DATA_PREFIX + "vault_export_notification_showed_as"
+    const val DATA_VAULT_AUTO_EXPORT_NOTIFICATION_SHOWED_AT = DATA_PREFIX + "vault_auto_export_notification_showed_at"
+    const val DATA_VAULT_AUTO_EXPORT_NOTIFICATION_SHOWED_AS = DATA_PREFIX + "vault_auto_export_notification_showed_as"
     const val DATA_VAULT_AUTO_EXPORT_URI = DATA_PREFIX + "vault_auto_export_uri"
 
     const val PREF_SHOW_AUTO_EXPORT_VAULT_FAILED_REMINDER = PREF_PREFIX + "show_auto_export_vault_failed_reminder"
@@ -125,17 +126,21 @@ object PreferenceService {
 
     const val PREF_USE_PREUDO_PHRASE = PREF_PREFIX + "use_pseudo_prase_all_time"
     const val PREF_PASSWD_STRENGTH = PREF_PREFIX + "default_passwd_strength"
+    const val PREF_USE_PASSWD_LENGTH_SLIDER = PREF_PREFIX + "use_passwd_length_slider"
     const val PREF_WITH_UPPER_CASE = PREF_PREFIX + "with_upper_case"
     const val PREF_WITH_DIGITS = PREF_PREFIX + "with_digits"
     const val PREF_WITH_SPECIAL_CHARS = PREF_PREFIX + "with_special_chars"
     const val PREF_USE_EXTENDED_SPECIAL_CHARS = PREF_PREFIX + "use_extended_special_chars"
     const val PREF_GENERATED_PIN_LENGTH = PREF_PREFIX + "generated_pin_length"
+    const val PREF_GENERATED_PASSPHRASE_LENGTH = PREF_PREFIX + "generated_passphrase_length"
+    const val PREF_GENERATED_PASSWD_LENGTH = PREF_PREFIX + "generated_passwd_length"
 
     const val PREF_FAST_MASTERPASSWD_LOGIN_WITH_QRC = PREF_PREFIX + "fast_mp_login_with_qrc"
     const val PREF_FAST_MASTERPASSWD_LOGIN_WITH_NFC = PREF_PREFIX + "fast_mp_login_with_nfc"
     const val PREF_COLORED_PASSWORD = PREF_PREFIX + "colored_passwords"
 
     const val PREF_ENABLE_OVERLAY_FEATURE = PREF_PREFIX + "enable_overlay_feature"
+    const val PREF_OVERLAY_USE_PIP = PREF_PREFIX + "overlay_use_pip"
     const val PREF_TRANSPARENT_OVERLAY = PREF_PREFIX + "transparent_overlay"
     const val PREF_OVERLAY_SHOW_USER = PREF_PREFIX + "overlay_show_user"
     const val PREF_OVERLAY_SIZE = PREF_PREFIX + "overlay_size"
@@ -146,6 +151,7 @@ object PreferenceService {
     const val PREF_SHOW_LABELS_IN_LIST = PREF_PREFIX + "show_labels_in_list"
     const val PREF_SHOW_DIVIDERS_IN_LIST = PREF_PREFIX + "show_dividers_in_list"
     const val PREF_NAV_MENU_ALWAYS_COLLAPSED = PREF_PREFIX + "nav_menu_always_collapsed"
+    const val PREF_OLD_STATUS_BAR_COLOR = PREF_PREFIX + "old_status_bar_color"
     const val PREF_COLORIZE_MP_QRCODES = PREF_PREFIX + "colorize_mp_qrcodes"
     const val PREF_QRCODES_WITH_HEADER = PREF_PREFIX + "qrcodes_with_header"
     const val PREF_LABEL_FILTER_SINGLE_CHOICE = PREF_PREFIX + "label_filter_single_choice"
@@ -157,7 +163,10 @@ object PreferenceService {
     const val PREF_AUTOFILL_EXCLUSION_LIST = PREF_PREFIX + "autofill_exclusion_list"
     const val PREF_AUTOFILL_DEACTIVATION_DURATION = PREF_PREFIX + "autofill_deactivation_duration"
 
+    const val PREF_PASSKEY_DIRECT_SELECTION = PREF_PREFIX + "passkey_direct_selection"
+
     const val PREF_MASK_PASSWORD = PREF_PREFIX + "mask_password"
+    const val PREF_LOCK_AFTER_EXTERNAL_INTERACTION = PREF_PREFIX + "lock_after_external_interaction"
     const val PREF_ENABLE_COPY_PASSWORD = PREF_PREFIX + "enable_copy_password"
     const val ACTION_TEST_COPY_PASSWORD = ACTION_PREFIX + "test_copy_password"
 
@@ -258,7 +267,7 @@ object PreferenceService {
             Also do so when adding new prefs in existing files
              */
             systemPreferences.set(STATE_DEFAULT_INIT_DONE, STATE_DEFAULT_INIT_DONE_VERSION)
-            Log.i(LOG_PREFIX + "PREFS", "default values set with version $STATE_DEFAULT_INIT_DONE_VERSION")
+            Logger.i("PREFS", "default values set with version $STATE_DEFAULT_INIT_DONE_VERSION")
         }
     }
 
@@ -276,13 +285,13 @@ object PreferenceService {
             val date: Date? = Constants.SDF_DT_MEDIUM.parse(timestampAsString, ParsePosition(0))
             if (date != null) {
                 // migrate to the new format
-                Log.i(LOG_PREFIX + "PS", "migrate date $timestamp for key $prefKey to Long.")
+                Logger.i("PS", "migrate date $timestamp for key $prefKey to Long.")
                 putDate(prefKey, date, context)
                 return date
             }
             else {
                 // cannot parse it anymore, just delete it
-                Log.w(LOG_PREFIX + "PS", "cannot parse date $timestamp for key $prefKey. Deleting it.")
+                Logger.w("PS", "cannot parse date $timestamp for key $prefKey. Deleting it.")
                 delete(prefKey, context)
                 return null
             }

@@ -4,11 +4,11 @@ import android.graphics.Typeface
 import android.os.Build
 import android.text.Spannable
 import android.text.SpannableString
+import android.text.format.Formatter
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
 import android.util.Base64
-import android.util.Log
 import androidx.core.view.updatePadding
 import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
 import com.google.android.material.snackbar.Snackbar
@@ -28,6 +28,7 @@ import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.SecureActivity
 import de.jepfa.yapm.ui.ServerRequestBottomSheet
 import de.jepfa.yapm.usecase.vault.ShareVaultUseCase
+import de.jepfa.yapm.util.FileUtil
 import de.jepfa.yapm.util.ensureHttp
 import de.jepfa.yapm.util.extractDomain
 import de.jepfa.yapm.util.observeOnce
@@ -43,6 +44,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.LinkedList
 import java.util.UUID
+import de.jepfa.yapm.util.Logger
 
 
 object HttpCredentialRequestHandler {
@@ -89,7 +91,7 @@ object HttpCredentialRequestHandler {
         requestFlows: RequestFlows,
         origin: RequestConnectionPoint
         ): Pair<HttpStatusCode, JSONObject> {
-        Log.d("HTTP", "webClientRequestIdentifier: $webClientRequestIdentifier ($webClientCredentialRequestState)")
+        Logger.d("HTTP", "webClientRequestIdentifier: $webClientRequestIdentifier ($webClientCredentialRequestState)")
 
 
         val webClientId = SecretService.decryptCommonString(key, webExtension.webClientId)
@@ -99,24 +101,36 @@ object HttpCredentialRequestHandler {
             val command = message.getString("command")
             FetchCredentialCommand.getByCommand(command)
         } catch (e: Exception) {
-            Log.w("HTTP", "Cannot parse command")
+            Logger.w("HTTP", "Cannot parse command")
             return toErrorResponse(HttpStatusCode.BadRequest, "unknown command")
         }
-        Log.d("HTTP", "command: $command")
+        Logger.d("HTTP", "command: $command")
         val incomingRequestIdentifier = message.getString("requestIdentifier")
         val website = message.optString("website")
         val user = message.optString("user")
         val uid = message.optString("uid")
         val uids = message.optJSONArray("uids")
+        val supportsEncryptedDownload = message.optBoolean("supportsEncryptedDownload", false)
+        val uploadFilename = message.optString("filename")
+        val uploadFileSize = message.optLong("fileSize", -1L)
+
+        if (command == FetchCredentialCommand.IMPORT_CREDENTIALS_FILE) {
+            if (!TempFileService.isSupportedImportFileName(uploadFilename)) {
+                return toErrorResponse(HttpStatusCode.BadRequest, "unsupported import file")
+            }
+            if (uploadFileSize == 0L || uploadFileSize > FileUtil.MAX_FILE_SIZE_MB) {
+                return toErrorResponse(HttpStatusCode.BadRequest, "invalid import file size")
+            }
+        }
 
 
         if (webClientRequestIdentifier != incomingRequestIdentifier) {
             if (webClientCredentialRequestState.isProgressing) {
-                Log.i("HTTP", "concurrent but ignored credential request $incomingRequestIdentifier for $webClientId: $webClientCredentialRequestState")
+                Logger.i("HTTP", "concurrent but ignored credential request $incomingRequestIdentifier for $webClientId: $webClientCredentialRequestState")
                 return toErrorResponse(HttpStatusCode.Conflict, "waiting for concurrent request")
             }
             else {
-                Log.i("HTTP", "next credential request $incomingRequestIdentifier for $webClientId")
+                Logger.i("HTTP", "next credential request $incomingRequestIdentifier for $webClientId")
                 updateRequestState(CredentialRequestState.Incoming, requestFlows)
                 webClientRequestIdentifier = incomingRequestIdentifier
                 webClientRequestedWebsite = null
@@ -131,7 +145,7 @@ object HttpCredentialRequestHandler {
         )
 
         if (!requestFlows.getLifeCycleActivity().isActivityInForeground()) {
-            Log.d("HTTP", "activity ${requestFlows.getLifeCycleActivity()} not in foreground (${requestFlows.getLifeCycleActivity().lifecycle.currentState})")
+            Logger.d("HTTP", "activity ${requestFlows.getLifeCycleActivity()} not in foreground (${requestFlows.getLifeCycleActivity().lifecycle.currentState})")
             return toErrorResponse(HttpStatusCode.Unauthorized, "not in foreground")
         }
 
@@ -277,8 +291,20 @@ object HttpCredentialRequestHandler {
                             shortenedFingerprint
                         )
                     }
+                    else if (command == FetchCredentialCommand.IMPORT_CREDENTIALS_FILE) {
+                        startImportCredentialsFileFlow(
+                            requestFlows,
+                            webExtension,
+                            webClientTitle,
+                            webClientId,
+                            incomingRequestIdentifier,
+                            shortenedFingerprint,
+                            uploadFilename,
+                            uploadFileSize
+                        )
+                    }
                     else {
-                        Log.i("HTTP", "unhandled command: $command")
+                        Logger.i("HTTP", "unhandled command: $command")
                     }
                 }
 
@@ -315,7 +341,10 @@ object HttpCredentialRequestHandler {
                     postCredentialsByUidsExceptVeiled(requestFlows, key, webClientId, uids)
                 }
                 else if (command == FetchCredentialCommand.DOWNLOAD_VAULT_BACKUP) {
-                    postVaultBackupFileUrl(requestFlows, key, webClientId)
+                    postVaultBackupFileUrl(requestFlows, key, webClientId, supportsEncryptedDownload)
+                }
+                else if (command == FetchCredentialCommand.IMPORT_CREDENTIALS_FILE) {
+                    postImportUploadUrl(requestFlows, webClientId)
                 }
                 else {
                     // if a new holder holds a selected cred like AutofillCredentialHolder
@@ -368,7 +397,7 @@ object HttpCredentialRequestHandler {
                 }
             } else {
                 if (website != null) {
-                    Log.i("HTTP","Requested credential not found, ask the user to select one")
+                    Logger.i("HTTP","Requested credential not found, ask the user to select one")
 
                     startFetchCredentialForWebsiteFlow(
                         requestFlows,
@@ -601,6 +630,39 @@ object HttpCredentialRequestHandler {
         }
     }
 
+    private fun startImportCredentialsFileFlow(
+        requestFlows: RequestFlows,
+        webExtension: EncWebExtension,
+        webClientTitle: String,
+        webClientId: String,
+        incomingRequestIdentifier: String,
+        shortenedFingerprint: String,
+        uploadFilename: String,
+        uploadFileSize: Long,
+    ) {
+        val activity = requestFlows.getLifeCycleActivity()
+        val safeName = TempFileService.sanitizeImportFileName(uploadFilename)
+        val formattedSize = if (uploadFileSize > 0L) {
+            Formatter.formatShortFileSize(activity, uploadFileSize)
+        } else {
+            "?"
+        }
+        showClientRequest(
+            requestFlows,
+            webExtension,
+            webClientTitle,
+            webClientId,
+            activity.getString(R.string.request_detail_import_credentials_file, safeName, formattedSize),
+            incomingRequestIdentifier,
+            shortenedFingerprint,
+            activity.getString(R.string.request_user_action_import_credentials_file, safeName),
+            showSnackbars = false,
+        )
+        {
+            // file upload starts once extension receives uploadKey
+        }
+    }
+
     private fun findCredentialByUuid(activity: SecureActivity, uuid: UUID, resolved: (EncCredential?) -> Unit) {
         activity.credentialViewModel.findByUid(uuid)
             .observeOnce(activity, resolved)
@@ -620,7 +682,7 @@ object HttpCredentialRequestHandler {
         showSnackbars: Boolean = true,
         acceptHandler: () -> Unit,
      ) {
-        Log.d("HTTP", "showClientRequest for $shortenedFingerprint")
+        Logger.d("HTTP", "showClientRequest for $shortenedFingerprint")
 
         if (webExtension.bypassIncomingRequests) {
             updateRequestState(CredentialRequestState.Accepted, requestFlows)
@@ -983,27 +1045,37 @@ object HttpCredentialRequestHandler {
         requestFlows: RequestFlows,
         key: SecretKeyHolder,
         webClientId: String,
+        supportsEncryptedDownload: Boolean,
     ): Pair<HttpStatusCode, JSONObject> {
+        val activity = requestFlows.getLifeCycleActivity()
         val includeSettings = PreferenceService.getAsBool(
-            PREF_INCLUDE_SETTINGS_IN_BACKUP_FILE, true, requestFlows.getLifeCycleActivity())
+            PREF_INCLUDE_SETTINGS_IN_BACKUP_FILE, true, activity)
         val includeMasterKey = PreferenceService.getAsBool(
-            PREF_INCLUDE_MASTER_KEY_IN_BACKUP_FILE, true, requestFlows.getLifeCycleActivity())
+            PREF_INCLUDE_MASTER_KEY_IN_BACKUP_FILE, true, activity)
         val input = ShareVaultUseCase.Input(includeMasterKey, includeSettings)
 
-        val vaultFile = ShareVaultUseCase.createVaultTempFile(input, requestFlows.getLifeCycleActivity())
+        val vaultFile = ShareVaultUseCase.createVaultTempFile(input, activity)
         if (vaultFile == null) {
             return toErrorResponse(HttpStatusCode.InternalServerError, "Cannot create vault backup")
         }
         TempFileService.holdVaultBackupFile(vaultFile)
 
-        val clientKey = SecretService.deriveClientKey(key, webClientId, requestFlows.getLifeCycleActivity())
+        val clientKey = SecretService.deriveClientKey(key, webClientId, activity)
 
-        val downloadKey = HttpServer.generateAndRegisterDownloadKey(webClientId, requestFlows.getLifeCycleActivity())
+        val (downloadKey, downloadSecret) = HttpServer.generateAndRegisterDownloadKey(
+            webClientId,
+            activity,
+            withEncryption = supportsEncryptedDownload
+        )
         val response = JSONObject()
 
         response.put("clientKey", clientKey.toBase64String())
         response.put("downloadKey", downloadKey)
         response.put("filename", vaultFile.name)
+        if (downloadSecret != null) {
+            response.put("downloadSecret", downloadSecret.toBase64String())
+            downloadSecret.clear()
+        }
 
         clientKey.clear()
 
@@ -1012,7 +1084,29 @@ object HttpCredentialRequestHandler {
 
         CoroutineScope(Dispatchers.Main).launch {
             serverSnackbar?.dismiss()
-            toastText(requestFlows.getLifeCycleActivity(), requestFlows.getLifeCycleActivity().getString(R.string.vault_backup_file_sent))
+            toastText(activity, activity.getString(R.string.vault_backup_file_sent))
+        }
+
+        return Pair(HttpStatusCode.OK, response)
+    }
+
+    private fun postImportUploadUrl(
+        requestFlows: RequestFlows,
+        webClientId: String,
+    ): Pair<HttpStatusCode, JSONObject> {
+        val activity = requestFlows.getLifeCycleActivity()
+        val (uploadKey, uploadSecret) = HttpServer.generateAndRegisterUploadKey(webClientId, activity)
+
+        val response = JSONObject()
+        response.put("uploadKey", uploadKey)
+        response.put("uploadSecret", uploadSecret.toBase64String())
+        uploadSecret.clear()
+
+        webClientRequestIdentifier = null
+        updateRequestState(CredentialRequestState.Fulfilled, requestFlows)
+
+        CoroutineScope(Dispatchers.Main).launch {
+            serverSnackbar?.dismiss()
         }
 
         return Pair(HttpStatusCode.OK, response)

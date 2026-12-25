@@ -2,11 +2,11 @@ package de.jepfa.yapm.model.otp
 
 import android.net.Uri
 import android.os.Build
-import android.util.Log
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.secret.Key
 import io.ktor.http.encodeURLPath
 import org.apache.commons.codec.binary.Base32
+import de.jepfa.yapm.util.Logger
 
 private const val OTP_SCHEME = "otpauth"
 
@@ -126,13 +126,13 @@ data class OtpConfig(
         fun fromUri(uri: Uri): OtpConfig? {
 
             if (uri.scheme != OTP_SCHEME) {
-                Log.w("OTP", "Illegal scheme: ${uri.scheme}")
+                Logger.w("OTP", "Illegal scheme: ${uri.scheme}")
                 return null
             }
 
             val modeAsString = uri.host
             if (modeAsString != OtpMode.HOTP.uriName && modeAsString != OtpMode.TOTP.uriName) {
-                Log.w("OTP", "Wrong method: $uri")
+                Logger.w("OTP", "Wrong method: $uri")
 
                 return null
             }
@@ -140,7 +140,7 @@ data class OtpConfig(
 
             val label = uri.path
             if (label == null) {
-                Log.w("OTP", "Missing label: $uri")
+                Logger.w("OTP", "Missing label: $uri")
                 return null
             }
 
@@ -148,7 +148,7 @@ data class OtpConfig(
 
             val labelParts = label.split(":")
             if (labelParts.isEmpty() || labelParts.size > 2) {
-                Log.w("OTP", "No label")
+                Logger.w("OTP", "No label")
 
                 return null
             }

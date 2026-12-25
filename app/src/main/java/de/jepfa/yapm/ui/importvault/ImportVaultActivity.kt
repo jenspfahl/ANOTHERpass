@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import de.jepfa.yapm.R
+import de.jepfa.yapm.service.io.TempFileService
 import de.jepfa.yapm.ui.SecureActivity
 import de.jepfa.yapm.ui.errorhandling.ErrorActivity
 import de.jepfa.yapm.usecase.app.ShowInfoUseCase
@@ -16,6 +17,7 @@ class ImportVaultActivity : SecureActivity() {
 
     lateinit var mode: String
     var parsedVault: ImportVaultUseCase.ParsedVault? = null
+    var uploadedTempFilePath: String? = null
 
     init {
         checkSession = false
@@ -23,6 +25,9 @@ class ImportVaultActivity : SecureActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         mode = intent.getStringExtra(EXTRA_MODE) ?: EXTRA_MODE_INITIAL_IMPORT
+        if (isOverrideMode()) {
+            checkSession = true
+        }
 
         savedInstanceState?.getString("JSON")?.let {
             parsedVault = parseVaultFileContent(it, this)
@@ -30,10 +35,7 @@ class ImportVaultActivity : SecureActivity() {
 
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_import_vault)
-
-        if (isOverrideMode()) {
-            checkSession = true
-        }
+        correctInsetsAndStatusBar(findViewById(R.id.import_vault_screen))
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -80,11 +82,20 @@ class ImportVaultActivity : SecureActivity() {
         recreate()
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        if (isFinishing) {
+            TempFileService.deleteOwnedTempFile(this, uploadedTempFilePath)
+        }
+    }
+
     fun isOverrideMode() = mode == EXTRA_MODE_OVERRIDE_IMPORT
 
     companion object {
         const val EXTRA_MODE = "mode"
         const val EXTRA_MODE_INITIAL_IMPORT = "initial_import"
         const val EXTRA_MODE_OVERRIDE_IMPORT = "override_import"
+        const val EXTRA_IMPORT_FILE_PATH = "importFilePath"
+        const val EXTRA_IMPORT_FILE_NAME = "importFileName"
     }
 }

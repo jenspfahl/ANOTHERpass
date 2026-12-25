@@ -15,6 +15,7 @@ data class CredentialFileRecord(
         val modifiedAt: Date?,
         val labels: List<String>,
         val otpAuth: String?,
+        val passkey: String? = null,
 ) {
         constructor(
                 id: Int,
@@ -24,7 +25,8 @@ data class CredentialFileRecord(
                 plainPassword: String,
                 description: String,
                 expiresOn: Date?,
-                otpAuth: String?
+                otpAuth: String?,
+                passkey: String? = null,
                 )
-                : this(null, id, name, url, userName, plainPassword, description, expiresOn, null, emptyList(), otpAuth)
+                : this(null, id, name, url, userName, plainPassword, description, expiresOn, null, emptyList(), otpAuth, passkey)
 }

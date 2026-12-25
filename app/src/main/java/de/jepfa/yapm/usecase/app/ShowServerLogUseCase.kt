@@ -39,7 +39,7 @@ object ShowServerLogUseCase: BasicUseCase<BaseActivity>() {
             }
             .setNeutralButton(android.R.string.copy) { dialog, _ ->
                 ClipboardUtil.copy("server logs", logs, activity)
-                toastText(activity, "Copied to clipboard")
+                toastText(activity, R.string.copied_to_clipboard)
             }
             .show()
 

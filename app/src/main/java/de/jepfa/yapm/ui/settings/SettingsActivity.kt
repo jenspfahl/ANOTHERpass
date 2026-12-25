@@ -5,11 +5,11 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputFilter
 import android.text.InputType
-import android.util.Log
 import android.view.autofill.AutofillManager
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
@@ -32,7 +32,7 @@ import de.jepfa.yapm.usecase.vault.LockVaultUseCase
 import de.jepfa.yapm.util.ClipboardUtil
 import de.jepfa.yapm.util.toastText
 import java.util.*
-import kotlin.collections.ArrayList
+import de.jepfa.yapm.util.Logger
 
 
 private const val TITLE_TAG = "settingsActivityTitle"
@@ -49,6 +49,7 @@ class SettingsActivity : SecureActivity(),
         }
 
         setContentView(R.layout.settings_activity)
+        correctInsetsAndStatusBar(findViewById(R.id.settings_screen))
 
         val openServerSettings = intent.getBooleanExtra("OpenServerSettings", false)
 
@@ -154,7 +155,7 @@ class SettingsActivity : SecureActivity(),
                     if (newValue == "default") {
                         newValue = YapmApp.getDefaultLocale(context).language
                     }
-                    Log.d("NLS", "oldValue=$oldValue, newValue=$newValue")
+                    Logger.d("NLS", "oldValue=$oldValue, newValue=$newValue")
 
                     if (oldValue != newValue) {
                         (activity as? SettingsActivity)?.let { activity ->
@@ -181,6 +182,14 @@ class SettingsActivity : SecureActivity(),
             showLabelsInListPref?.let {
                 it.setOnPreferenceChangeListener { preference, newValue ->
                     PreferenceService.putBoolean(PreferenceService.STATE_REQUEST_CREDENTIAL_LIST_RELOAD, true, preference.context)
+                    true
+                }
+            }
+
+            findPreference<SwitchPreferenceCompat>(
+                PreferenceService.PREF_OLD_STATUS_BAR_COLOR)?.let {
+                it.setOnPreferenceChangeListener { preference, _ ->
+                    PreferenceService.putBoolean(PreferenceService.STATE_REQUEST_CREDENTIAL_LIST_ACTIVITY_RELOAD, true, preference.context)
                     true
                 }
             }
@@ -268,6 +277,19 @@ class SettingsActivity : SecureActivity(),
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             preferenceManager.preferenceDataStore = EncryptedPreferenceDataStore.getInstance(requireContext())
             setPreferencesFromResource(R.xml.password_generator_preferences, rootKey)
+
+            val useLengthSliderPref = findPreference<SwitchPreferenceCompat>(
+                PreferenceService.PREF_USE_PASSWD_LENGTH_SLIDER)
+            val defaultStrengthPref = findPreference<ListPreference>(
+                PreferenceService.PREF_PASSWD_STRENGTH)
+
+            defaultStrengthPref?.isEnabled = !(useLengthSliderPref?.isChecked ?: false)
+
+            useLengthSliderPref?.setOnPreferenceChangeListener { _, newValue ->
+                val useSlider = newValue as? Boolean ?: false
+                defaultStrengthPref?.isEnabled = !useSlider
+                true
+            }
         }
     }
 
@@ -276,14 +298,44 @@ class SettingsActivity : SecureActivity(),
             preferenceManager.preferenceDataStore = EncryptedPreferenceDataStore.getInstance(requireContext())
             setPreferencesFromResource(R.xml.overlay_preferences, rootKey)
 
+            val supportsPip = requireContext().packageManager
+                .hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+
             val enableOverlayPref = findPreference<SwitchPreferenceCompat>(
                 PreferenceService.PREF_ENABLE_OVERLAY_FEATURE)
+            val usePipPref = findPreference<SwitchPreferenceCompat>(
+                PreferenceService.PREF_OVERLAY_USE_PIP)
+            val transparentOverlayPref = findPreference<SwitchPreferenceCompat>(
+                PreferenceService.PREF_TRANSPARENT_OVERLAY)
+            val overlaySizePref = findPreference<ListPreference>(
+                PreferenceService.PREF_OVERLAY_SIZE)
 
-            enableOverlayPref?.let {
-                it.setOnPreferenceChangeListener { preference, newValue ->
-                    PreferenceService.putBoolean(PreferenceService.STATE_REQUEST_CREDENTIAL_LIST_ACTIVITY_RELOAD, true, preference.context)
-                    true
-                }
+            usePipPref?.isVisible = supportsPip
+
+            fun updateNonPipPrefs(enableOverlay: Boolean, usePip: Boolean) {
+                val enableLegacyOnly = enableOverlay && !(supportsPip && usePip)
+                transparentOverlayPref?.isEnabled = enableLegacyOnly
+                overlaySizePref?.isEnabled = enableLegacyOnly
+            }
+
+            updateNonPipPrefs(
+                enableOverlayPref?.isChecked ?: true,
+                usePipPref?.isChecked ?: true
+            )
+
+            enableOverlayPref?.setOnPreferenceChangeListener { preference, newValue ->
+                PreferenceService.putBoolean(
+                    PreferenceService.STATE_REQUEST_CREDENTIAL_LIST_ACTIVITY_RELOAD,
+                    true,
+                    preference.context
+                )
+                updateNonPipPrefs(newValue as? Boolean ?: true, usePipPref?.isChecked ?: true)
+                true
+            }
+
+            usePipPref?.setOnPreferenceChangeListener { _, newValue ->
+                updateNonPipPrefs(enableOverlayPref?.isChecked ?: true, newValue as? Boolean ?: true)
+                true
             }
         }
     }
@@ -389,6 +441,22 @@ class SettingsActivity : SecureActivity(),
         }
     }
 
+    class PasskeySettingsFragment : PreferenceFragmentCompat() {
+        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+            preferenceManager.preferenceDataStore = EncryptedPreferenceDataStore.getInstance(requireContext())
+            setPreferencesFromResource(R.xml.passkey_preferences, rootKey)
+
+            findPreference<SwitchPreferenceCompat>(PreferenceService.PREF_PASSKEY_DIRECT_SELECTION)?.let { pref ->
+                pref.isEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                pref.isChecked = PreferenceService.getAsBool(
+                    PreferenceService.PREF_PASSKEY_DIRECT_SELECTION,
+                    true,
+                    this.context,
+                )
+            }
+        }
+    }
+
     class ReminderSettingsFragment : PreferenceFragmentCompat() {
         override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             preferenceManager.preferenceDataStore = EncryptedPreferenceDataStore.getInstance(requireContext())
@@ -433,7 +501,7 @@ class SettingsActivity : SecureActivity(),
                 pref.setOnPreferenceChangeListener { _, newValue ->
                     val newPort = newValue.toString().toIntOrNull()
                     if (newPort == null || newPort < 1024 || newPort > 49151) {
-                        toastText(activity, "Invalid port number")
+                        toastText(activity, R.string.invalid_port_number)
                         return@setOnPreferenceChangeListener false
                     }
                     return@setOnPreferenceChangeListener true
@@ -517,6 +585,6 @@ class EncryptedPreferenceDataStore private constructor(val context: Context) : P
     }
 
     override fun getBoolean(key: String, defValue: Boolean): Boolean {
-        return PreferenceService.getAsBool(key, context)
+        return PreferenceService.getAsBool(key, defValue, context)
     }
 }

@@ -47,7 +47,7 @@ class ImportCredentialsImportFileFragment : BaseFragment() {
 
         val importCredentialsActivity = getImportCredentialsActivity()
         val loadedFileStatusTextView = view.findViewById<TextView>(R.id.loaded_file_status)
-        labelEditViewExtender = LabelEditViewExtender(importCredentialsActivity, view)
+        labelEditViewExtender = LabelEditViewExtender(importCredentialsActivity, view, viewLifecycleOwner)
         savedInstanceState?.getStringArray("added_labels")?.let { labelNames ->
             val labels = labelNames.mapNotNull { LabelService.defaultHolder.lookupByLabelName(it) }.toList()
             labelEditViewExtender.addPersistedLabels(labels)

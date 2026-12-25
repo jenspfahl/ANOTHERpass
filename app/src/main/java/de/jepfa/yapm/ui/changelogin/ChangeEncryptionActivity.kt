@@ -1,9 +1,7 @@
 package de.jepfa.yapm.ui.changelogin
 
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.widget.*
 import android.widget.AdapterView.OnItemSelectedListener
@@ -32,9 +30,9 @@ import de.jepfa.yapm.ui.UseCaseBackgroundLauncher
 import de.jepfa.yapm.usecase.secret.ChangeVaultEncryptionUseCase
 import de.jepfa.yapm.usecase.vault.BenchmarkLoginIterationsUseCase
 import de.jepfa.yapm.usecase.vault.LockVaultUseCase
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.toReadableFormat
 import de.jepfa.yapm.util.toastText
+import de.jepfa.yapm.util.Logger
 
 class ChangeEncryptionActivity : SecureActivity(), AdapterView.OnItemSelectedListener {
 
@@ -60,6 +58,7 @@ class ChangeEncryptionActivity : SecureActivity(), AdapterView.OnItemSelectedLis
         }
 
         setContentView(R.layout.activity_change_encryption)
+        correctInsetsAndStatusBar(findViewById(R.id.change_vault_screen))
 
         val currentPinTextView: EditText = findViewById(R.id.current_pin)
         val currentEncryptionTextView: TextView = findViewById(R.id.current_encryption_text)
@@ -224,7 +223,7 @@ class ChangeEncryptionActivity : SecureActivity(), AdapterView.OnItemSelectedLis
                 argon2MemSlider.value.toInt()
             )
 
-            Log.d(LOG_PREFIX + "ITERATIONS", "final iterations=$newIterations")
+            Logger.d("ITERATIONS", "final iterations=$newIterations")
             val currentPin = Password(currentPinTextView.text)
 
             if (currentPin.isEmpty()) {

@@ -252,53 +252,11 @@ class ImportVaultFileOverrideVaultFragment : BaseFragment() {
         if (masterSecretKey == null) {
             return false
         }
-        
-        val externalName = SecretService.decryptCommonString(masterSecretKey, externalCredential.name)
-        val externalPasswd = SecretService.decryptPassword(masterSecretKey, externalCredential.passwordData.password)
-        val externalUser = SecretService.decryptCommonString(masterSecretKey, externalCredential.user)
-        val externalWebsite = SecretService.decryptCommonString(masterSecretKey, externalCredential.website)
-        val externalExpiresAt = SecretService.decryptLong(masterSecretKey, externalCredential.timeData.expiresAt)
-        val externalPinned = externalCredential.pinned
-        val externalAdditionalInfo =
-            SecretService.decryptCommonString(masterSecretKey, externalCredential.additionalInfo)
-        val externalLabelIds =
-            LabelService.externalHolder.decryptLabelsIdsForCredential(masterSecretKey, externalCredential)
-        val externalOtp = externalCredential.otpData?.encOtpAuthUri?.let {
-            SecretService.decryptCommonString(masterSecretKey, it)
-        }
 
         val existingCredential = existingCredentials.find { it.id == externalCredential.id }
             ?: return false
 
-        val existingName = SecretService.decryptCommonString(masterSecretKey, existingCredential.name)
-        val existingPasswd = SecretService.decryptPassword(masterSecretKey, existingCredential.passwordData.password)
-        val existingUser = SecretService.decryptCommonString(masterSecretKey, existingCredential.user)
-        val existingWebsite = SecretService.decryptCommonString(masterSecretKey, existingCredential.website)
-        val existingExpiresAt = SecretService.decryptLong(masterSecretKey, existingCredential.timeData.expiresAt)
-        val existingPinned = existingCredential.pinned
-        val existingAdditionalInfo =
-            SecretService.decryptCommonString(masterSecretKey, existingCredential.additionalInfo)
-        val existingLabelIds =
-            LabelService.defaultHolder.decryptLabelsIdsForCredential(masterSecretKey, existingCredential)
-        val existingOtp = existingCredential.otpData?.encOtpAuthUri?.let {
-            SecretService.decryptCommonString(masterSecretKey, it)
-        }
-        val contentEquals = externalName == existingName
-                && externalPasswd.isEqual(existingPasswd)
-                && externalUser == existingUser
-                && externalWebsite == existingWebsite
-                && externalExpiresAt == existingExpiresAt
-                && externalPinned == existingPinned
-                && externalAdditionalInfo == existingAdditionalInfo
-                && externalLabelIds == existingLabelIds
-                && externalCredential.passwordData.isObfuscated == existingCredential.passwordData.isObfuscated
-                && externalOtp == existingOtp
-
-
-        externalPasswd.clear()
-        existingPasswd.clear()
-
-        return contentEquals
+        return collectCredentialDifferenceResIds(masterSecretKey, existingCredential, externalCredential).isEmpty()
     }
 
     private fun isContentEqualTo(
@@ -308,18 +266,215 @@ class ImportVaultFileOverrideVaultFragment : BaseFragment() {
             return false
         }
 
-        val externalName = SecretService.decryptCommonString(masterSecretKey, externalLabel.name)
-        val externalDescription = SecretService.decryptCommonString(masterSecretKey, externalLabel.description)
-
-
         val existingLabel = LabelService.defaultHolder.lookupByLabelId(externalLabel.id!!) ?: return false
 
-        val existingName = existingLabel.name
-        val existingDescription = existingLabel.description
+        return collectLabelDifferenceResIds(masterSecretKey, existingLabel, externalLabel).isEmpty()
+    }
 
-        return externalName == existingName
-                && externalDescription == existingDescription
-                && externalLabel.color == existingLabel.colorRGB
+    companion object {
+        private inline fun addPresenceDiff(
+            diffs: MutableList<Int>,
+            existingPresent: Boolean,
+            externalPresent: Boolean,
+            isEqual: () -> Boolean,
+            diffResId: Int,
+            missingResId: Int,
+            erasedResId: Int,
+        ) {
+            if (!existingPresent && !externalPresent) {
+                return
+            }
+            when {
+                !existingPresent && externalPresent -> diffs.add(missingResId)
+                existingPresent && !externalPresent -> diffs.add(erasedResId)
+                !isEqual() -> diffs.add(diffResId)
+            }
+        }
+
+        internal fun collectCredentialDifferenceResIds(
+            masterSecretKey: SecretKeyHolder,
+            existingCredential: EncCredential,
+            externalCredential: EncCredential
+        ): List<Int> {
+            val diffs = mutableListOf<Int>()
+
+            val externalName = SecretService.decryptCommonString(masterSecretKey, externalCredential.name)
+            val existingName = SecretService.decryptCommonString(masterSecretKey, existingCredential.name)
+            addPresenceDiff(
+                diffs,
+                existingName.isNotEmpty(),
+                externalName.isNotEmpty(),
+                { externalName == existingName },
+                R.string.diff_name,
+                R.string.diff_name_missing,
+                R.string.diff_name_erased,
+            )
+
+            val externalUser = SecretService.decryptCommonString(masterSecretKey, externalCredential.user)
+            val existingUser = SecretService.decryptCommonString(masterSecretKey, existingCredential.user)
+            addPresenceDiff(
+                diffs,
+                existingUser.isNotEmpty(),
+                externalUser.isNotEmpty(),
+                { externalUser == existingUser },
+                R.string.diff_username,
+                R.string.diff_username_missing,
+                R.string.diff_username_erased,
+            )
+
+            val externalPasswd = SecretService.decryptPassword(masterSecretKey, externalCredential.passwordData.password)
+            val existingPasswd = SecretService.decryptPassword(masterSecretKey, existingCredential.passwordData.password)
+            try {
+                addPresenceDiff(
+                    diffs,
+                    !existingPasswd.isEmpty(),
+                    !externalPasswd.isEmpty(),
+                    { externalPasswd.isEqual(existingPasswd) },
+                    R.string.diff_password,
+                    R.string.diff_password_missing,
+                    R.string.diff_password_erased,
+                )
+            } finally {
+                externalPasswd.clear()
+                existingPasswd.clear()
+            }
+
+            if (externalCredential.passwordData.isObfuscated != existingCredential.passwordData.isObfuscated) {
+                diffs.add(R.string.diff_password_obfuscation)
+            }
+
+            val externalWebsite = SecretService.decryptCommonString(masterSecretKey, externalCredential.website)
+            val existingWebsite = SecretService.decryptCommonString(masterSecretKey, existingCredential.website)
+            addPresenceDiff(
+                diffs,
+                existingWebsite.isNotEmpty(),
+                externalWebsite.isNotEmpty(),
+                { externalWebsite == existingWebsite },
+                R.string.diff_website,
+                R.string.diff_website_missing,
+                R.string.diff_website_erased,
+            )
+
+            val externalAdditionalInfo =
+                SecretService.decryptCommonString(masterSecretKey, externalCredential.additionalInfo)
+            val existingAdditionalInfo =
+                SecretService.decryptCommonString(masterSecretKey, existingCredential.additionalInfo)
+            addPresenceDiff(
+                diffs,
+                existingAdditionalInfo.isNotEmpty(),
+                externalAdditionalInfo.isNotEmpty(),
+                { externalAdditionalInfo == existingAdditionalInfo },
+                R.string.diff_additional_info,
+                R.string.diff_additional_info_missing,
+                R.string.diff_additional_info_erased,
+            )
+
+            val externalLabelIds =
+                LabelService.externalHolder.decryptLabelsIdsForCredential(masterSecretKey, externalCredential)
+            val existingLabelIds =
+                LabelService.defaultHolder.decryptLabelsIdsForCredential(masterSecretKey, existingCredential)
+            addPresenceDiff(
+                diffs,
+                existingLabelIds.isNotEmpty(),
+                externalLabelIds.isNotEmpty(),
+                { externalLabelIds == existingLabelIds },
+                R.string.diff_labels,
+                R.string.diff_labels_missing,
+                R.string.diff_labels_erased,
+            )
+
+            val externalExpiresAt = SecretService.decryptLong(masterSecretKey, externalCredential.timeData.expiresAt)
+            val existingExpiresAt = SecretService.decryptLong(masterSecretKey, existingCredential.timeData.expiresAt)
+            addPresenceDiff(
+                diffs,
+                existingExpiresAt != null && existingExpiresAt > 0L,
+                externalExpiresAt != null && externalExpiresAt > 0L,
+                { externalExpiresAt == existingExpiresAt },
+                R.string.diff_expiry_date,
+                R.string.diff_expiry_date_missing,
+                R.string.diff_expiry_date_erased,
+            )
+
+            if (externalCredential.pinned != existingCredential.pinned) {
+                diffs.add(R.string.diff_marked_status)
+            }
+
+            val externalOtp = externalCredential.otpData?.encOtpAuthUri?.let {
+                SecretService.decryptCommonString(masterSecretKey, it)
+            }
+            val existingOtp = existingCredential.otpData?.encOtpAuthUri?.let {
+                SecretService.decryptCommonString(masterSecretKey, it)
+            }
+            addPresenceDiff(
+                diffs,
+                !existingOtp.isNullOrEmpty(),
+                !externalOtp.isNullOrEmpty(),
+                { externalOtp == existingOtp },
+                R.string.diff_otp_config,
+                R.string.diff_otp_config_missing,
+                R.string.diff_otp_config_erased,
+            )
+
+            val externalPasskey = externalCredential.passkeyData?.encPasskeyConfig?.let {
+                SecretService.decryptCommonString(masterSecretKey, it)
+            }
+            val existingPasskey = existingCredential.passkeyData?.encPasskeyConfig?.let {
+                SecretService.decryptCommonString(masterSecretKey, it)
+            }
+            addPresenceDiff(
+                diffs,
+                !existingPasskey.isNullOrEmpty(),
+                !externalPasskey.isNullOrEmpty(),
+                { externalPasskey == existingPasskey },
+                R.string.diff_passkey_config,
+                R.string.diff_passkey_config_missing,
+                R.string.diff_passkey_config_erased,
+            )
+
+            return diffs
+        }
+
+        internal fun collectLabelDifferenceResIds(
+            masterSecretKey: SecretKeyHolder,
+            existingLabel: de.jepfa.yapm.ui.label.Label,
+            externalLabel: EncLabel
+        ): List<Int> {
+            val diffs = mutableListOf<Int>()
+
+            val externalName = SecretService.decryptCommonString(masterSecretKey, externalLabel.name)
+            addPresenceDiff(
+                diffs,
+                existingLabel.name.isNotEmpty(),
+                externalName.isNotEmpty(),
+                { externalName == existingLabel.name },
+                R.string.diff_name,
+                R.string.diff_name_missing,
+                R.string.diff_name_erased,
+            )
+
+            val externalDescription = SecretService.decryptCommonString(masterSecretKey, externalLabel.description)
+            addPresenceDiff(
+                diffs,
+                existingLabel.description.isNotEmpty(),
+                externalDescription.isNotEmpty(),
+                { externalDescription == existingLabel.description },
+                R.string.diff_description,
+                R.string.diff_description_missing,
+                R.string.diff_description_erased,
+            )
+
+            addPresenceDiff(
+                diffs,
+                existingLabel.colorRGB != null,
+                externalLabel.color != null,
+                { externalLabel.color == existingLabel.colorRGB },
+                R.string.diff_color,
+                R.string.diff_color_missing,
+                R.string.diff_color_erased,
+            )
+
+            return diffs
+        }
     }
 
 

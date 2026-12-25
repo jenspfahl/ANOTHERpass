@@ -9,4 +9,5 @@ data class PassphraseGeneratorSpec(
     val addDigit: Boolean = false,
     val addSpecialChar: Boolean = false,
     val useExtendedSpecialChars: Boolean = false,
+    val wordCount: Int? = null,
 ): GeneratorSpec

@@ -2,7 +2,6 @@ package de.jepfa.yapm.ui.login
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -23,10 +22,10 @@ import de.jepfa.yapm.ui.UseCaseBackgroundLauncher
 import de.jepfa.yapm.ui.createvault.CreateVaultActivity
 import de.jepfa.yapm.ui.nfc.NfcActivity
 import de.jepfa.yapm.usecase.session.LoginUseCase
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.QRCodeUtil
 import de.jepfa.yapm.util.QRCodeUtil.extractContentFromIntent
 import de.jepfa.yapm.util.toastText
+import de.jepfa.yapm.util.Logger
 
 
 class LoginEnterMasterPasswordFragment : BaseFragment() {
@@ -123,7 +122,7 @@ class LoginEnterMasterPasswordFragment : BaseFragment() {
 
         val scannedNdefTag = loginActivity.ndefTag?.data
         if (scannedNdefTag != null) {
-            Log.i(LOG_PREFIX + "LOGIN", "Tag available")
+            Logger.i("LOGIN", "Tag available")
             isFromQRScan = false
             readAndUpdateMasterPassword(scannedNdefTag, loginActivity, loginActivity.isFastLoginWithNfcTag())
 
@@ -157,7 +156,7 @@ class LoginEnterMasterPasswordFragment : BaseFragment() {
 
         val scannedNdefTag = loginActivity.ndefTag?.data
         if (scannedNdefTag != null) {
-            Log.i(LOG_PREFIX + "LOGIN", "Tag available")
+            Logger.i("LOGIN", "Tag available")
             isFromQRScan = false
             readAndUpdateMasterPassword(scannedNdefTag, loginActivity, loginActivity.isFastLoginWithNfcTag())
         }

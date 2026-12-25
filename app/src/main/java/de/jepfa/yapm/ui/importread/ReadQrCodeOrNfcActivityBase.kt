@@ -2,7 +2,6 @@ package de.jepfa.yapm.ui.importread
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.widget.ImageView
 import de.jepfa.yapm.R
@@ -13,10 +12,10 @@ import de.jepfa.yapm.service.secret.SecretService
 import de.jepfa.yapm.ui.nfc.NfcActivity
 import de.jepfa.yapm.ui.nfc.NfcBaseActivity
 import de.jepfa.yapm.usecase.vault.LockVaultUseCase
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.QRCodeUtil
 import de.jepfa.yapm.util.enrichId
 import de.jepfa.yapm.util.toastText
+import de.jepfa.yapm.util.Logger
 
 
 abstract class ReadQrCodeOrNfcActivityBase : NfcBaseActivity() {
@@ -28,7 +27,7 @@ abstract class ReadQrCodeOrNfcActivityBase : NfcBaseActivity() {
         enableBack = true
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    final override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         if (Session.isDenied()) {
@@ -37,6 +36,7 @@ abstract class ReadQrCodeOrNfcActivityBase : NfcBaseActivity() {
         }
 
         setContentView(getLayoutId())
+        correctInsetsAndStatusBar(findViewById(getRootViewId()))
 
         val scanQrCodeImageView = findViewById<ImageView>(R.id.imageview_scan_qrcode)
         scanQrCodeImageView.setOnClickListener {
@@ -51,16 +51,23 @@ abstract class ReadQrCodeOrNfcActivityBase : NfcBaseActivity() {
                 scanNfcImageView.visibility = View.GONE
             }
             scanNfcImageView.setOnClickListener {
-                NfcService.scanNfcTag(this)
+                NfcService.scanNfcTag(this, readPlainTextFromNfc)
             }
         }
 
+        onLayoutCreated(savedInstanceState)
     }
+
+    /**
+     * Called after [setContentView] when the session is active. Subclasses should initialize
+     * their views here instead of overriding [onCreate].
+     */
+    protected open fun onLayoutCreated(savedInstanceState: Bundle?) {}
 
     open fun isAllowedToScanQrCode(): Boolean = true
 
     override fun handleTag() {
-        Log.i(LOG_PREFIX + "VERIFY", "tag detected " + ndefTag?.tagId)
+        Logger.i("VERIFY", "tag detected " + ndefTag?.tagId)
         if (ndefTag != null) {
             toastText(this, R.string.nfc_tag_detected)
             ndefTag?.let {
@@ -95,6 +102,8 @@ abstract class ReadQrCodeOrNfcActivityBase : NfcBaseActivity() {
     }
 
     abstract fun getLayoutId(): Int
+
+    abstract fun getRootViewId(): Int
 
     abstract fun handleScannedData(scanned: String)
 

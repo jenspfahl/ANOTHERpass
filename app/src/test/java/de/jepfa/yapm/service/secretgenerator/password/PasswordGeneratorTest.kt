@@ -153,4 +153,23 @@ class PasswordGeneratorTest {
 
         Assert.assertEquals(combinationCount, hits.size.toDouble(), 0.1)
     }
+
+    @Test
+    fun generatePasswordWithCustomLength() {
+        for (len in listOf(12, 17, 35, 60)) {
+            val spec = PasswordGeneratorSpec(
+                strength = SecretStrength.NORMAL,
+                noDigits = false,
+                noSpecialChars = false,
+                noUpperCase = false,
+                length = len
+            )
+            val password = passwordGenerator.generate(spec)
+            Assert.assertEquals(len, password.length)
+            password.clear()
+
+            val combinations = passwordGenerator.calcCombinationCount(spec)
+            Assert.assertTrue(combinations > 0.0)
+        }
+    }
 }

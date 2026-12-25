@@ -21,7 +21,8 @@ import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
-import android.util.Log
+import android.util.Base64
+import android.view.GestureDetector
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
@@ -48,17 +49,33 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.core.view.MenuItemCompat
 import androidx.core.view.setPadding
+import androidx.core.view.updatePadding
+import androidx.credentials.CreatePublicKeyCredentialRequest
+import androidx.credentials.CreatePublicKeyCredentialResponse
+import androidx.credentials.GetCredentialResponse
+import androidx.credentials.GetPublicKeyCredentialOption
+import androidx.credentials.PublicKeyCredential
+import androidx.credentials.provider.CallingAppInfo
+import androidx.credentials.provider.PendingIntentHandler
+
+import androidx.credentials.webauthn.PublicKeyCredentialCreationOptions
+import androidx.credentials.webauthn.PublicKeyCredentialRequestOptions
 import androidx.documentfile.provider.DocumentFile
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.navigation.NavigationView
+import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
+import com.google.android.material.snackbar.Snackbar
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.encrypted.EncCredential
 import de.jepfa.yapm.model.encrypted.EncWebExtension
+import de.jepfa.yapm.model.encrypted.PasskeyData
+import de.jepfa.yapm.model.secret.Key
 import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.model.session.Session
 import de.jepfa.yapm.service.PreferenceService
@@ -83,6 +100,7 @@ import de.jepfa.yapm.service.PreferenceService.PREF_SHOW_CREDENTIAL_IDS
 import de.jepfa.yapm.service.PreferenceService.STATE_REQUEST_CREDENTIAL_LIST_ACTIVITY_RELOAD
 import de.jepfa.yapm.service.PreferenceService.STATE_REQUEST_CREDENTIAL_LIST_RELOAD
 import de.jepfa.yapm.service.autofill.ResponseFiller
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.io.AutoBackupService
 import de.jepfa.yapm.service.label.LabelFilter
 import de.jepfa.yapm.service.label.LabelFilter.WITH_NO_LABELS_ID
@@ -138,11 +156,13 @@ import de.jepfa.yapm.usecase.vault.ShowVaultInfoUseCase
 import de.jepfa.yapm.util.ClipboardUtil
 import de.jepfa.yapm.util.Constants
 import de.jepfa.yapm.util.Constants.ACTION_DELIMITER
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
+import de.jepfa.yapm.util.FileUtil
 import de.jepfa.yapm.util.IpConverter
 import de.jepfa.yapm.util.PermissionChecker
 import de.jepfa.yapm.util.PermissionChecker.verifyNotificationPermissions
+import de.jepfa.yapm.util.SEARCH_COMMAND_END
+import de.jepfa.yapm.util.SEARCH_COMMAND_START
 import de.jepfa.yapm.util.SearchCommand
 import de.jepfa.yapm.util.addFormattedLine
 import de.jepfa.yapm.util.createAndAddLabelChip
@@ -155,13 +175,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.future.asCompletableFuture
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.security.KeyPair
 import java.util.UUID
+import de.jepfa.yapm.util.Logger
 
 
 /**
  * This is the main activity
  */
-class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.OnNavigationItemSelectedListener,
+open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.OnNavigationItemSelectedListener,
     HttpServer.HttpCallback, HttpServer.HttpServerCallback, RequestFlows {
 
     private var currAutoBackupFileName = ""
@@ -182,7 +204,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
     private var searchItem: MenuItem? = null
     private var addCredentialItem: MenuItem? = null
     private var credentialsRecycleView: RecyclerView? = null
-    private lateinit var drawerLayout: DrawerLayout
+    private lateinit var rootView: DrawerLayout
     private lateinit var navigationView: NavigationView
     private lateinit var toggle: ActionBarDrawerToggle
     private var resumeAutofillItem: MenuItem? = null
@@ -191,6 +213,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
     private var nextReminderItem: MenuItem? = null
     private var expandAllItem: MenuItem? = null
     private var collapseAllItem: MenuItem? = null
+    private var activeActionSnackbar: Snackbar? = null
 
     val newOrUpdateCredentialActivityRequestCode = 1
 
@@ -199,6 +222,27 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
     private var jumpToUuid: UUID? = null
     private var jumpToItemPosition: Int? = null
+
+    @SuppressLint("RestrictedApi")
+    data class PendingPasskeyCreation(
+        val creationOptions: PublicKeyCredentialCreationOptions,
+        val callingAppInfo: CallingAppInfo?,
+        val clientDataHash: ByteArray?,
+    )
+
+    @SuppressLint("RestrictedApi")
+    data class PendingPasskeyAuth(
+        val requestOptions: PublicKeyCredentialRequestOptions,
+        val callingAppInfo: CallingAppInfo?,
+        val clientDataHash: ByteArray?,
+        val allowCredentialIds: Set<String>,
+    )
+
+    internal var pendingPasskeyCreation: PendingPasskeyCreation? = null
+    internal var pendingPasskeyAuth: PendingPasskeyAuth? = null
+
+    fun isInPasskeyCreateMode(): Boolean = pendingPasskeyCreation != null
+    fun isInPasskeyAuthMode(): Boolean = pendingPasskeyAuth != null
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -212,10 +256,10 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
         // session check would bring LoginActivity to front when action is invoked
         checkSession = false
-        Log.i(LOG_PREFIX + "LST", "onCreate")
+        Logger.i("LST", "onCreate")
         super.onCreate(savedInstanceState)
         intent?.action?.let { action ->
-            Log.i(LOG_PREFIX + "LST", "action=$action")
+            Logger.i("LST", "action=$action")
             if (action.startsWith(Constants.ACTION_CLOSE_VAULT)) {
                 Session.lock()
                 pushBackAutofill(allowCreateAuthentication = true)
@@ -243,6 +287,11 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         SecretChecker.getOrAskForSecret(this)
 
         setContentView(R.layout.activity_list_credentials)
+
+        rootView = findViewById(R.id.list_credentials_screen)
+
+        correctInsetsAndStatusBar(rootView)
+
         val toolbar: Toolbar = findViewById(R.id.list_credentials_toolbar)
         setSupportActionBar(toolbar)
 
@@ -399,9 +448,9 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
                         when (item.itemId) {
                             R.id.menu_server_link_add -> {
                                 if (!HttpServer.isRunning() && !HttpServer.isStarting()) {
-                                    toastText(this, "Please start the server first")
+                                    toastText(this, R.string.please_start_server_first)
                                 } else if (!HttpServer.isWifiEnabled(this)) {
-                                    toastText(this, "Please enable Wifi first")
+                                    toastText(this, R.string.please_enable_wifi_first)
                                 } else {
                                     val intent = Intent(this, AddWebExtensionActivity::class.java)
                                     startActivity(intent)
@@ -424,6 +473,8 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
 
 
+            reflectServerState()
+
             if (!Session.isDenied()) {
                 val serverStateToRestore = savedInstanceState?.getString("ServerRunning")
                 if (serverStateToRestore != null) {
@@ -435,8 +486,6 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
                     startStopServer(start = true)
                 }
             }
-
-            reflectServerState()
 
             serverViewSwitch.setOnCheckedChangeListener { _, isChecked ->
                 startStopServer(isChecked)
@@ -451,7 +500,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
         if (quickSearch) {
             fab.setImageResource(R.drawable.ic_search_white_24dp)
-            updateQuickSearchOnFab(quickSearch)
+            updateQuickSearchOnFab(true)
         }
 
         listCredentialAdapter = ListCredentialAdapter(this, recyclerView)
@@ -549,7 +598,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             val selectedCredentials = listCredentialAdapter?.getSelectedCredentials()
 
             if (HttpCredentialRequestHandler.credentialSelectState == MultipleCredentialSelectState.USER_SELECTING) {
-                toastText(this, "Posting ${selectedCredentials?.size?:0} credentials ..")
+                toastText(this, getString(R.string.posting_credentials, selectedCredentials?.size ?: 0))
                 HttpCredentialRequestHandler.credentialSelectState = MultipleCredentialSelectState.USER_COMMITTED
             }
             else if (!selectedCredentials.isNullOrEmpty()) {
@@ -607,7 +656,6 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             true
         }
 
-        drawerLayout = findViewById(R.id.drawer_layout)
         navigationView = findViewById(R.id.nav_drawer_view)
 
         navigationView.setNavigationItemSelectedListener(this)
@@ -617,7 +665,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
         toggle = ActionBarDrawerToggle(
             this,
-            drawerLayout,
+            rootView,
             toolbar,
             R.string.navigation_drawer_open,
             R.string.navigation_drawer_close
@@ -641,8 +689,8 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             }
         })
 
-        drawerLayout.addDrawerListener(toggle)
-        drawerLayout.addDrawerListener(object: DrawerLayout.SimpleDrawerListener() {
+        rootView.addDrawerListener(toggle)
+        rootView.addDrawerListener(object: DrawerLayout.SimpleDrawerListener() {
 
             override fun onDrawerClosed(drawerView: View) {
                 val navMenuAlwaysCollapsed = PreferenceService.getAsBool(
@@ -665,11 +713,13 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
     }
 
+    @SuppressLint("RestrictedApi")
     private fun ListCredentialsActivity.startAddNewCredentialFlow() {
         val intent =
             Intent(this@ListCredentialsActivity, EditCredentialActivity::class.java)
 
         val websiteSuggestion = HttpCredentialRequestHandler.getWebsiteSuggestion()
+        val passkeyRequest = pendingPasskeyCreation
         if (HttpCredentialRequestHandler.isProgressing() && websiteSuggestion != null) {
             val name = websiteSuggestion.first
             val domain = websiteSuggestion.second
@@ -679,17 +729,30 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             intent.putExtra("name", name)
             intent.putExtra("domain", domain)
             intent.putExtra("user", user)
+            intent.putExtras(this.intent)
+        } else if (passkeyRequest != null) {
+            intent.action = Constants.ACTION_PREFILLED_FROM_PASSKEY
+            intent.putExtra("name", passkeyRequest.creationOptions.rp.name)
+            intent.putExtra("domain", passkeyRequest.creationOptions.rp.id)
+            intent.putExtra("user", passkeyRequest.creationOptions.user.name)
         } else {
             intent.action = this.intent.action
+            intent.putExtras(this.intent) // forward all extras, especially needed for Autofill
         }
-        intent.putExtras(this.intent) // forward all extras, especially needed for Autofill
         startActivityForResult(intent, newOrUpdateCredentialActivityRequestCode)
     }
 
     private fun startStopServer(start: Boolean, silent: Boolean = false) {
         if (start) {
             if (HttpServer.isRunning() && !HttpServer.isStopping()) {
+                HttpServer.attachUiCallbacks(this, this)
+                HttpServer.requestCredentialHttpCallback = this
                 reflectServerStarted()
+                return
+            }
+            if (HttpServer.isStarting()) {
+                HttpServer.attachUiCallbacks(this, this)
+                HttpServer.requestCredentialHttpCallback = this
                 return
             }
             serverViewStateText = getString(R.string.server_starting)
@@ -698,14 +761,14 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             
             startAllServersAsync(this, this).asCompletableFuture()
                 .whenComplete { success, e ->
-                    Log.i("HTTP", "async server start success: $success")
+                    Logger.i("HTTP", "async server start success: $success")
 
                     CoroutineScope(Dispatchers.Main).launch {
                         serverViewSwitch.isEnabled = true
                         
 
                         if (e != null) {
-                            Log.w("HTTP", e)
+                            Logger.w("HTTP", e)
                         }
 
                         if (success == null || !success) {
@@ -737,7 +800,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
                 wasWifiLost = false
 
                 shutdownAllAsync().asCompletableFuture().whenComplete { success, e ->
-                    Log.i("HTTP", "async stop=$success")
+                    Logger.i("HTTP", "async stop=$success")
 
                     CoroutineScope(Dispatchers.Main).launch {
                         serverViewSwitch.isEnabled = true
@@ -746,7 +809,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
                         HttpCredentialRequestHandler.reset(this@ListCredentialsActivity)
 
                         if (e != null) {
-                            Log.w("HTTP", e)
+                            Logger.w("HTTP", e)
                         }
                         if (success == null || !success) {
                             serverViewSwitch.isChecked = true
@@ -778,7 +841,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         message: JSONObject,
         origin: RequestConnectionPoint
     ): Pair<HttpStatusCode, JSONObject> {
-        Log.d("HTTP", "credential request callback")
+        Logger.d("HTTP", "credential request callback")
 
         val key = masterSecretKey ?: return toErrorResponse(HttpStatusCode.Unauthorized, "locked")
 
@@ -876,17 +939,29 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
     override fun onPause() {
         super.onPause()
-        Log.i(LOG_PREFIX + "LST", "onPause")
+        Logger.i("LST", "onPause")
     }
 
     override fun onStop() {
         super.onStop()
-        Log.i(LOG_PREFIX + "LST", "onStop")
+        Logger.i("LST", "onStop")
 
     }
     override fun onResume() {
         super.onResume()
-        Log.i(LOG_PREFIX + "LST", "onResume")
+        Logger.i("LST", "onResume")
+        if (!Session.isDenied() && LabelService.defaultHolder.isEmpty()) {
+            masterSecretKey?.let { key ->
+                labelViewModel.allLabels.value?.let { labels ->
+                    LabelService.defaultHolder.initLabels(key, labels.toSet())
+                    LabelFilter.initState(this, LabelService.defaultHolder.getAllLabels())
+                    refreshCredentials()
+                }
+            }
+        }
+        if (!Session.isDenied() && !credentialViewModel.allCredentials.hasActiveObservers()) {
+            refreshCredentials()
+        }
         updateSearchFieldWithAutofillSuggestion(intent, refreshCredentials = true)
 
         val navMenuAlwaysCollapsed = PreferenceService.getAsBool(
@@ -907,16 +982,21 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             PreferenceService.delete(STATE_REQUEST_CREDENTIAL_LIST_RELOAD, applicationContext)
 
             if (requestHardReload) {
-                Log.d(LOG_PREFIX + "LST", "hard reload")
+                Logger.d("LST", "hard reload")
                 recreate()
             }
             else {
                 listCredentialAdapter?.notifyDataSetChanged()
-                Log.d(LOG_PREFIX + "LST", "soft reload")
+                Logger.d("LST", "soft reload")
             }
         }
 
         val view: View = findViewById(R.id.content_list_credentials)
+
+        if (!Session.isDenied() && intent?.action == Constants.ACTION_OPEN_AUTO_BACKUP_DIALOG) {
+            intent.action = null
+            openAutoBackupDialog()
+        }
 
         // wait until ViewModel is fully loaded
         if (!HttpCredentialRequestHandler.isProgressing()) {
@@ -944,7 +1024,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
                     .setIcon(android.R.drawable.ic_dialog_alert)
 
 
-                val masterPasswordAlreadyExported = !ReminderService.MasterPassword.condition(this)
+                val masterPasswordAlreadyExported = !ReminderService.MasterPasswordShouldBeExported.condition(this)
                 if (masterPasswordAlreadyExported) {
                     dialogBuilder.setPositiveButton(R.string.got_it, null)
                 }
@@ -975,7 +1055,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
 
         inflateActionsMenu(menu, R.menu.menu_main, showGroupDivider = true)
-        Log.i(LOG_PREFIX + "LST", "onCreateOptionsMenu")
+        Logger.i("LST", "onCreateOptionsMenu")
 
         this.searchItem = menu.findItem(R.id.action_search)
         this.searchItem?.setOnMenuItemClickListener {
@@ -1017,6 +1097,35 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
         searchView.suggestionsAdapter = cursorAdapter
 
+        val gestureDetector = GestureDetector(
+            this,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDoubleTapEvent(e: MotionEvent): Boolean {
+                    if (e.actionMasked == MotionEvent.ACTION_UP) {
+                        searchPlate.postDelayed({
+                            val currentQuery = searchPlate.text?.toString() ?: ""
+                            if (!currentQuery.startsWith(SEARCH_COMMAND_START) ||
+                                SearchCommand.entries.none { it.getCmd().startsWith(currentQuery, ignoreCase = true) }
+                            ) {
+                                searchView.setQuery(SEARCH_COMMAND_START, false)
+                                searchPlate.setSelection(SEARCH_COMMAND_START.length)
+                                updateSearchSuggestionsCursor(SEARCH_COMMAND_START, cursorAdapter)
+                            } else {
+                                updateSearchSuggestionsCursor(currentQuery, cursorAdapter)
+                            }
+                            searchPlate.showDropDown()
+                        }, 50L)
+                        return true
+                    }
+                    return false
+                }
+            }
+        )
+        searchPlate.setOnTouchListener { _, event ->
+            gestureDetector.onTouchEvent(event)
+            false
+        }
+
 
 
         searchView.setOnSuggestionListener(object: SearchView.OnSuggestionListener {
@@ -1042,20 +1151,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
             override fun onQueryTextChange(query: String?): Boolean {
                 listCredentialAdapter?.filter?.filter(query)
-
-                val cursor = MatrixCursor(arrayOf(BaseColumns._ID, SearchManager.SUGGEST_COLUMN_TEXT_1, SearchManager.SUGGEST_COLUMN_TEXT_2))
-                query?.let { q ->
-                    SearchCommand.entries
-                     //   .sortedBy { it.getCmd() }
-                        .forEachIndexed { index, command ->
-                        val cmd = command.getCmd()
-                        if (cmd.startsWith(q, ignoreCase = true)) {
-                            cursor.addRow(arrayOf(index, cmd, command.getDescription(this@ListCredentialsActivity)))
-                        }
-                    }
-                }
-
-                cursorAdapter.changeCursor(cursor)
+                updateSearchSuggestionsCursor(query, cursorAdapter)
 
                 return false
             }
@@ -1114,6 +1210,24 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         return true
     }
 
+    private fun updateSearchSuggestionsCursor(
+        query: String?,
+        cursorAdapter: androidx.cursoradapter.widget.SimpleCursorAdapter,
+    ) {
+        val cursor = MatrixCursor(
+            arrayOf(BaseColumns._ID, SearchManager.SUGGEST_COLUMN_TEXT_1, SearchManager.SUGGEST_COLUMN_TEXT_2)
+        )
+        query?.let { q ->
+            SearchCommand.entries.forEachIndexed { index, command ->
+                val cmd = command.getCmd()
+                if (cmd.startsWith(q, ignoreCase = true)) {
+                    cursor.addRow(arrayOf(index, cmd, command.getDescription(this@ListCredentialsActivity)))
+                }
+            }
+        }
+        cursorAdapter.changeCursor(cursor)
+    }
+
     private fun updateQuickSearchOnFab(quickSearchEnabled: Boolean) {
         if (quickSearchEnabled) {
             searchItem?.setVisible(false)
@@ -1128,44 +1242,68 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        Log.i(LOG_PREFIX + "LST", "onNewIntent: action=${intent?.action}")
+        Logger.i("LST", "onNewIntent: action=${intent?.action}")
         updateSearchFieldWithAutofillSuggestion(intent)
-        if (intent.action == Constants.ACTION_OPEN_AUTOFILL_DIALOG) {
+        if (intent.action == Constants.ACTION_OPEN_AUTO_BACKUP_DIALOG) {
+            intent.action = null
             openAutoBackupDialog()
         }
     }
 
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
-        Log.i(LOG_PREFIX + "LST", "onPrepareOptionsMenu")
+        Logger.i("LST", "onPrepareOptionsMenu")
         updateSearchFieldWithAutofillSuggestion(intent)  //somehow important for autofill
         return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onDestroy() {
-        shutdownAllAsync()
+        if (isChangingConfigurations) {
+            HttpServer.detachUiCallbacks(this)
+        } else {
+            shutdownAllAsync()
+        }
         super.onDestroy()
     }
 
+    @SuppressLint("NewApi", "RestrictedApi")
     private fun updateSearchFieldWithAutofillSuggestion(intent: Intent?, refreshCredentials: Boolean = false) {
         if (!Session.isDenied()) {
             intent?.action?.let { action ->
-                Log.i(LOG_PREFIX + "LST", "action2=$action")
+                Logger.i("LST", "action2=$action")
                 if (action.startsWith(Constants.ACTION_OPEN_VAULT_FOR_AUTOFILL)) {
                     val suggestCredentials =
                         PreferenceService.getAsBool(PREF_AUTOFILL_SUGGEST_CREDENTIALS, true, this)
-                    if (suggestCredentials) {
-                        val searchString = action.substringAfter(ACTION_DELIMITER).substringBeforeLast(ACTION_DELIMITER).lowercase()
-                        if (searchString.isNotBlank()) {
-                            startSearchFor("!$searchString")
-                            if (refreshCredentials) {
-                                refreshCredentials()
+                    val searchString = action.substringAfter(ACTION_DELIMITER).substringBeforeLast(ACTION_DELIMITER).lowercase()
+                    val domainString = action.substringAfterLast(ACTION_DELIMITER)
+                    val started = if (suggestCredentials && searchString.isNotBlank()) {
+                        startSearchFor("!$searchString")
+                    } else {
+                        true
+                    }
+                    if (started) {
+                        intent.action = null // one shot, don't trigger again
+                        if (refreshCredentials || !credentialViewModel.allCredentials.hasActiveObservers()) {
+                            refreshCredentials()
+                        } else {
+                            listCredentialAdapter?.notifyDataSetChanged()
+                        }
+
+                        if (shouldPushBackAutoFill()) {
+                            val target = domainString.ifBlank { searchString }
+                            val message = if (target.isNotBlank()) {
+                                getString(R.string.autofill_select_credential_for, target)
+                            } else {
+                                getString(R.string.autofill_select_credential)
+                            }
+                            showActionSnackbar(message) {
+                                abortAutofill()
                             }
                         }
                     }
                 }
                 else if (action.startsWith(Constants.ACTION_OPEN_VAULT_FOR_FILTERING)) {
                     val searchString = action.substringAfter(ACTION_DELIMITER).substringBeforeLast(ACTION_DELIMITER).lowercase()
-                    Log.i(LOG_PREFIX + "LST", "extracted search string=$searchString")
+                    Logger.i("LST", "extracted search string=$searchString")
 
                     if (searchString.isNotBlank()) {
                         val success = startSearchFor("$searchString")
@@ -1177,8 +1315,236 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
                         }
                     }
                 }
+                else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                    && action.startsWith(Constants.ACTION_CREATE_PASSKEY)) {
+                    val request =
+                        PendingIntentHandler.retrieveProviderCreateCredentialRequest(intent)
+
+                    if (request != null && request.callingRequest is CreatePublicKeyCredentialRequest) {
+                        val publicKeyRequest = request.callingRequest as CreatePublicKeyCredentialRequest
+                        val creationOptions = PublicKeyCredentialCreationOptions(publicKeyRequest.requestJson)
+
+                        pendingPasskeyCreation = PendingPasskeyCreation(
+                            creationOptions = creationOptions,
+                            callingAppInfo = request.callingAppInfo,
+                            clientDataHash = publicKeyRequest.clientDataHash,
+                        )
+
+                        // Wait until searchItem is available (onPrepareOptionsMenu) so search and snackbar run once
+                        if (startSearchFor(creationOptions.rp.name, true)) {
+                            intent.action = null // one shot, don't trigger again
+                            if (refreshCredentials || !credentialViewModel.allCredentials.hasActiveObservers()) {
+                                refreshCredentials()
+                            } else {
+                                listCredentialAdapter?.notifyDataSetChanged()
+                            }
+
+                            showActionSnackbar(
+                                "Select the credential for ${creationOptions.rp.name} to add the passkey to or create a new credential first",
+                            ) {
+                                abortPasskey()
+                            }
+                        }
+                    }
+                }
+                else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                    && action.startsWith(Constants.ACTION_GET_PASSKEY_FROM_LIST)) {
+                    val getRequest = PendingIntentHandler.retrieveProviderGetCredentialRequest(intent)
+                    val publicKeyOption = getRequest?.credentialOptions
+                        ?.firstOrNull { it is GetPublicKeyCredentialOption } as? GetPublicKeyCredentialOption
+                    if (publicKeyOption != null) {
+                        val requestOptions = PublicKeyCredentialRequestOptions(publicKeyOption.requestJson)
+                        pendingPasskeyAuth = PendingPasskeyAuth(
+                            requestOptions = requestOptions,
+                            callingAppInfo = getRequest.callingAppInfo,
+                            clientDataHash = publicKeyOption.clientDataHash,
+                            allowCredentialIds = PasskeyService.extractAllowCredentialIds(publicKeyOption.requestJson),
+                        )
+
+                        val searchQuery =
+                            SearchCommand.SEARCH_COMMAND_SEARCH_PASSKEY_RP.getCmd() +
+                                requestOptions.rpId +
+                                SEARCH_COMMAND_END
+                        // Wait until searchItem is available (onPrepareOptionsMenu) so search and snackbar run once
+                        if (startSearchFor(searchQuery, true)) {
+                            intent.action = null // one shot, don't trigger again
+                            if (refreshCredentials || !credentialViewModel.allCredentials.hasActiveObservers()) {
+                                refreshCredentials()
+                            } else {
+                                listCredentialAdapter?.notifyDataSetChanged()
+                            }
+
+                            showActionSnackbar(
+                                getString(R.string.passkey_auth_select_credential, requestOptions.rpId),
+                            ) {
+                                abortPasskey()
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+
+    private fun abortPasskey() {
+        pendingPasskeyCreation = null
+        pendingPasskeyAuth = null
+        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext, immediate = true)
+        setResult(RESULT_CANCELED)
+        finish()
+    }
+
+    private fun showActionSnackbar(
+        message: String,
+        onAbort: () -> Unit,
+    ) {
+        activeActionSnackbar?.dismiss()
+        val snackbar = Snackbar.make(
+            this@ListCredentialsActivity.getRootView(),
+            message,
+            300_000,
+        )
+            .setAction(R.string.abort) {
+                onAbort()
+            }
+            .setTextMaxLines(7)
+            .addCallback(object : BaseCallback<Snackbar>() {
+                override fun onShown(bar: Snackbar) {
+                    this@ListCredentialsActivity.getRootView().updatePadding(bottom = bar.view.measuredHeight)
+                }
+
+                override fun onDismissed(bar: Snackbar, event: Int) {
+                    if (activeActionSnackbar === bar) {
+                        activeActionSnackbar = null
+                        this@ListCredentialsActivity.getRootView().updatePadding(bottom = 0)
+                    }
+                }
+            })
+
+        activeActionSnackbar = snackbar
+        snackbar.show()
+    }
+
+    @SuppressLint("RestrictedApi")
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    internal fun completePasskeyAuthentication(credential: EncCredential) {
+        val pending = pendingPasskeyAuth ?: return
+        val key = masterSecretKey ?: return
+        val passkeyConfig = PasskeyService.decryptPasskeyConfig(key, credential)
+        val matchesRpAndAllowList = passkeyConfig != null &&
+            PasskeyService.filterMatchingPasskeys(
+                passkeys = listOf(credential to passkeyConfig),
+                rpId = pending.requestOptions.rpId,
+                allowCredentialIds = pending.allowCredentialIds,
+            ).isNotEmpty()
+        if (!matchesRpAndAllowList || passkeyConfig == null) {
+            toastText(this, getString(R.string.passkey_auth_no_matching_credential, pending.requestOptions.rpId))
+            return
+        }
+        val passkeyKeyPair = PasskeyService.decryptPasskeyKeyPair(key, credential)
+        if (passkeyKeyPair == null) {
+            toastText(this, getString(R.string.passkey_auth_no_matching_credential, pending.requestOptions.rpId))
+            return
+        }
+        pendingPasskeyAuth = null
+
+        val assertionJsonString = PasskeyService.authenticatePasskey(
+            passkeyConfig = passkeyConfig,
+            passkeyKeyPair = passkeyKeyPair,
+            requestOptions = pending.requestOptions,
+            callingAppInfo = pending.callingAppInfo,
+            clientDataHash = pending.clientDataHash,
+        ).toString()
+
+        val result = Intent()
+        PendingIntentHandler.setGetCredentialResponse(
+            result,
+            GetCredentialResponse(PublicKeyCredential(assertionJsonString)),
+        )
+        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext)
+        setResult(RESULT_OK, result)
+        finish()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    internal fun completePasskeyCreation(
+        credential: EncCredential,
+        isNewCredential: Boolean = false,
+    ) {
+        val pending = pendingPasskeyCreation ?: return
+        pendingPasskeyCreation = null
+
+        val credentialId = SecretService.generateRandomKey(32, this@ListCredentialsActivity)
+        val keyPair = SecretService.generatePasskeyKeyPair()
+
+        masterSecretKey?.let { key ->
+            val passkeyConfig = PasskeyService.createPasskeyConfig(
+                credentialId = credentialId,
+                creationOptions = pending.creationOptions,
+            )
+            val encPasskeyConfig = SecretService.encryptCommonString(key, passkeyConfig.toJsonString(keyPair))
+            credential.passkeyData = PasskeyData(encPasskeyConfig)
+        }
+
+        lifecycleScope.launch {
+            try {
+                val saveJob = if (isNewCredential) {
+                    credentialViewModel.insert(credential, this@ListCredentialsActivity)
+                } else {
+                    credentialViewModel.update(credential, this@ListCredentialsActivity)
+                }
+                saveJob.join()
+
+                createPasskey(
+                    pending.creationOptions,
+                    pending.callingAppInfo,
+                    pending.clientDataHash,
+                    credentialId,
+                    keyPair,
+                )
+            } finally {
+                try {
+                    keyPair.private.destroy()
+                } catch (_: Exception) {
+                    // Some JCA providers do not support PrivateKey.destroy()
+                }
+            }
+        }
+    }
+
+    @SuppressLint("RestrictedApi")
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    fun createPasskey(
+        creationOptions: PublicKeyCredentialCreationOptions,
+        callingAppInfo: CallingAppInfo?,
+        clientDataHash: ByteArray?,
+        credentialId: Key = SecretService.generateRandomKey(32, this@ListCredentialsActivity),
+        keyPair: KeyPair = SecretService.generatePasskeyKeyPair(),
+    ) {
+        val responseJsonString = PasskeyService.registerPasskey(
+            credentialId,
+            keyPair,
+            creationOptions,
+            callingAppInfo,
+            clientDataHash
+        ).toString()
+
+        toastText(this@ListCredentialsActivity, getString(R.string.passkey_registered, creationOptions.rp.name))
+        Logger.d("PK", responseJsonString)
+
+
+        val result = Intent()
+
+        val createPublicKeyCredResponse =
+            CreatePublicKeyCredentialResponse(responseJsonString)
+
+        PendingIntentHandler.setCreateCredentialResponse(
+            result,
+            createPublicKeyCredResponse
+        )
+        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext)
+        setResult(RESULT_OK, result)
+        finish()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -1468,7 +1834,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
         if (receivedIntent?.hasExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT) == true) {
             setResult(Activity.RESULT_OK, receivedIntent)
-            Log.i(LOG_PREFIX + "CFS", "disable forwarded")
+            Logger.i("CFS", "disable forwarded")
             finish()
             return
         }
@@ -1498,24 +1864,39 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
                 if (credential.isPersistent()) {
                     credentialViewModel.update(credential, this)
                 }
+                else if (isInPasskeyCreateMode()) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        completePasskeyCreation(credential, isNewCredential = true)
+                    }
+                }
                 else {
-                    credentialViewModel.insert(credential, this)
                     if (shouldPushBackAutoFill()) {
-                        pushBackAutofill()
+                        val appContext = applicationContext
+                        lifecycleScope.launch {
+                            val saveJob = credentialViewModel.insert(credential, appContext)
+                            saveJob.join()
+                            pushBackAutofill()
+                        }
                     } else {
-                        // nothing
+                        credentialViewModel.insert(credential, this)
                     }
                 }
             }
         }
         else if (requestCode == SecretChecker.loginRequestCode) {
+            if (resultCode != SecretChecker.loginRequestCode &&
+                intent.getBooleanExtra(SecretChecker.fromPasskey, false)) {
+                setResult(RESULT_CANCELED)
+                finish()
+                return
+            }
             receivedIntent?.let {
                 if (receivedIntent.getBooleanExtra(SecretChecker.fromAutofill, false)) {
-                    Log.i(LOG_PREFIX + "LST", "onActivityResult from autofill")
+                    Logger.i("LST", "onActivityResult from autofill")
                     updateSearchFieldWithAutofillSuggestion(receivedIntent)
                 }
                 if (receivedIntent.getBooleanExtra(SecretChecker.fromNotification, false)) {
-                    Log.i(LOG_PREFIX + "LST", "onActivityResult from notification")
+                    Logger.i("LST", "onActivityResult from notification")
                     updateSearchFieldWithAutofillSuggestion(receivedIntent)
                 }
             }
@@ -1562,11 +1943,15 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         toastText(this, getString(R.string.auto_export_configured, getFullName(newBackupFile)))
     }
 
+    //TODO https://developer.android.com/guide/navigation/custom-back/predictive-back-gesture?utm_source=android-studio-app&utm_medium=app
     override fun onBackPressed() {
-        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            drawerLayout.closeDrawer(GravityCompat.START)
-        }
-        else {
+        if (rootView.isDrawerOpen(GravityCompat.START)) {
+            rootView.closeDrawer(GravityCompat.START)
+        } else if (shouldPushBackAutoFill()) {
+            abortAutofill()
+        } else if (isInPasskeyCreateMode() || isInPasskeyAuthMode()) {
+            abortPasskey()
+        } else {
             super.onBackPressed()
         }
     }
@@ -1581,8 +1966,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
     }
 
     private fun refreshMenuLockItem(lockItem: MenuItem) {
-        val secret = SecretChecker.getOrAskForSecret(this)
-        if (secret.isDenied()) {
+        if (Session.isDenied()) {
             lockItem.setIcon(R.drawable.ic_lock_outline_white_24dp)
         } else {
             lockItem.setIcon(R.drawable.ic_lock_open_white_24dp)
@@ -1634,7 +2018,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             return false
         }
 
-        drawerLayout.closeDrawer(GravityCompat.START)
+        rootView.closeDrawer(GravityCompat.START)
 
         when (item.itemId) {
             R.id.store_masterpasswd -> {
@@ -1882,13 +2266,17 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         container.addView(messageTextView)
 
         if (backupFile != null) {
-            var fileMessage =
-                if (backupFile.canWrite())
-                    getString(R.string.auto_export_file, getFullName(backupFile))
-                else
-                    getString(R.string.auto_export_file_inaccessible) +
-                            System.lineSeparator() +
-                            getString(R.string.auto_export_file, getFullName(backupFile))
+            var fileMessage: String
+            var color: Int? = null
+            if (backupFile.canWrite()) {
+                fileMessage = getString(R.string.auto_export_file, getFullName(backupFile))
+            } else {
+                fileMessage = getString(R.string.auto_export_file_inaccessible) +
+                        System.lineSeparator() +
+                        System.lineSeparator() +
+                        getString(R.string.auto_export_file, getFullName(backupFile))
+                color = R.color.colorAccentShadow
+            }
 
 
             if (DebugInfo.isDebug) {
@@ -1900,6 +2288,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             currentFileTextView.text = fileMessage
             currentFileTextView.setPadding(32)
             currentFileTextView.textSize = 18.0F
+            color?.let { currentFileTextView.setTextColor(getColor(it)) }
             container.addView(currentFileTextView)
 
 
@@ -1926,7 +2315,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
 
                 syncNowButton.setOnClickListener {
                     toastText(this, getString(R.string.auto_export_started))
-                    AutoBackupService.autoExportVault(this) {
+                    AutoBackupService.autoExportVault(this, showFailureSnackbar = false) {
                         lastExportedTextView.text = getLastExportedMessage()
                     }
                 }
@@ -2022,19 +2411,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
     }
 
     private fun getFullName(backupFile: DocumentFile): String {
-        val fileName = backupFile.name ?: getString(R.string.unknown)
-        val fullPath = backupFile.uri.path ?: return fileName
-        val split = fullPath.split(":").drop(1)
-        if (split.isEmpty()) {
-            return fileName
-        }
-        val fullPathWithoutScheme = split.joinToString(separator = ":")
-        if (fullPathWithoutScheme.endsWith(fileName)) {
-            return fullPathWithoutScheme
-        }
-        else {
-            return "$fullPathWithoutScheme/$fileName"
-        }
+        return FileUtil.getDocumentDisplayName(this, backupFile)
     }
 
     private fun configureAutoBackupFileUri(backupFile: DocumentFile?) {
@@ -2291,7 +2668,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             putExtra(AutofillManager.EXTRA_AUTHENTICATION_RESULT, pauseResponse)
         }
         setResult(Activity.RESULT_OK, replyIntent)
-        Log.i(LOG_PREFIX + "CFS", "disable clicked")
+        Logger.i("CFS", "disable clicked")
         val entries = resources.getStringArray(R.array.autofill_deactivation_duration_entries)
         val values = resources.getStringArray(R.array.autofill_deactivation_duration_values)
         values.indexOf(pauseDurationInSec).let {
@@ -2299,6 +2676,7 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
                 toastText(this, getString(R.string.temp_deact_autofill_on, entry))
             }
         }
+        LockVaultUseCase.lockAfterExternalInteractionIfEnabled(applicationContext)
         finish()
     }
 
@@ -2350,10 +2728,10 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
         startSearchFor(SearchCommand.SEARCH_COMMAND_SHOW_EXPIRED.getCmd() + " ") // space at the end to not show suggestion menu popup
     }
 
-    private fun startSearchFor(searchString: String, commit: Boolean = true): Boolean {
-        Log.i(LOG_PREFIX + "LST", "searchItem=$searchItem")
+    fun startSearchFor(searchString: String, commit: Boolean = true): Boolean {
+        Logger.i("LST", "searchItem=$searchItem")
         searchItem?.let { searchItem ->
-            Log.i(LOG_PREFIX + "LST", "update search text")
+            Logger.i("LST", "update search text")
 
             val searchView =
                 MenuItemCompat.getActionView(searchItem) as SearchView
@@ -2369,6 +2747,14 @@ class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationView.O
             searchItem.expandActionView()
             searchPlate.text = SpannableStringBuilder(searchQuery)
             searchPlate.selectAll()
+            if (searchString.isNotEmpty()) {
+                searchView.clearFocus()
+                hideKeyboard(searchPlate)
+                searchPlate.post {
+                    searchView.clearFocus()
+                    hideKeyboard(searchPlate)
+                }
+            }
             return true
         }
         return false

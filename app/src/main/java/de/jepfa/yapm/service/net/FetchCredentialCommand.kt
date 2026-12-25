@@ -12,6 +12,7 @@ enum class FetchCredentialCommand(val command: String) {
     FETCH_CLIENT_KEY("get_client_key"),
     CANCEL_REQUEST("cancel_request"),
     DOWNLOAD_VAULT_BACKUP("download_vault_backup"),
+    IMPORT_CREDENTIALS_FILE("import_credentials_file"),
     ;
 
     companion object {

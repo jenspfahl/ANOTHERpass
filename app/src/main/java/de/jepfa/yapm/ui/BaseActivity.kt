@@ -13,6 +13,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.ProgressBar
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.menu.MenuBuilder
@@ -78,9 +79,15 @@ open class BaseActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Thread.setDefaultUncaughtExceptionHandler(ExceptionHandler(this))
         supportActionBar?.setDisplayHomeAsUpEnabled(enableBack)
+
+    }
+
+    fun correctInsetsAndStatusBar(rootView: View) {
+        StatusAndNavigationBarUtils.correctInsetsAndStatusBar(this, rootView)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

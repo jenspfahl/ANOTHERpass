@@ -11,7 +11,6 @@ import android.os.Build
 import android.text.SpannableString
 import android.text.method.LinkMovementMethod
 import android.text.util.Linkify
-import android.util.Log
 import android.util.Patterns
 import android.view.View
 import android.view.ViewGroup
@@ -46,7 +45,7 @@ fun enrichId(context: Context, name: String, id: Int?): String {
 
 fun shortenBase64String(base64String: String, length: Int = 8): String {
     return base64String
-        .toLowerCase(Locale.ROOT)
+        .lowercase()
         .replace(Regex("[^0-9a-z]"),"")
         .take(length)
 }
@@ -228,7 +227,8 @@ fun ensureHttp(s: String): String {
     }
 }
 
-fun getAppNameFromPackage(packageName: String, context: Context): String? {
+fun getAppNameFromPackage(packageName: String?, context: Context): String? {
+    if (packageName == null) return null
     val pm: PackageManager = context.packageManager
     val ai: ApplicationInfo? = try {
         pm.getApplicationInfo(packageName, 0)
@@ -261,7 +261,7 @@ fun extractDomain(website: String, withTld: Boolean = false): String {
             hostPart
         }
     } catch (e: MalformedURLException) {
-        Log.i("AS", "Cannot extract domain from $website", e)
+        Logger.i("AS", "Cannot extract domain from $website", e)
         website.lowercase()
     }
 }

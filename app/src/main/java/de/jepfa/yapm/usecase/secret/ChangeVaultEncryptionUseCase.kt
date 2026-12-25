@@ -1,6 +1,5 @@
 package de.jepfa.yapm.usecase.secret
 
-import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.encrypted.*
@@ -19,9 +18,9 @@ import de.jepfa.yapm.usecase.InputUseCase
 import de.jepfa.yapm.usecase.UseCaseOutput
 import de.jepfa.yapm.usecase.session.LoginUseCase
 import de.jepfa.yapm.util.Constants
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
 import de.jepfa.yapm.util.toastText
+import de.jepfa.yapm.util.Logger
 
 object ChangeVaultEncryptionUseCase: InputUseCase<ChangeVaultEncryptionUseCase.Input, SecureActivity>() {
 
@@ -168,6 +167,9 @@ object ChangeVaultEncryptionUseCase: InputUseCase<ChangeVaultEncryptionUseCase.I
                     credential.otpData?.let {
                         OtpData(reencryptString(it.encOtpAuthUri, oldMasterSK, newMasterSK))
                     },
+                    credential.passkeyData?.let {
+                        PasskeyData(reencryptString(it.encPasskeyConfig, oldMasterSK, newMasterSK))
+                    },
                     credential.pinned,
                 )
                 app.credentialRepository.update(updated)
@@ -264,7 +266,7 @@ object ChangeVaultEncryptionUseCase: InputUseCase<ChangeVaultEncryptionUseCase.I
         }
 
         input.kdfConfig.persist(activity)
-        Log.d(LOG_PREFIX + "ITERATIONS", "store changed iterations=${input.kdfConfig}")
+        Logger.d("ITERATIONS", "store changed iterations=${input.kdfConfig}")
 
         val newEncryptedMasterKey = MasterKeyService.encryptAndStoreMasterKey(
             masterKey,

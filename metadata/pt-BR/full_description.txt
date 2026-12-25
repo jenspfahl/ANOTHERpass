@@ -1,0 +1,35 @@
+<b>Com o ANOTHERpass você não precisa criar nem memorizar uma senha mestra longa e complexa!</b>
+
+O ANOTHERpass oferece uma autenticação inteligente em dois fatores para desbloquear seu cofre de credenciais. Esses fatores são conhecimento (um PIN) e posse (a senha mestra como token físico). Em vez de memorizar uma senha mestra longa e complicada, você memoriza apenas um PIN e carrega a senha mestra com você como código QR ou etiqueta NFC. Além disso, você pode armazenar a senha mestra no dispositivo protegida por biometria (por exemplo, impressão digital).
+
+O ANOTHERpass gera senhas fáceis de digitar, mas fortes. As chamadas <i>pseudofrases</i> parecem palavras reais, mas continuam aleatórias e imprevisíveis. A força da senha depende do comprimento (16–32 caracteres)!
+
+Com a <a href="https://anotherpass.jepfa.de/extension">extensão de navegador ANOTHERpass</a> para Firefox e Chrome você também pode usar suas credenciais no laptop de casa ou do trabalho.
+
+Além de outros recursos, como busca avançada, agrupamento e importação/exportação em vários formatos como Keepass e CSV, o aplicativo também funciona como um autenticador seguro (2FA).
+
+
+<b>Principais recursos</b>
+
+– Autenticação simples em dois fatores (PIN e senha mestra como token físico ou PIN e biometria para acesso rápido e conveniente)
+– Nenhuma senha mestra fraca ou complicada para memorizar; basta exportá-la (para um código QR ou etiqueta NFC)
+– Gerador de senhas legível e forte (<i>pseudofrases</i> com comprimento flexível)
+– Criptografia forte e moderna, totalmente configurável (AES 128/256, Blowfish 128/256, Chacha20, Argon2, PBKDF)
+– Utiliza chip de segurança integrado ou TEE (Trusted Execution Environment), quando disponível
+– Suporte a Preenchimento Automático (Autofill)
+- Funciona em conjunto com a <a href="https://anotherpass.jepfa.de/extension">extensão de navegador ANOTHERpass</a> para compartilhar credenciais em uma rede local (por exemplo, do app para o PC)
+– Totalmente off-line; a permissão de internet só é necessária para o suporte à extensão de navegador
+– Suporte a 2FA para senhas únicas (HOTP e TOTP)
+– Notificação para credenciais expiradas
+- Área de transferência insegura desativada por padrão
+- As senhas podem ser exibidas sobre outros apps para facilitar a digitação
+– Exportação e importação (automáticas) do cofre de credenciais
+– Exportação separada do cofre e da chave mestra (esta última de forma analógica, se desejado)
+– Opção para exportar ou terceirizar credenciais individuais
+– Possibilidade de ofuscar senhas individuais como camada extra de proteção
+– Modo opcional de autodestruição após muitas tentativas de login malsucedidas
+– Suporte a tema escuro ;-)
+
+Para mais informações, acesse <a href="https://anotherpass.jepfa.de">anotherpass.jepfa.de</a>
+
+Se você gostou do app, dê uma estrela no <a href="https://github.com/jenspfahl/ANOTHERpass">Github</a>!

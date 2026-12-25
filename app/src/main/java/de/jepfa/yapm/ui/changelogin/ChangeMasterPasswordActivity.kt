@@ -1,6 +1,5 @@
 package de.jepfa.yapm.ui.changelogin
 
-import android.content.Intent
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
@@ -9,6 +8,7 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.view.updatePadding
 import de.jepfa.yapm.R
 import de.jepfa.yapm.model.secret.Password
 import de.jepfa.yapm.model.session.LoginData
@@ -24,7 +24,6 @@ import de.jepfa.yapm.usecase.secret.GenerateMasterPasswordUseCase
 import de.jepfa.yapm.usecase.vault.LockVaultUseCase
 import de.jepfa.yapm.util.Constants
 import de.jepfa.yapm.util.DebugInfo
-import de.jepfa.yapm.util.PasswordColorizer
 import de.jepfa.yapm.util.PasswordColorizer.spannableObfusableAndMaskableString
 import de.jepfa.yapm.util.toastText
 
@@ -57,6 +56,7 @@ class ChangeMasterPasswordActivity : SecureActivity() {
         passwordPresentation = Password.FormattingStyle.createFromFlags(multiLine, formatted)
 
         setContentView(R.layout.activity_change_master_password)
+        correctInsetsAndStatusBar(findViewById(R.id.change_master_password_screen))
 
         val currentPinTextView: EditText = findViewById(R.id.current_pin)
         val pseudoPhraseSwitch: SwitchCompat = findViewById(R.id.switch_use_pseudo_phrase)
@@ -101,6 +101,7 @@ class ChangeMasterPasswordActivity : SecureActivity() {
                 val input = EditText(it.context)
                 input.inputType = InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                 input.setText(generatedPassword.toRawFormattedPassword(), TextView.BufferType.EDITABLE)
+                input.updatePadding(left = 16, right = 16)
 
                 val filters = arrayOf<InputFilter>(InputFilter.LengthFilter(Constants.MAX_CREDENTIAL_PASSWD_LENGTH))
                 input.setFilters(filters)

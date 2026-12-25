@@ -1,8 +1,7 @@
 package de.jepfa.yapm.model.encrypted
 
 import android.util.Base64
-import android.util.Log
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
+import de.jepfa.yapm.util.Logger
 
 data class Encrypted(val type: EncryptedType?, val iv: ByteArray, val data: ByteArray, val cipherAlgorithm: CipherAlgorithm) {
 
@@ -74,7 +73,7 @@ data class Encrypted(val type: EncryptedType?, val iv: ByteArray, val data: Byte
             try {
                 return fromBase64String(string)
             } catch (e: Exception) {
-                Log.w(LOG_PREFIX + "ENC", "cannot read Encrypted", e)
+                Logger.w("ENC", "cannot read Encrypted", e)
                 return null
             }
         }

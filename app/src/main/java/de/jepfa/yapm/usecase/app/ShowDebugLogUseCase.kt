@@ -40,7 +40,7 @@ object ShowDebugLogUseCase: BasicUseCase<BaseActivity>() {
             }
             .setNegativeButton(android.R.string.copy) { dialog, _ ->
                 ClipboardUtil.copy("logcat logs", logs, activity)
-                toastText(activity, "Copied to clipboard")
+                toastText(activity, R.string.copied_to_clipboard)
             }
             .setNeutralButton("Clear logs") { dialog, _ ->
                 DebugInfo.clearLogs()

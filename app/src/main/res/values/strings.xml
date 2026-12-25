@@ -18,7 +18,7 @@
     <string name="with_special_chars">With special chars</string>
     <string name="title_use_extended_special_chars">Use extended special chars</string>
     <string name="summary_use_extended_special_chars">If generation happens with special chars included, the set of possible characters is extended to characters usually accessible on the second page of keyboards like all kinds of brackets, tilde, percentage sign etc.</string>
-    <string name="credential_passwd_params">Here you generate the password for this credential. It is recommend to generate it instead of creating it manually. \'Pseudo Phrase\' passwords are easier to read and type but still highly random and unpredictable.</string>
+    <string name="credential_passwd_params">Here you generate the password for this credential. It is recommended to generate it instead of creating it manually. \'Pseudo Phrase\' passwords are easier to read and type but still highly random and unpredictable.</string>
     <string name="button_gen_passwd">Generate</string>
 
     <string name="search">Search (!-extended)</string>
@@ -32,7 +32,7 @@
 
     <string name="cipher_name">Encryption algorithm</string>
     <string name="create_vault_cipher_explanation">Choose an encryption algorithm. You can change that later. If in doubt, use the current default.</string>
-    <string name="update_vault_cipher_explanation">Choose an encryption algorithm. Current used algorithm is %1$s</string>
+    <string name="update_vault_cipher_explanation">Choose an encryption algorithm. Currently used algorithm is %1$s</string>
 
     <string name="CIPHER_AES_128">AES (128bit key)</string>
     <string name="CIPHER_AES_256">AES (256bit key)</string>
@@ -44,7 +44,7 @@
     <string name="CIPHER_AES_256_desc">This is the standard encryption with better security but less performance. Supported by Android 8 and higher.</string>
     <string name="CIPHER_BLOWFISH_128_desc">This is an alternative encryption with a good balance of security and performance. It is supposed to be harder to crack than AES but therefore slower. Supported by Android 2.3 and higher.</string>
     <string name="CIPHER_BLOWFISH_256_desc">This is an alternative encryption with better security but less performance. It is supposed to be harder to crack than AES but therefore slower. Supported by Android 2.3 and higher.</string>
-    <string name="CIPHER_CHACHACHA20_256_desc">This is another alternative encryption with around the same security like AES but supposed to be faster. Supported by Android 9 and higher.</string>
+    <string name="CIPHER_CHACHACHA20_256_desc">This is another alternative encryption with around the same security as AES but supposed to be faster. Supported by Android 9 and higher.</string>
 
     <string name="mark">Mark</string>
     <string name="unmark">Unmark</string>
@@ -53,12 +53,12 @@
     <string name="delete">Delete</string>
 
     <string name="title_delete_credential">Delete Credential</string>
-    <string name="message_delete_credential">Are you sure deleting credential \'%1$s\'?</string>
+    <string name="message_delete_credential">Are you sure you want to delete credential \'%1$s\'?</string>
 
     <string name="title_delete_label">Delete Label</string>
-    <string name="message_delete_label">Are you sure deleting label \'%1$s\'? It will be removed from all credentials where it is assigned to.</string>
+    <string name="message_delete_label">Are you sure you want to delete label \'%1$s\'? It will be removed from all credentials it is assigned to.</string>
     <string name="title_delete_username_template">Delete Username Template</string>
-    <string name="message_delete_username_template">Are you sure deleting username template \'%1$s\'? It wont be visible anymore in the username suggestions.</string>
+    <string name="message_delete_username_template">Are you sure you want to delete username template \'%1$s\'? It won\'t be visible anymore in the username suggestions.</string>
     <string name="title_delete_web_extension">Unlink device</string>
     <string name="message_delete_web_extension">Do you really want to unlink the linked device \'%1$s\' by deleting it?</string>
 
@@ -67,10 +67,10 @@
     <string name="logout">Logout and exit</string>
     <string name="login_help">Help</string>
     <string name="button_create_new_vault">Create vault</string>
-    <string name="text_create_new_vault">Welcome! If you are new on ANOTHERpass it is worth to read the online help. Or just start by creating a new vault.</string>
+    <string name="text_create_new_vault">Welcome! If you are new to ANOTHERpass, it is worth reading the online help. Or just start by creating a new vault.</string>
     <string name="button_import_new_vault">Import vault</string>
     <string name="text_import_new_vault">Import an existing vault, if you already have a vault file exported from another ANOTHERpass app.</string>
-    <string name="create_vault_explanation_1">First you have to generate the master password. This is used to login into your vault. You don\'t need to remember it! Later you will have the chance to export it.</string>
+    <string name="create_vault_explanation_1">First you have to generate the master password. This is used to log in to your vault. You don\'t need to remember it! Later you will have the chance to export it.</string>
     <string name="button_next">Next</string>
     <string name="create_vault_enter_passphrase_fragment_label" tools:ignore="TypographyFractions">Create Vault 1/3</string>
     <string name="create_vault_explanation_2">Create a PIN or a short password used to unlock your vault for every usage. It may contain characters, digits and other chars. In comparison to a master password it can be shorter and is therefore easier to remember (minimum 6 characters). You can also choose a complex password to protect the vault to a maximum. Memorize it well, don\'t note it somewhere!</string>
@@ -84,10 +84,10 @@
     <string name="password_too_short">Password is too short (6 chars at least)</string>
     <string name="pin_wrong">Wrong PIN</string>
     <string name="button_create_vault">Create vault</string>
-    <string name="create_vault_explanation_3">Here you see again your master password. Export it as QR code or NFC tag by clicking on the corresponding icon or note it on a safe piece of paper. (If you decide to export as QR code you can either download it as image file of just photograph or copy the QR code directly from your phone.) Store it safely. You will need it together with your PIN to login into the vault. \nFor more convenience you may additionally store it on this device for faster login (biometric criteria may be needed).</string>
+    <string name="create_vault_explanation_3">Here you see again your master password. Export it as QR code or NFC tag by clicking on the corresponding icon or note it on a safe piece of paper. (If you decide to export as QR code you can either download it as an image file or just photograph or copy the QR code directly from your phone.) Store it safely. You will need it together with your PIN to log in to the vault. \nFor more convenience you may additionally store it on this device for faster login (biometric criteria may be needed).</string>
     <string name="store_master_password">Store master password on device</string>
     <string name="create_vault_summarize_fragment_label">Create Vault 3/3</string>
-    <string name="login_explanation_1">Enter your PIN to login into your vault.</string>
+    <string name="login_explanation_1">Enter your PIN to log in to your vault.</string>
     <string name="login_explanation_2">Scan your Exported Master Password (EMP) or your Master Password Token (MPT) by clicking on the QR-code or NFC icon. If you have noted it, enter it here manually.</string>
     <string name="enter_or_scan_masterpassword">Enter or scan your master password</string>
     <string name="button_login">Login</string>
@@ -118,7 +118,7 @@
     <string name="message_import_credential_records">You are going to import %1$d external credentials. They will be created as new records. Continue?</string>
     <string name="qrc_download_as_img">Save QR code as image</string>
     <string name="download_as_nfc_tag">Push on NFC tag</string>
-    <string name="export_vault_explanation">Here you can share or export your complete encrypted vault as a file for backup purposes. Use this file to import your vault after a fresh new app installation without data or to recover changed data. \nYou may include or exclude the Encrypted Master Key. If you exclude it, export the master key by your own and store it on a safe place. You need it to import the vault file. \nThe separation of Encrypted Master Key and vault file makes the vault file useless for hackers even if they obtain your PIN and master password.</string>
+    <string name="export_vault_explanation">Here you can share or export your complete encrypted vault as a file for backup purposes. Use this file to import your vault after a fresh new app installation without data or to recover changed data. \nYou may include or exclude the Encrypted Master Key. If you exclude it, export the master key on your own and store it in a safe place. You need it to import the vault file. \nThe separation of Encrypted Master Key and vault file makes the vault file useless for hackers even if they obtain your PIN and master password.</string>
     <string name="button_share_vault">Share vault</string>
     <string name="button_export_vault">Save vault</string>
     <string name="include_enc_masterkey">Include Encrypted Master Key</string>
@@ -134,13 +134,13 @@
     <string name="too_may_wrong_logins_self_destruction">Too many login attempts, vault completely deleted</string>
 
     <string name="import_vault_explanation">Select a vault file to import. Note: You need the PIN and the (exported) master password and, depending on the file, the Encrypted Master Key.</string>
-    <string name="import_vault_to_vault_explanation">Select a vault file to import. Note: The vault file must belong to the same vault with the current vault (Id = %1$s).</string>
+    <string name="import_vault_to_vault_explanation">Select a vault file to import. Note: The vault file must belong to the same vault as the current vault (Id = %1$s).</string>
     <string name="import_vault_load_file_fragment_label" tools:ignore="TypographyFractions">Import Vault 1/2</string>
     <string name="import_vault_import_file_fragment_label">Import Vault 2/2</string>
     <string name="button_load_vault">Load vault file</string>
     <string name="button_import_vault">Import vault</string>
 
-    <string name="import_credentials_load_file_explanation">Select a file which contains the credentials to import. Currently only CSV- and KDBX files are supported. Use this to import your plain credentials e.g. from browsers like Firefox or Chrome or vault databases from Keepass variants (*.kdbx, starting from version 3).</string>
+    <string name="import_credentials_load_file_explanation">Select a file which contains the credentials to import. Currently only CSV and KDBX files are supported. Use this to import your plain credentials e.g. from browsers like Firefox or Chrome or vault databases from Keepass variants (*.kdbx, starting from version 3).</string>
     <string name="import_credentials_load_file_fragment_label" tools:ignore="TypographyFractions">Import Credentials 1/2</string>
     <string name="import_credentials_import_file_fragment_label">Import Credentials 2/2</string>
     <string name="button_load_credentials_file">Load credentials file</string>
@@ -166,7 +166,7 @@
     <string name="feedback">Feedback</string>
     <string name="title_about_the_app">About the app</string>
     <string name="change_pin">Change PIN</string>
-    <string name="change_pin_explanation">Change your PIN by enter your current one and a new one repeated. Note, that the Encrypted Master Key will be changed, so you need to export it again. This also effects old vault export files with the old key.</string>
+    <string name="change_pin_explanation">Change your PIN by entering your current one and a new one repeated. Note that the Encrypted Master Key will be changed, so you need to export it again. This also affects old vault export files with the old key.</string>
     <string name="button_change">Change</string>
     <string name="new_pin">Enter new PIN</string>
     <string name="repeat_new_pin">Repeat new PIN</string>
@@ -174,10 +174,10 @@
     <string name="change_master_password">Change master password</string>
     <string name="change_encryption">Change encryption</string>
     <string name="title_change_encryption">Change vault\'s encryption</string>
-    <string name="message_change_encryption">With changing the vault\'s encryption and/or master key all exported vault files cannot be read anymore. It is also recommended to have a fresh backup of your vault and Exported Master Key in case of something goes wrong.</string>
-    <string name="message_change_iterations">By changing the login process parameters the Encrypted Master Key will be changed, so you need to export them again.</string>
-    <string name="change_master_password_explanation">Change your master password by enter your current PIN and generate a new master password. Note, that the Encrypted Master Key will be changed, so you need to export it again. This also effects old vault export files with the old key. You should also export your master password and tokens again.</string>
-    <string name="change_encryption_explanation">Change the vault\'s encryption algorithm if you have migrated your vault to a newer device with support for additional encryption algorithms. Note, that the Encrypted Master Key will be changed, so you need to export it again. This also effects old vault export files and exported credentials (ECRs) which might become unreadable.</string>
+    <string name="message_change_encryption">After changing the vault\'s encryption and/or master key, previously exported vault files can no longer be read. It is also recommended to have a fresh backup of your vault and Exported Master Key in case something goes wrong.</string>
+    <string name="message_change_iterations">By changing the login process parameters the Encrypted Master Key will be changed, so you need to export it again.</string>
+    <string name="change_master_password_explanation">Change your master password by entering your current PIN and generating a new master password. Note that the Encrypted Master Key will be changed, so you need to export it again. This also affects old vault export files with the old key. You should also export your master password and tokens again.</string>
+    <string name="change_encryption_explanation">Change the vault\'s encryption algorithm if you have migrated your vault to a newer device with support for additional encryption algorithms. Note that the Encrypted Master Key will be changed, so you need to export it again. This also affects old vault export files and exported credentials (ECRs) which might become unreadable.</string>
     <string name="vault">Vault</string>
     <string name="delete_stored_masterpasswd_confirmation">Do you want to delete the stored master password from this device? For future logins you will need the (exported) master password or a Master Password Token then.</string>
     <string name="pref_header_general">General</string>
@@ -225,6 +225,7 @@
     <string name="error_labelname_in_use">This label name is already in use by another label</string>
     <string name="title_new_label">New label</string>
     <string name="title_change_label">Edit label</string>
+    <string name="button_search">Search</string>
     <string name="title_new_username_template">New username template</string>
     <string name="title_change_username_template">Edit username template</string>
     <string name="title_change_web_extension">Change linked device</string>
@@ -240,13 +241,13 @@
     <string name="button_write_nfc">Write NFC tag</string>
     <string name="nfc_explanation_readonly">Tap the tag on your device to read from it.</string>
     <string name="nfc_explanation_readwrite">Tap the tag on your device and click the button to write data on it.</string>
-    <string name="nfc_tapping_needed">Tap a NFC tag on your device first</string>
+    <string name="nfc_tapping_needed">Tap an NFC tag on your device first</string>
     <string name="nfc_not_enough_space">Not enough space on NFC tag</string>
     <string name="nfc_successfully_written">NFC tag successfully written</string>
     <string name="nfc_tap_again">Tap tag on your device to write again</string>
     <string name="nfc_cannot_write">Cannot write NFC tag. Have you tapped it on your device? Write-protected?</string>
     <string name="nfc_tag_detected">NFC tag detected.</string>
-    <string name="nfc_tag_not_empty_detected">Not empty NFC tag detected! All data will be overwritten!</string>
+    <string name="nfc_tag_not_empty_detected">Non-empty NFC tag detected! All data will be overwritten!</string>
     <string name="nfc_tag_empty_detected">Empty NFC tag detected.</string>
     <string name="title_write_nfc_tag">Write NFC tag</string>
     <string name="message_write_nfc_tag">There is data on the NFC tag. Overwrite it?</string>
@@ -285,7 +286,7 @@
     <string name="drop_to_go_back">DROP TO GO BACK</string>
 
     <string name="vault_export_info">"Vault (Id = %4$s) exported at %1$s, contains %2$s credentials and %3$s labels"</string>
-    <string name="vault_export_info2">"Vault file exported at %1$s, contains totally %2$s credentials and %3$s labels"</string>
+    <string name="vault_export_info2">"Vault file exported at %1$s, contains %2$s credentials in total and %3$s labels"</string>
     <string name="scan_masterkey_first">Scan your Encrypted Master Key first!</string>
     <string name="not_an_emk">This is not an Encrypted Master Key</string>
 
@@ -323,26 +324,27 @@
     <string name="select_none_all">None / All</string>
     <string name="multiple_choice_selection">Allow multiple selection</string>
     <string name="title_copy_password">Copy password</string>
-    <string name="message_copy_password">Copying passwords to clipboard may leak your passwords since any other app can listen to clipboard changes and read from it. Further it can remain there when you use a clipboard with history function (e.g. Samsung).  Use \'Privacy/Test C&amp;P password\' to figure out if someone reads the clipboard beside you. You can disable this warning in \'Settings/Security\'.</string>
+    <string name="message_copy_password">Copying passwords to clipboard may leak your passwords since any other app can listen to clipboard changes and read from it. Further it can remain there when you use a clipboard with a history feature (e.g. Samsung). Use \'Privacy/Test C&amp;P password\' to find out if another app is reading your clipboard. You can disable this warning in \'Settings/Security\'.</string>
     <string name="head_generate_mpt">Your Master Password Token \#%1$d</string>
-    <string name="sub_generate_mpt">Take this token in your wallet to scan for login. If you loose it, just create a new one.</string>
+    <string name="sub_generate_mpt">Take this token in your wallet to scan for login. If you lose it, just create a new one.</string>
     <string name="title_generate_mpt">Generate Master Password Token</string>
     <string name="message_generate_mpt" tools:ignore="PluralsCandidate">The last generated token with number \#%1$d will become invalid.</string>
     <string name="head_export_emp">Your Master Password</string>
     <string name="head_export_protected_emp">Your Protected Master Password</string>
-    <string name="sub_export_emp">Store this on a safe place since this contains your master password.</string>
+    <string name="sub_export_emp">Store this in a safe place since this contains your master password.</string>
     <string name="head_export_emk">The Encrypted Master Key</string>
-    <string name="sub_export_emk">Store this at a safe place. Future vault backups don\'t need to include that master key.</string>
+    <string name="sub_export_emk">Store this in a safe place. Future vault backups don\'t need to include that master key.</string>
 
     <string name="export_plain_passwd">Export plain password</string>
     <string name="export_enc_credential_record">Export whole encrypted credential</string>
     <string name="export_plain_credential_record">Export plain credential to share</string>
     <string name="export_otp_config">Export One-Time-Password configuration</string>
-    <string name="head_export_plain_passwd">"The plain password of '%1$s'</string>
+    <string name="export_passkey_config">Export Passkey (CXF)</string>
+    <string name="head_export_plain_passwd">The plain password of \'%1$s\'</string>
     <string name="sub_export_plain_passwd">Keep this QR code safe since it contains a real plain password!</string>
-    <string name="head_export_enc_credential_record">"Encrypted Credential Record (ECR) of '%1$s'</string>
+    <string name="head_export_enc_credential_record">Encrypted Credential Record (ECR) of \'%1$s\'</string>
     <string name="sub_export_enc_credential_record">This QR code contains the complete current credential data. It is encrypted with the master key belonging to the current vault and can only be read with the same master key. Use it to backup or outsource specific credentials.</string>
-    <string name="head_export_plain_credential_record">"Plain Credential Record (PCR) of '%1$s'</string>
+    <string name="head_export_plain_credential_record">Plain Credential Record (PCR) of \'%1$s\'</string>
     <string name="sub_export_plain_credential_record">This QR code contains the complete current credential data. Keep this QR code safe since it contains real plain data and passwords! Use it to share specific credentials with other ANOTHERpass vaults.</string>
 
     <string name="nfc_tag_content">NFC tag content</string>
@@ -397,14 +399,14 @@
     <string name="deobfuscate">De-obfuscate password</string>
     <string name="password_deobfuscated">Password de-obfuscated</string>
     <string name="password_obfuscated">Password obfuscated</string>
-    <string name="message_deobfuscate_password">This password was obfuscated while creation. You can de-obfuscate it with your obfuscation codeword. Note that all code words will de-obfuscate it in any sort but only your codeword will do it originally.</string>
-    <string name="deobfuscate_restored">Origin password restored</string>
+    <string name="message_deobfuscate_password">This password was obfuscated during creation. You can de-obfuscate it with your obfuscation codeword. Note that any codeword will de-obfuscate it into something, but only your codeword will restore the original password.</string>
+    <string name="deobfuscate_restored">Original password restored</string>
     <string name="verify_test">Verify QR code / NFC tag</string>
     <string name="import_credential">Import credential</string>
     <string name="import_read_credential">Import / read exported credential</string>
     <string name="button_close">Close</string>
-    <string name="verify_exported_data_explanation">Scan a QR code or read a NFC tag to find out if it is well known for your current vault. This is useful when you have forgotten what data a QR code or NFC tag contains.</string>
-    <string name="import_exported_data_explanation">Here you can read or import an exported credential from a QR code or a NFC tag. The credential will be immediately displayed after you have scanned it. There you have the chance to import it to your vault.</string>
+    <string name="verify_exported_data_explanation">Scan a QR code or read an NFC tag to find out if it is well known for your current vault. This is useful when you have forgotten what data a QR code or NFC tag contains.</string>
+    <string name="import_exported_data_explanation">Here you can read or import an exported credential from a QR code or an NFC tag. The credential will be immediately displayed after you have scanned it. There you have the chance to import it to your vault.</string>
     <string name="scan_qr_or_nfc">Scan QR code or read NFC tag</string>
     <string name="scanning_qrcode">Scanning a QR code</string>
     <string name="unknown_qr_code_or_nfc_tag">Unknown QR code or NFC tag</string>
@@ -439,12 +441,13 @@
     <string name="pref_general_theme">Theme</string>
     <string name="pref_general_show_labels">Show labels in overview list</string>
     <string name="pref_general_show_dividers">Show dividers in overview list</string>
-    <string name="pref_general_nav_menu_always_collapsed">Start always with a collapsed menu tree</string>
+    <string name="pref_general_nav_menu_always_collapsed">Always start with a collapsed menu tree</string>
+    <string name="pref_general_old_status_bar_color">Use old status bar style</string>
     <string name="pref_general_show_formatted_passwords">Show formatted passwords</string>
     <string name="pref_general_summary_show_formatted_passwords">Show passwords separated into words and accent highlighting colors for better readability</string>
-    <string name="pref_general_colorize_passwords">Colorize showed passwords</string>
+    <string name="pref_general_colorize_passwords">Colorize shown passwords</string>
     <string name="pref_general_summary_colorize_passwords">Show passwords with alternating accent colors for each word</string>
-    <string name="pref_general_passwords_multiple_lines">Show passwords on multiple line</string>
+    <string name="pref_general_passwords_multiple_lines">Show passwords on multiple lines</string>
     <string name="pref_general_summary_passwords_multiple_lines">Show password words on multiple lines to increase readability</string>
     <string name="pref_general_colorize_qrcodes">Use colors to show criticality of QR code content</string>
     <string name="pref_general_qrcodes_with_header">Print a short content info as header on top of the QR code</string>
@@ -455,11 +458,11 @@
     <string name="pref_autofill_summary_on_suggest">Suggesting Autofill on every text field.</string>
     <string name="pref_autofill_exclude_apps">Exclude apps from Autofill</string>
     <string name="pref_clipboard_enable">Enable copying password to clipboard</string>
-    <string name="pref_clipboard_summary_enable">Copying passwords to clipboard is dangerous and could leak your password to any other app that observe the system clipboard. Use this option with care!</string>
+    <string name="pref_clipboard_summary_enable">Copying passwords to clipboard is dangerous and could leak your password to any other app that observes the system clipboard. Use this option with care!</string>
     <string name="pref_clipboard_show_warning">Show warning when copying password to clipboard</string>
     <string name="pref_login_drop_vault">DROP VAULT(!!!) after max failed login attempts</string>
-    <string name="pref_login_summary_off_drop_vault">If somebody gathers your unprotected master password or token the PIN is the only protection anymore. Self destruction may protect your data in a hard way. Ensure you have always a backup of your vault!</string>
-    <string name="pref_login_summary_on_drop_vault">If somebody gathers your unprotected master password or token the PIN is the only protection anymore. Self destruction is activated after defined maximum login attempts. Ensure you have always a backup of your vault!</string>
+    <string name="pref_login_summary_off_drop_vault">If somebody gathers your unprotected master password or token the PIN is the only remaining protection. Self destruction may protect your data in a hard way. Ensure you always have a backup of your vault!</string>
+    <string name="pref_login_summary_on_drop_vault">If somebody gathers your unprotected master password or token the PIN is the only remaining protection. Self destruction is activated after defined maximum login attempts. Ensure you always have a backup of your vault!</string>
     <string name="pref_login_scan_qrcode">Scan master password QR code and login immediately</string>
     <string name="pref_login_summary_off_scan_qrcode">Master password can be typed manually or scanned from QR code</string>
     <string name="pref_login_summary_on_scan_qrcode">Opens the QR code scanner immediately if master password is not stored on device and logs in afterwards</string>
@@ -470,6 +473,8 @@
 
     <string name="pref_overlay_enable">Enable password overlay dialog feature</string>
     <string name="pref_overlay_summary_enable">Password overlay dialog is shown on top of all apps to easily read and copy-type passwords</string>
+    <string name="pref_overlay_use_pip">Use Picture-in-Picture mode (PiP)</string>
+    <string name="pref_overlay_summary_use_pip">Uses Android\'s Picture-in-Picture window for detached passwords (no overlay permission required, recommended for Android 16+). Disable to fall back to the classic overlay.</string>
     <string name="pref_overlay_transparent_overlay">Transparent password overlay</string>
     <string name="pref_overlay_show_user">Show user if present</string>
     <string name="pref_overlay_close_all">Close entire app and logout when overlay is dropped</string>
@@ -484,15 +489,15 @@
     <string name="cannot_share_vault">Unable to share the vault file</string>
     <string name="cannot_share_csvfile">Unable to share the csv file</string>
     <string name="hint_store_qr_as_file">Please note if you store sensitive QR codes in your device storage, other apps could access these codes as well.</string>
-    <string name="show_export_vault_reminder">Reminder of export vault</string>
+    <string name="show_export_vault_reminder">Reminder to export vault</string>
     <string name="summary_show_export_vault_reminder">Show a reminder when the vault has changed and needs to be exported.</string>
-    <string name="show_export_mk_reminder">Reminder of export Encrypted Master Key</string>
-    <string name="show_export_mp_reminder">Reminder of export Master Password</string>
-    <string name="show_refresh_mpt_reminder">Reminder of renew Master Password Token</string>
+    <string name="show_export_mk_reminder">Reminder to export Encrypted Master Key</string>
+    <string name="show_export_mp_reminder">Reminder to export Master Password</string>
+    <string name="show_refresh_mpt_reminder">Reminder to renew Master Password Token</string>
     <string name="summary_show_export_mk_reminder">Show a reminder when the Encrypted Master Key has changed and needs to be exported.</string>
     <string name="summary_show_export_mp_reminder">Show a reminder when the Master Password needs to be exported. Note: Without the master password you cannot login!</string>
     <string name="summary_show_refresh_mpt_reminder">Show a reminder when the Master Password Token should be renewed (if created). This can help to reduce the risk of abusing stolen token.</string>
-    <string name="show_biometric_smp_reminder">Reminder of setup biometrics for stored master password</string>
+    <string name="show_biometric_smp_reminder">Reminder to set up biometrics for stored master password</string>
     <string name="summary_show_biometric_smp_reminder">Show a reminder when the stored master password is not protected by a biometric (e.g. a fingerprint) but the device would support it.</string>
     <string name="show_expired_passwords_reminder">Reminder for expired credentials</string>
     <string name="summary_show_expired_passwords_reminder">Show a reminder when any credential is expired.</string>
@@ -504,12 +509,12 @@
     <string name="last_reminder">Previous reminder</string>
 
     <string name="auto_export_vault_reminder">Vault could not be exported automatically.</string>
-    <string name="show_auto_export_vault_reminder">Reminder of automatically but failed vault export attempts</string>
-    <string name="summary_show_auto_export_vault_reminder">Show a reminder when the vault could not automatically been exported although configured and becomes out of sync for more than half an hour.</string>
+    <string name="show_auto_export_vault_reminder">Reminder for failed automatic vault export attempts</string>
+    <string name="summary_show_auto_export_vault_reminder">Show a reminder when the vault could not be exported automatically although configured and becomes out of sync for more than half an hour.</string>
 
     <string name="export_vault_reminder">Vault should be exported after recent modifications.</string>
     <string name="export_mk_reminder">Master key should be exported after recent modifications.</string>
-    <string name="export_mp_reminder">Master password should strongly be exported!</string>
+    <string name="export_mp_reminder">Master password really should be exported!</string>
     <string name="biometric_smp_reminder">Biometrics should be used for stored master password.</string>
     <string name="show_biometric_smp_howto">How?</string>
     <string name="refresh_mpt_reminder">Master Password Token should be renewed.</string>
@@ -517,9 +522,9 @@
     <string name="expired_passwords_reminder">Some credentials are expired</string>
     <string name="show_expired_passwords">Show them</string>
     <string name="dont_ask_again">Don\'t nag again</string>
-    <string name="manage_reminder_settings_hint">You can manage reminder under Settings / Reminders</string>
+    <string name="manage_reminder_settings_hint">You can manage reminders under Settings / Reminders</string>
     <string name="no_label">WITHOUT LABELS</string>
-    <string name="biometric_failed">Cannot authorize biometric Please try again.</string>
+    <string name="biometric_failed">Cannot authorize biometric. Please try again.</string>
     <string name="auth_with_biometrics">Authorize with biometrics</string>
     <string name="auth_to_encrypt_emp">Authentication required to encrypt and store master password.</string>
     <string name="auth_to_decrypt_emp">Authentication required to decrypt stored master password.</string>
@@ -533,20 +538,22 @@
     <string name="reminder_period_title">How often to show reminders</string>
     <string name="reminder_duration_title">How long to show a reminder</string>
     <string name="pref_auth_smp_with_biometric_title">Authorize stored master password with biometric</string>
-    <string name="pref_auth_smp_with_biometric_summary">It is highly recommend to protect stored master password with e.g. a fingerprint to mitigate the risk of getting it stolen by compromised malware. (Only if your device supports it.) Note: An already stored master password is not touched by changing this setting now. You have to remove it and set it again to take this setting in effect.</string>
+    <string name="pref_auth_smp_with_biometric_summary">It is highly recommended to protect stored master password with e.g. a fingerprint to mitigate the risk of getting it stolen by compromised malware. (Only if your device supports it.) Note: An already stored master password is not touched by changing this setting now. You have to remove it and set it again for this setting to take effect.</string>
+    <string name="pref_lock_after_external_interaction_title">Lock vault after Autofill or Passkey</string>
+    <string name="pref_lock_after_external_interaction_summary">Automatically lock the vault once an Autofill or Passkey interaction is completed or aborted (with a short delay on save so Auto-Backup can finish).</string>
     <string name="auth_to_decrypt_emp_omit">Scan Master Password</string>
     <string name="whats_new">What\'s new</string>
     <string name="whats_new_subtext">Besides several bugfixes and improvements these fresh main features are new:</string>
 
     <string name="whats_new_in_1_7">What\'s new in version 1.7</string>
     <string name="whats_new_in_1_7_bullet_1_head">Import and export credentials</string>
-    <string name="whats_new_in_1_7_bullet_1_text">You can import credentials from browsers (e.g Firefox) or other sources by importing them from CSV files. Or takeout all credentials as CSV file.</string>
+    <string name="whats_new_in_1_7_bullet_1_text">You can import credentials from browsers (e.g. Firefox) or other sources by importing them from CSV files. Or takeout all credentials as CSV file.</string>
     <string name="whats_new_in_1_7_bullet_2_head">Improved Autofill</string>
     <string name="whats_new_in_1_7_bullet_2_text">Autofill has been improved to work smoother and to support automatic credential suggestions.</string>
     <string name="whats_new_in_1_7_bullet_3_head">Copy protection for NFC-Master Password Token</string>
     <string name="whats_new_in_1_7_bullet_3_text">New ability to make copied NFC tags containing MPTs useless for the copier.</string>
     <string name="whats_new_in_1_7_bullet_4_head">Change existing vault encryption</string>
-    <string name="whats_new_in_1_7_bullet_4_text">Now you can change the vaults encryption algorithm afterwards to use new modern ciphers.</string>
+    <string name="whats_new_in_1_7_bullet_4_text">Now you can change the vault\'s encryption algorithm afterwards to use new modern ciphers.</string>
     <string name="whats_new_in_1_7_bullet_5_head">Optimize random generator</string>
     <string name="whats_new_in_1_7_bullet_5_text">Add your own real-world-entropy to the internal random generator to achieve more randomness.</string>
 
@@ -562,13 +569,13 @@
 
     <string name="whats_new_in_1_9">What\'s new in version 1.9</string>
     <string name="whats_new_in_1_9_bullet_1_head">Templates for frequent usernames</string>
-    <string name="whats_new_in_1_9_bullet_1_text">With this new feature you can predefine your most used usernames being auto-suggested when creating new credentials. It also supports usernames as generic email aliases, if you want to use different aliases for your accounts.</string>
+    <string name="whats_new_in_1_9_bullet_1_text">With this new feature you can predefine your most used usernames to be auto-suggested when creating new credentials. It also supports usernames as generic email aliases, if you want to use different aliases for your accounts.</string>
     <string name="whats_new_in_1_9_bullet_2_head">Custom CSV credential importer</string>
     <string name="whats_new_in_1_9_bullet_2_text">Although the \'Import Credentials From File\' - option supports a variety of CSV formats, like for Keepass and Bitwarden, you might encounter unsupported CSV formats. If so, you can define a custom format by assigning the CSV columns to the right credential field.</string>
     <string name="whats_new_in_1_9_bullet_3_head">Quick Settings Tile to open the vault</string>
     <string name="whats_new_in_1_9_bullet_3_text">Now you can open the app directly from the Android Quick Settings panel. Just add the ANOTHERpass tile to the panel in the Android Settings.</string>
     <string name="whats_new_in_1_9_bullet_4_head">Adaptive launcher icon</string>
-    <string name="whats_new_in_1_9_bullet_4_text">The launcher icon has been polished to support any scale and, even more important, support monochrone themes.</string>
+    <string name="whats_new_in_1_9_bullet_4_text">The launcher icon has been polished to support any scale and, even more important, support monochrome themes.</string>
 
     <string name="whats_new_in_2_0">What\'s new in version 2.0</string>
     <string name="whats_new_subtext_2_0">This new version can act as a credential server in a local network, which requires internet permission.</string>
@@ -578,7 +585,7 @@
     <string name="whats_new_in_2_0_bullet_2_text">After linking the app you are able to access all credentials of the app\'s vault from the browser extension through an end-to-end-encrypted channel.</string>
     <string name="whats_new_in_2_0_bullet_3_head">Store your credentials on the other devices</string>
     <string name="whats_new_in_2_0_bullet_3_text">You can also store any credentials from the app\'s vault inside the extension\'s vault to access them faster.</string>
-    <string name="whats_new_in_2_0_enable_server">Yes, i want to give it a try!</string>
+    <string name="whats_new_in_2_0_enable_server">Yes, I want to give it a try!</string>
     <string name="whats_new_in_2_0_disabled_server">OK, the server capability is completely deactivated. You can enable it again in the Settings.</string>
 
     <string name="whats_new_in_2_1">What\'s new in version 2.1</string>
@@ -592,29 +599,39 @@
     <string name="whats_new_in_2_2">What\'s new in version 2.2</string>
     <string name="whats_new_in_2_2_bullet_1_head">Auto-Backup the vault to a destination file</string>
     <string name="whats_new_in_2_2_bullet_1_text">Instead of manually exporting the vault from time to time to retain a fresh backup, you can now configure a destination file, which is used to automatically export the vault to, every time it has been changed. This file will keep up-to-date and can be stored either locally or remotely (e.g. a remote drive).</string>
-    <string name="whats_new_in_2_2_bullet_2_head">Group your credentials</string>_2_1
+    <string name="whats_new_in_2_2_bullet_2_head">Group your credentials</string>
     <string name="whats_new_in_2_2_bullet_2_text">To organise all your credentials in a better way, you now have the option to group them by name or by labels. This will be helpful to keep the overview of all of your credentials.</string>
     <string name="whats_new_in_2_2_bullet_3_head">Mark certain credentials</string>
     <string name="whats_new_in_2_2_bullet_3_text">To make it easier to find the most important credentials in your vault, you can now mark them with a star. Marked credentials are usually displayed on the top of the list, so you can access them quicker.</string>
 
+    <string name="whats_new_in_3_0">What\'s new in version 3.0</string>
+    <string name="whats_new_in_3_0_bullet_1_head">Support of Passkeys</string>
+    <string name="whats_new_in_3_0_bullet_1_text">Store and use Passkeys in your vault on Android 14+ via Credential Manager. You can also export and import Passkeys securely via QR codes and NFC tags.</string>
+    <string name="whats_new_in_3_0_bullet_2_head">More customizable password generator</string>
+    <string name="whats_new_in_3_0_bullet_2_text">Instead of choosing only coarse password strength levels, you can now specify the password length down to the exact character using length sliders.</string>
+    <string name="whats_new_in_3_0_enable_length_slider">Yes, enable the password length slider!</string>
+    <string name="whats_new_in_3_0_enabled_length_slider">OK, the password length slider is enabled! You can change this anytime in Settings.</string>
+    <string name="whats_new_in_3_0_bullet_3_head">Polishing of the UI</string>
+    <string name="whats_new_in_3_0_bullet_3_text">Improved light and dark UI themes, refined layouts, clearer credential comparison dialogs, and polished details across the app.</string>
+
     <string name="intro">Show intro</string>
     <string name="intro_1_head">Another way to manage passwords</string>
     <string name="intro_1_subtext">ANOTHERpass is another way to manage passwords. See what it means:</string>
-    <string name="intro_2_head">ANOTHERpass generates easy but strong passwords for you. It uses so called \'Pseudo Phrases\' by default which looks like real words but are still very random and unpredictable. See this random example (click on it to re-generate):</string>
+    <string name="intro_2_head">ANOTHERpass generates easy but strong passwords for you. It uses so-called \'Pseudo Phrases\' by default, which look like real words but are still very random and unpredictable. See this random example (click on it to re-generate):</string>
     <string name="intro_3_head">Clever two-factor login</string>
-    <string name="intro_3_subtext">There are two factors to login into your vault. One factor is what you know (knowledge) and the other is what you own (ownership): The PIN and the Master Password.</string>
+    <string name="intro_3_subtext">There are two factors to log in to your vault. One factor is what you know (knowledge) and the other is what you own (ownership): The PIN and the Master Password.</string>
     <string name="intro_3_bullet_1">The PIN is chosen by you and you should memorize it well (knowledge).</string>
-    <string name="intro_3_bullet_2">The master password is generated by the app and is therefore strong. You should own it like a real physic key (see next slide).</string>
+    <string name="intro_3_bullet_2">The master password is generated by the app and is therefore strong. You should own it like a real physical key (see next slide).</string>
     <string name="intro_4_head">Master password is like a real physical key</string>
     <string name="intro_4_subtext">You don\'t need to remember a complicated master password. It is generated by the app. You only need to export it! Additionally (but not only!) you can store it on the device.</string>
     <string name="intro_4_bullet_1">Export it as QR code. Print it on a piece of paper e.g. with a copier.</string>
-    <string name="intro_4_bullet_2">If your device supports NFC buy a NFC tag (around 3€) and export it on that.</string>
-    <string name="intro_4_bullet_3">Alternatively just note it manually on a paper.</string>
+    <string name="intro_4_bullet_2">If your device supports NFC buy an NFC tag (around 3€) and export it on that.</string>
+    <string name="intro_4_bullet_3">Alternatively just note it manually on paper.</string>
     <string name="intro_4_bullet_4">In addition to the above options you can store it on your device using biometrics (if supported) for convenience login.</string>
     <string name="intro_5_head">ANOTHERpass is secure</string>
     <string name="intro_5_subtext">ANOTHERpass avoids typical security pitfalls.</string>
-    <string name="intro_5_bullet_1">Copy passwords to clipboard is disabled by default. This might be a security vulnerability since other apps have full access to it.</string>
-    <string name="intro_5_bullet_2">No data is stored in the cloud, except you share data by yourself.</string>
+    <string name="intro_5_bullet_1">Copying passwords to the clipboard is disabled by default. This might be a security vulnerability since other apps have full access to it.</string>
+    <string name="intro_5_bullet_2">No data is stored in the cloud, unless you share data yourself.</string>
     <string name="intro_5_bullet_3">Strong encryption of ALL sensitive vault data with at least 128 bit keys.</string>
     <string name="intro_5_bullet_4">ANOTHERpass uses a security chip if present for secure keys.</string>
     <string name="intro_6_head">Access the vault from different devices</string>
@@ -634,8 +651,8 @@
     <string name="duplicate_of_name" translatable="false">%1$s (copied)</string>
     <string name="nothing_to_import">Nothing to import</string>
     <string name="nothing_has_been_changed">Nothing has been changed</string>
-    <string name="copy_origin">Make a copy of the origin record before updating it. Its name will be followed by \'(orig)\'.</string>
-    <string name="import_vault_override_explanation">Here you see the content of the loaded vault file, but only records that differs to the current vault! You can expand the lists and check or uncheck each record to select which should be imported. To see details, click on them.</string>
+    <string name="copy_origin">Make a copy of the original record before updating it. Its name will be followed by \'(orig)\'.</string>
+    <string name="import_vault_override_explanation">Here you see the content of the loaded vault file, but only records that differ from the current vault! You can expand the lists and check or uncheck each record to select which should be imported. To see details, click on them.</string>
     <string name="import_credentials_explanation">Here you see the content of the loaded credentials file. You can check or uncheck each record to select which should be imported. To see details, click on them.</string>
     <string name="dont_think_about_passwords">Don\'t think about passwords!</string>
     <string name="details">Show details</string>
@@ -653,16 +670,16 @@
     <string name="source_from_file">from external file</string>
     <string name="source_from_record">from external QR code or NFC tag</string>
     <string name="source_from_the_app">from the app</string>
-    <string name="make_nfc_tag_write_protected">Write protect NFC tag (cannot be underdone!!)</string>
-    <string name="cannot_write_protect_nfc_tag">Cannot NFC tag make write protected</string>
-    <string name="message_make_nfc_tag_write_protected">Do you really want to make your NFC tag write-protected? This cannot be underdone, meaning the written data cannot be removed or overwritten again!</string>
+    <string name="make_nfc_tag_write_protected">Write protect NFC tag (cannot be undone!!)</string>
+    <string name="cannot_write_protect_nfc_tag">Cannot make NFC tag write-protected</string>
+    <string name="message_make_nfc_tag_write_protected">Do you really want to make your NFC tag write-protected? This cannot be undone, meaning the written data cannot be removed or overwritten again!</string>
     <string name="write_protected_nfc_detected">Write-protected NFC tag detected</string>
     <string name="cannot_write_protected_nfc_tag">Cannot write on protected NFC tag</string>
     <string name="pref_language">Language</string>
     <string name="title_change_language">Change language</string>
     <string name="message_change_language">The selected language will be fully available after restarting the app.</string>
     <string name="hint_edit_credential_user">The credential user</string>
-    <string name="message_protect_masterpasswd">"Do you want to protect the exported master password? You can protect it with a codeword or any else which will be required to access that particular exported master password. So if you login using it you will need that codeword as well (besides your common PIN), but you don't need it if you store the master password on the device or use a Master Password Token. </string>
+    <string name="message_protect_masterpasswd">Do you want to protect the exported master password? You can protect it with a codeword or anything else which will be required to access that particular exported master password. So if you login using it you will need that codeword as well (besides your common PIN), but you don\'t need it if you store the master password on the device or use a Master Password Token.</string>
     <string name="yes_continue">Yes, continue</string>
     <string name="yes_protect_it">Yes, protect it</string>
     <string name="no_thanks">No, thanks</string>
@@ -678,6 +695,12 @@
     <string name="language_de">German (Deutsch)</string>
     <string name="language_nl">Dutch (Nederlands)</string>
     <string name="language_cn">Chinese (中国人)</string>
+    <string name="language_es">Spanish (Español)</string>
+    <string name="language_fr">French (Français)</string>
+    <string name="language_ru">Russian (Русский)</string>
+    <string name="language_uk">Ukrainian (Українська)</string>
+    <string name="language_hi">Hindi (हिन्दी)</string>
+    <string name="language_pt">Portuguese (Português)</string>
     <string name="small">Small</string>
     <string name="medium">Medium</string>
     <string name="big">Big</string>
@@ -714,7 +737,7 @@
     <string name="print_qr_code_header">Print QR code header</string>
     <string name="autofill_suggest_everywhere">Autofill suggestion everywhere</string>
     <string name="report_a_bug_desc">The bug report will be sent to a bug report tracker website (Github). You need a Github account for doing this. Additionally the report is copied to the clipboard. Thanks for helping.</string>
-    <string name="autofill_deactivation_duration_title">On demand temporary pause Autofill</string>
+    <string name="autofill_deactivation_duration_title">Temporarily pause Autofill on demand</string>
     <string name="temp_deact_autofill">Pause autofill</string>
     <string name="temp_deact_autofill_never">Never</string>
     <string name="temp_deact_autofill_15_sec">For 15 seconds</string>
@@ -731,8 +754,8 @@
     <string name="last_denied_login_at">Last denied login</string>
     <string name="last_denied_login_attempts">Last denied login attempts</string>
     <string name="recent_created_mpt">Master Password Token #%1$d created at</string>
-    <string name="last_succeeded_login">"%2$d login attempt(s) was/were denied %1$s!!</string>
-    <string name="last_successful_login">Last succeeded login was %1$s</string>
+    <string name="last_succeeded_login">%2$d login attempt(s) was/were denied %1$s!!</string>
+    <string name="last_successful_login">Last successful login was %1$s</string>
 
     <string name="date_today_at">today at %1$s</string>
     <string name="date_yesterday_at">yesterday at %1$s</string>
@@ -750,12 +773,12 @@
     <string name="protect_mpt_against_copying">Protect token against copying. The token will only work with the current NFC tag. It also disables the usage of QR code for this token!</string>
     <string name="cannot_copy_protect_nfc_tag">Cannot copy-protect this token</string>
     <string name="mpt_qrcode_scan_not_allowed">Scanning Master Password Token not allowed</string>
-    <string name="not_a_original_mpt_nfc_token">Not an origin Master Password Token tag</string>
+    <string name="not_a_original_mpt_nfc_token">Not an original Master Password Token tag</string>
     <string name="used_seed">Additional seed: %1$s</string>
     <string name="add_additional_source_of_entropy">Add additional source of entropy</string>
     <string name="title_add_user_seed">Add more entropy to generate random keys</string>
-    <string name="message_add_user_seed">If you don\'t trust the seed generator from the operating system, which normally uses a lot of entropy to get a real unpredictable seed, you can add an additional source of entropy by taking a random detailed picture with the camera.\nThe taken picture is hashed and added to the entropy from the operation system to enlarge the randomness even more. So, take a picture of a random scene with lot of details. The photo is not stored on the device!</string>
-    <string name="message_confirm_add_user_seed">You have already added an additional entropy. Do wou want to do it again?</string>
+    <string name="message_add_user_seed">If you don\'t trust the seed generator from the operating system, which normally uses a lot of entropy to get a real unpredictable seed, you can add an additional source of entropy by taking a random detailed picture with the camera.\nThe taken picture is hashed and added to the entropy from the operating system to enlarge the randomness even more. So, take a picture of a random scene with lot of details. The photo is not stored on the device!</string>
+    <string name="message_confirm_add_user_seed">You have already added additional entropy. Do you want to do it again?</string>
     <string name="error_add_user_seed">Could not open a camera app</string>
     <string name="error_picture_too_small_for_user_seed">Taken picture is too small to extract a random seed</string>
     <string name="seed_random_generator">Optimize random generator</string>
@@ -783,7 +806,7 @@
     <string name="no_autofill_for_current_app">No Autofill for this app</string>
     <string name="excluded_from_autofill">This app is now excluded from Autofill.</string>
     <string name="vault_locked">Vault is now locked</string>
-    <string name="autofill_inline_presentations_title">Show Autofill options inlined of the keyboard</string>
+    <string name="autofill_inline_presentations_title">Show Autofill options inline in the keyboard</string>
     <string name="autofill_inline_presentations_summary">Since Android 11 Autofill options can be shown integrated in the virtual keyboard, if the keyboard supports it. If not, the common popup dialog will be shown.</string>
     <string name="autofill_suggest_credentials_title">Suggest credentials</string>
     <string name="autofill_suggest_credentials_summary">If possible, suggest credentials which could fit for the current dialog to Autofill</string>
@@ -796,7 +819,7 @@
     <string name="login_iterations">Iterations</string>
     <string name="login_iterations_slower">Stronger but slower</string>
     <string name="benchmark_login_iterations">Gauge time to login</string>
-    <string name="benchmark_login_iterations_explanation">This benchmark gauges the time needed to login into your vault. Running it may take some time, from some seconds or less up to some minutes depending of the selected value and the CPU power of your device. Try to find a value starting from the smallest one which takes an acceptable time, e.g. 3 seconds. This will be your iterations amount.</string>
+    <string name="benchmark_login_iterations_explanation">This benchmark gauges the time needed to log in to your vault. Running it may take some time, from some seconds or less up to some minutes depending on the selected value and the CPU power of your device. Try to find a value starting from the smallest one which takes an acceptable time, e.g. 3 seconds. This will be your number of iterations.</string>
     <string name="start">Start</string>
     <string name="result">Result</string>
     <string name="elapsed_time">Elapsed time</string>
@@ -806,21 +829,21 @@
     <string name="expires">Expires</string>
     <string name="no_expiration">No expiration</string>
     <string name="expires_in_1_month">Expires in a month</string>
-    <string name="expires_in_3_months">Expires in three month</string>
+    <string name="expires_in_3_months">Expires in three months</string>
     <string name="expires_in_6_months">Expires in half a year</string>
     <string name="expires_in_12_months">Expires in a year</string>
     <string name="expires_on">Expires on …</string>
     <string name="error_expired_in_the_past">Expiry date must be in the future!</string>
 
     <string name="credential_expired_notifiction_title">Expired credential</string>
-    <string name="credential_expired_notifiction_message">A credential is expired on %1$s. Tap here to show.</string>
+    <string name="credential_expired_notifiction_message">A credential expired on %1$s. Tap here to show.</string>
     <string name="credential_expired_notifiction_show_all_expired">Show all expired credentials</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
     <string name="got_it">Got it</string>
     <string name="export_now">Export now</string>
     <string name="export_later">Export later</string>
-    <string name="important_advise">Important advise!!</string>
+    <string name="important_advise">Important advice!!</string>
     <string name="export_masterpassword_disclaimer" >The master password is required together with the PIN to open the vault. Even if the master password has been saved in the device, it must be exported in order to be able to access the credentials in the future. If the master password or the PIN is lost, the encrypted data cannot be restored under any circumstances!!</string>
     <string name="command_all">Search in all fields</string>
     <string name="command_id">Search by credential Id</string>
@@ -833,6 +856,8 @@
     <string name="command_latest">Show latest modified credential</string>
     <string name="command_veiled">Filter obfuscated credentials</string>
     <string name="command_otp">Filter credentials with One-Time-Passwords</string>
+    <string name="command_passkey">Filter credentials with Passkeys</string>
+    <string name="command_passkey_rp">Filter passkey credentials by Relying Party ID</string>
     <string name="command_marked">Filter marked credentials</string>
 
     <string name="with_email_alias">Declare the username as email address with a generic alias part</string>
@@ -859,7 +884,7 @@
     <string name="csv_column_credential_additional_info">column for additional information</string>
 
     <string name="keystore_not_ready">KeyStore not ready, please wait a bit and try again</string>
-    <string name="describe_a_bug">You can shortly describe and report the error here.</string>
+    <string name="describe_a_bug">You can briefly describe and report the error here.</string>
     <string name="bug_description_hint">Provide a short description</string>
     <string name="captured_error_details">Captured error details:</string>
     <string name="report_a_bug">Report a bug</string>
@@ -888,11 +913,12 @@
     <string name="open_server_settings">Open server settings</string>
     <string name="info_about_linked_devices">Info about linked devices</string>
     <string name="delete_disabled_linked_devices">Delete disabled links</string>
-    <string name="last_used_at">Lastly used: %1$s</string>
+    <string name="last_used_at">Last used: %1$s</string>
     <string name="enabled_links_always_on_top">Enabled links always on top</string>
     <string name="credentials_posted">Credentials posted</string>
     <string name="local_vault_unlocked">Linked vault unlocked</string>
     <string name="vault_backup_file_sent">Vault backup file sent</string>
+    <string name="import_credentials_file_received">Credentials file received</string>
     <string name="requested_credential_to_sync_not_found">Requested credential to synchronise not found.</string>
     <string name="request_denied">Request denied</string>
     <string name="request_denied_and_bypass_revoked">Request denied and bypass revoked</string>
@@ -911,17 +937,19 @@
     <string name="request_user_action_create_by_website">Create a new credential for \'%1$s\' to fulfill the request.</string>
     <string name="request_detail_download_vault_backup">wants to download the vault backup file.</string>
     <string name="request_user_action_download_vault_backup">Returning the vault backup file …</string>
+    <string name="request_detail_import_credentials_file">wants to import credentials from file \'%1$s\' (%2$s).</string>
+    <string name="request_user_action_import_credentials_file">Receiving credentials file \'%1$s\' …</string>
     <string name="request_detail_client_key">wants to unlock the linked vault.</string>
     <string name="request_user_action_client_key">Unlocking linked vault …</string>
     <string name="request_detail_fetch_any">wants to ask for any credential. Please select one.</string>
     <string name="request_user_action_fetch_any">Select a credential to fulfill the request.</string>
-    <string name="request_detail_fetch_multiple">wants to fetch for multiple credentials.</string>
+    <string name="request_detail_fetch_multiple">wants to fetch multiple credentials.</string>
     <string name="request_user_action_fetch_multiple">Select all credentials to fetch and click on the Action-button.</string>
-    <string name="request_detail_fetch_all">wants to fetch for ALL (unveiled) credentials!</string>
+    <string name="request_detail_fetch_all">wants to fetch ALL (unveiled) credentials!</string>
     <string name="request_user_action_fetch_all">Fetching all credentials…</string>
     <string name="swipe_to_cancel">Swipe to cancel</string>
     <string name="fingerprint">Fingerprint</string>
-    <string name="fingerprint_explanation">Ensure the fingerprint is equal with the fingerprint shown in the browser. If not, deny the request!</string>
+    <string name="fingerprint_explanation">Ensure the fingerprint matches the fingerprint shown in the browser. If not, deny the request!</string>
     <string name="server_settings">Server settings</string>
     <string name="pref_server_capability_title">Enable server capability</string>
     <string name="pref_server_capability_summary">If enabled, the server UI is displayed and you can turn on and off the server. Disable it if you don\'t want any server capabilities at all (as before version 2).</string>
@@ -954,7 +982,7 @@
     <string name="please_proceed_with_the_extension">Please proceed with the extension!</string>
     <string name="device_linked">Device linked</string>
     <string name="cancel_linking_device_title">Cancel linking device %1$s</string>
-    <string name="cancel_linking_device_message">Going back will cancel the current linking, sure?</string>
+    <string name="cancel_linking_device_message">Going back will cancel linking this device. Are you sure?</string>
     <string name="unknown_qr_code">Unknown QR code content</string>
     <string name="relink_device_not_possible">This device link already exists. Delete it first.</string>
     <string name="action_link_device_details">wants to establish a permanent link with this device. Please verify the fingerprint before accepting!</string>
@@ -964,7 +992,7 @@
     <string name="copy_to_clipboard">Copy to clipboard</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
 
-    <string name="info_about_linked_devices_message">Please note that linked devices cannot be exported to a vault file and imported back. This is due to the fact that the Private Key is stored in a secure environment and cannot never be read by any application. This is a security feature of Android. You have to re-link your devices if you import a vault file into an empty ANOTHERpass vault. To create a new link, go to the server panel menu and click on \'%1$s\'.</string>
+    <string name="info_about_linked_devices_message">Please note that linked devices cannot be exported to a vault file and imported back. This is due to the fact that the Private Key is stored in a secure environment and can never be read by any application. This is a security feature of Android. You have to re-link your devices if you import a vault file into an empty ANOTHERpass vault. To create a new link, go to the server panel menu and click on \'%1$s\'.</string>
 
     <string name="delete_disabled_linked_devices_title">Delete all disabled linked devices</string>
     <string name="delete_disabled_linked_devices_message">Do you really want to delete all disabled but linked devices?</string>
@@ -986,7 +1014,7 @@
     <string name="title_enter_kdbx_master_password">Open Keepass file</string>
     <string name="message_enter_kdbx_master_password">Provide the password to open the given Keepass file.</string>
 
-    <string name="pref_title_show_extended_search_commands">Suggest search commands when start searching</string>
+    <string name="pref_title_show_extended_search_commands">Suggest search commands when starting a search</string>
     <string name="pref_summary_show_extended_search_commands">Suggest all search commands even if you don\'t start typing with \'!\'.</string>
     <string name="pref_title_flip_search_and_add_button">Flip search button and action button</string>
     <string name="pref_summary_flip_search_and_add_button">The Action button originally used to create new credentials is replaced by the Search button on the toolbar. Enable this if you need to search for credentials more often than you need to create new ones.</string>
@@ -997,7 +1025,7 @@
     <string name="KDF_ARGON2_I">Argon2i</string>
     <string name="KDF_ARGON2_D">Argon2d</string>
 
-    <string name="KDF_PBKDF_desc">PBKDF2 offers standard protection against brute force attacks. It is still OK with iterations larger than 200000. But it is recommend to use an Argon2-function. Use this function if you encounter problems with the others.</string>
+    <string name="KDF_PBKDF_desc">PBKDF2 offers standard protection against brute force attacks. It is still OK with more than 200,000 iterations, but it is recommended to use an Argon2 function. Use this function if you encounter problems with the others.</string>
     <string name="KDF_ARGON2_ID_desc">Argon2Id offers best protection against brute force and side channel attacks and is therefore recommended. </string>
     <string name="KDF_ARGON2_I_desc">Choose Argon2i if side channel attacks are the primary threat.</string>
     <string name="KDF_ARGON2_D_desc">Choose Argon2d if you need maximum security at the expense of side channel risk.</string>
@@ -1012,7 +1040,7 @@
     <string name="hotp_name">Counter-based (HOTP)</string>
     <string name="totp_name">Time-based (TOTP)</string>
     <string name="otp_scan_qr_code">Scan the QR code presented by the issuer to quickly import a One-Time-Password configuration.</string>
-    <string name="otp_edit_otp_config">Here you can edit or change the details of the current One-Time-Password configuration. Do only change it if you know what you are doing!</string>
+    <string name="otp_edit_otp_config">Here you can edit or change the details of the current One-Time-Password configuration. Only change it if you know what you are doing!</string>
     <string name="otp_shared_secret_in_base32">The shared secret in Base32 format:</string>
     <string name="otp_counter_or_period">Counter or period:</string>
     <string name="otp_count_of_digits">Count of digits:</string>
@@ -1031,19 +1059,19 @@
     <string name="otp_cannot_scann_otp_config">The scanned QR Code doesn\'t contain a valid configuration.</string>
     <string name="otp_increment_counter">Increment</string>
     <string name="otp_remove_config_title">Remove One-Time-Password for \'%1$s\'</string>
-    <string name="otp_remove_config_message">Are you sure to remove this One-Time-Password configuration from the current credential?</string>
+    <string name="otp_remove_config_message">Are you sure you want to remove this One-Time-Password configuration from the current credential?</string>
     <string name="nothing_to_delete">Nothing to delete</string>
     <string name="otp_copy_configuration_to_clipboard">Copy configuration to clipboard</string>
-    <string name="disclaimer_beta_version">This is a pre-version only for testing purposes and may contain bugs!!</string>
+    <string name="disclaimer_beta_version">This is a pre-release version only for testing purposes and may contain bugs!!</string>
 
     <string name="auto_export_filename_change">Did you want to change the auto-backup file name from %1$s to %2$s?</string>
     <string name="auto_export_configured">Auto-backup configured with file %1$s</string>
-    <string name="auto_export_explanation">Here you can configure a target file to which every change to the vault will be automatically exported/backed up. The file will permanently be overwritten and will always contain the latest vault data.</string>    <string name="auto_export_file">File used for auto-backup:\n%1$s</string>
+    <string name="auto_export_explanation">Here you can configure a target file to which every change to the vault will be automatically exported/backed up. The file will continuously be overwritten and will always contain the latest vault data.</string>    <string name="auto_export_file">File used for auto-backup:\n%1$s</string>
     <string name="auto_export_file_inaccessible">File used for auto-backup is not accessible anymore! Please configure it again!</string>
     <string name="auto_export_started">Auto-backup started</string>
     <string name="auto_export_done">Auto-backup done</string>
     <string name="auto_export_failed">Auto-backup failed!</string>
-    <string name="auto_export_deactivate_message">Are you sure to deactivate this auto-backup configuration?</string>
+    <string name="auto_export_deactivate_message">Are you sure you want to deactivate this auto-backup configuration?</string>
     <string name="auto_export_deactivated">Auto-backup deactivated</string>
     <string name="last_auto_export_date">Last auto-backup date</string>
 
@@ -1073,5 +1101,94 @@
     <string name="show_common_keyboard_for_login">Use common keyboard for PIN</string>
     <string name="specify_the_length_of_the_pin">Specify the length of the PIN</string>
 
+    <string name="pref_header_passkeys">Passkeys</string>
+    <string name="pref_passkey_direct_selection_title">Show passkeys directly in system picker</string>
+    <string name="pref_passkey_direct_selection_summary">If enabled, matching passkey accounts are shown directly in Android\'s credential selector. Turn off to select the credential inside ANOTHERpass instead.</string>
+    <string name="action_select_passkey_title">Select passkey in ANOTHERpass</string>
+    <string name="passkey_auth_select_credential">Select the credential for %1$s to sign in with passkey</string>
+    <string name="autofill_select_credential_for">Select a credential for %1$s or create a new one</string>
+    <string name="autofill_select_credential">Select a credential for Autofill or create a new one</string>
+    <string name="abort">Abort</string>
+    <string name="passkey_auth_no_matching_credential">No matching passkey found for %1$s</string>
+    <string name="configure_passkey">Configure Passkey</string>
+    <string name="passkey_config_explanation">Here you can inspect the passkey details. You can also view the public and private keys — treat them like a password.</string>
+    <string name="passkey_rp_id">Relying Party (rpId)</string>
+    <string name="passkey_user_id">User ID</string>
+    <string name="passkey_credential_id">Credential ID</string>
+    <string name="passkey_public_key">Public Key (PEM)</string>
+    <string name="passkey_private_key">Private Key (PKCS#8 PEM)</string>
+    <string name="passkey_private_key_masked">********************************</string>
+    <string name="passkey_remove_config_title">Remove Passkey</string>
+    <string name="passkey_remove_config_message">Do you really want to remove the passkey from \'%1$s\'?</string>
+    <string name="passkey_registered">Passkey for \'%1$s\' successfully registered.</string>
+    <string name="passkey_cannot_load_config">Cannot load passkey configuration</string>
+    <string name="passkey_config_headline">Passkey export (CXF)</string>
+    <string name="passkey_exported_desc">This QR code contains the FIDO Credential Exchange Format (CXF) payload with all data needed to authenticate, including the unencrypted private key. Handle it carefully.</string>
+    <string name="passkey_export_cxf_file">Save CXF file</string>
+    <string name="passkey_share_cxf">Share CXF</string>
+    <string name="passkey_copy_cxf">Copy CXF</string>
+    <string name="passkey_cxf_file_saved">CXF file saved</string>
+    <string name="passkey_cxf_file_save_failed">Could not save CXF file</string>
+    <string name="passkey_export_cxf_file_warning">This exports the FIDO Credential Exchange Format (CXF) JSON payload including the unencrypted private key. Handle, store, and transfer it carefully.</string>
+    <string name="import_passkey">Import passkey</string>
+    <string name="import_passkey_from_file">From CXF file</string>
+    <string name="import_passkey_from_qr">Scan QR code</string>
+    <string name="import_passkey_from_nfc">Read NFC tag</string>
+    <string name="passkey_imported">Passkey for \'%1$s\' imported</string>
+    <string name="passkey_cannot_import_cxf">Could not import CXF passkey</string>
+    <string name="passkey_overwrite_title">Overwrite Passkey</string>
+    <string name="passkey_overwrite_message">This credential already has a passkey (%1$s). Do you really want to overwrite it with \'%2$s\'?</string>
+    <string name="detach_cycle_format">Format</string>
+    <string name="detach_back_to_app">Back to ANOTHERpass</string>
+    <string name="pref_password_generator_use_length_slider">Use password length slider</string>
+    <string name="pref_password_generator_summary_use_length_slider">Show a horizontal slider instead of strength presets to choose password length in characters or pseudo phrase word count</string>
+    <string name="passwd_length_chars">%1$d chars</string>
+    <string name="passwd_length_pseudophrase_chars_words">%1$d chars (%2$d words)</string>
+    <string name="differences_title">Differences</string>
+    <string name="differences_none">No differences found</string>
+    <string name="diff_name">Name is different</string>
+    <string name="diff_username">Username is different</string>
+    <string name="diff_password">Password is different</string>
+    <string name="diff_password_obfuscation">Password obfuscation is different</string>
+    <string name="diff_website">Website is different</string>
+    <string name="diff_additional_info">Additional info is different</string>
+    <string name="diff_labels">Labels are different</string>
+    <string name="diff_expiry_date">Expiry date is different</string>
+    <string name="diff_marked_status">Marked status is different</string>
+    <string name="diff_otp_config">One-Time-Password configuration is different</string>
+    <string name="diff_passkey_config">Passkey configuration is different</string>
+    <string name="diff_description">Description is different</string>
+    <string name="diff_color">Color is different</string>
+    <string name="differences_hint_credential">Tap the left credential name to view the original credential, or the right one to view the credential to be imported.</string>
+    <string name="differences_hint_label">Tap the left label to view the original label, or the right one to view the label to be imported.</string>
+    <string name="diff_name_missing">Name is missing</string>
+    <string name="diff_name_erased">Name will be erased</string>
+    <string name="diff_username_missing">Username is missing</string>
+    <string name="diff_username_erased">Username will be erased</string>
+    <string name="diff_password_missing">Password is missing</string>
+    <string name="diff_password_erased">Password will be erased</string>
+    <string name="diff_website_missing">Website is missing</string>
+    <string name="diff_website_erased">Website will be erased</string>
+    <string name="diff_additional_info_missing">Additional info is missing</string>
+    <string name="diff_additional_info_erased">Additional info will be erased</string>
+    <string name="diff_labels_missing">Labels are missing</string>
+    <string name="diff_labels_erased">Labels will be erased</string>
+    <string name="diff_expiry_date_missing">Expiry date is missing</string>
+    <string name="diff_expiry_date_erased">Expiry date will be erased</string>
+    <string name="diff_otp_config_missing">One-Time-Password configuration is missing</string>
+    <string name="diff_otp_config_erased">One-Time-Password configuration will be erased</string>
+    <string name="diff_passkey_config_missing">Passkey configuration is missing</string>
+    <string name="diff_passkey_config_erased">Passkey configuration will be erased</string>
+    <string name="diff_description_missing">Description is missing</string>
+    <string name="diff_description_erased">Description will be erased</string>
+    <string name="diff_color_missing">Color is missing</string>
+    <string name="diff_color_erased">Color will be erased</string>
+    <string name="otp_config_scanned">\u2705 One-Time-Password (OTP) configuration for \'%1$s\' scanned</string>
+    <string name="passkey_cxf_scanned">\u2705 Passkey (CXF) for \'%1$s\' scanned</string>
+    <string name="posting_credentials">Posting %1$d credentials …</string>
+    <string name="please_start_server_first">Please start the server first</string>
+    <string name="please_enable_wifi_first">Please enable Wifi first</string>
+    <string name="nfc_tag_no_id_for_verification">This NFC tag doesn\'t have an Id but is needed to verify it.</string>
+    <string name="invalid_port_number">Invalid port number</string>
 
 </resources>

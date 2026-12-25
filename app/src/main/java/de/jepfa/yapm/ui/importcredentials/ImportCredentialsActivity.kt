@@ -10,8 +10,10 @@ import de.jepfa.yapm.model.encrypted.TimeData
 import de.jepfa.yapm.model.secret.Password
 import de.jepfa.yapm.model.secret.SecretKeyHolder
 import de.jepfa.yapm.service.PreferenceService
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.io.CredentialFileRecord
 import de.jepfa.yapm.service.io.CsvService
+import de.jepfa.yapm.service.io.TempFileService
 import de.jepfa.yapm.service.label.LabelService
 import de.jepfa.yapm.service.label.LabelsHolder
 import de.jepfa.yapm.service.secret.SecretService
@@ -22,11 +24,17 @@ import kotlin.math.max
 
 class ImportCredentialsActivity : SecureActivity() {
 
+    companion object {
+        const val EXTRA_IMPORT_FILE_PATH = "importFilePath"
+        const val EXTRA_IMPORT_FILE_NAME = "importFileName"
+    }
+
     var firstRecord: Map<String, String>? = null
     var fileName: String? = null
     var csvContent: List<Map<String, String>>? = null
     var content: String? = null
     var records: List<CredentialFileRecord>? = null
+    var uploadedTempFilePath: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -39,6 +47,7 @@ class ImportCredentialsActivity : SecureActivity() {
 
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_import_credentials)
+        correctInsetsAndStatusBar(findViewById(R.id.import_credentials_screen))
 
         //TODO all calls of initLabels() is to refresh the holder when new Labels are inserted to ths model to obtain the id for future lookups
         labelViewModel.allLabels.observe(this) { labels ->
@@ -80,6 +89,8 @@ class ImportCredentialsActivity : SecureActivity() {
             "valid until",
             "validUntil"
         )
+        val otpKeyAliases = listOf("otp", "otpauth", "totp")
+        val passkeyKeyAliases = listOf("passkey", "passkeys", "cxf")
 
         PreferenceService.getAsString(PreferenceService.DATA_CUSTOM_CSV_COLUMN_CREDENTIAL_NAME, this)?.let {
             addToListIfNotEmpty(it, nameKeyAliases)
@@ -106,10 +117,16 @@ class ImportCredentialsActivity : SecureActivity() {
             val urlKey = extractKeys(record, urlKeyAliases)
             val userKey = extractKeys(record, userKeyAliases)
             val descriptionKey = extractKeys(record, descriptionKeyAliases)
-            val passwordKey = extractKeys(record, passwordKeyAliases) ?: return null
+            val passwordKey = extractKeys(record, passwordKeyAliases)
             val expiresOnKey = extractKeys(record, expiresOnKeyAliases)
+            val otpKey = extractKeys(record, otpKeyAliases)
+            val passkeyKey = extractKeys(record, passkeyKeyAliases)
 
-            val password = record.value[passwordKey] ?: return null
+            if (passwordKey == null && passkeyKey == null) {
+                return null
+            }
+
+            val password = if (passwordKey != null) record.value[passwordKey] ?: "" else ""
 
             val id = record.index
             val url = record.value[urlKey]
@@ -117,12 +134,14 @@ class ImportCredentialsActivity : SecureActivity() {
             val user = record.value[userKey]
             val description = record.value[descriptionKey]
             val expiresOn = record.value[expiresOnKey]?.fromSimpleDateFormat()
+            val otpAuth = record.value[otpKey]?.takeIf { it.isNotBlank() }
+            val passkey = record.value[passkeyKey]?.takeIf { it.isNotBlank() }
 
             CredentialFileRecord(id,
                 name ?: url?.let { getDomainAsName(it)} ?: "unknown $id",
-                url, user, password, description ?: "", expiresOn, null)
+                url, user, password, description ?: "", expiresOn, otpAuth, passkey)
 
-        }.filter { it.plainPassword.isNotEmpty() }
+        }.filter { it.plainPassword.isNotEmpty() || !it.passkey.isNullOrBlank() || !it.otpAuth.isNullOrBlank() }
 
     }
 
@@ -163,6 +182,7 @@ class ImportCredentialsActivity : SecureActivity() {
         val encWebsite = SecretService.encryptCommonString(key, record.url ?: "")
         val encExpiresAt = SecretService.encryptLong(key, record.expiresAt?.time ?: 0L)
         val otpAuthUri = record.otpAuth?.let { SecretService.encryptCommonString(key, it) }
+        val passkeyData = PasskeyService.createPasskeyDataFromImport(key, record.passkey)
 
         val allowedLabelCountFromOutside = max(0, Constants.MAX_LABELS_PER_CREDENTIAL - labelNames.size)
 
@@ -200,12 +220,16 @@ class ImportCredentialsActivity : SecureActivity() {
                 encExpiresAt,
             ),
             if (otpAuthUri != null) OtpData(otpAuthUri) else null,
+            passkeyData,
             false,
         )
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        if (isFinishing) {
+            TempFileService.deleteOwnedTempFile(this, uploadedTempFilePath)
+        }
         LabelService.externalHolder.clearAll()
     }
 

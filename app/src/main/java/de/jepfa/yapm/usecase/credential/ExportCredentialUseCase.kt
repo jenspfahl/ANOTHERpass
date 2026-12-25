@@ -13,6 +13,7 @@ import de.jepfa.yapm.model.otp.OtpConfig
 import de.jepfa.yapm.model.secret.Key
 import de.jepfa.yapm.model.secret.Password
 import de.jepfa.yapm.model.secret.SecretKeyHolder
+import de.jepfa.yapm.service.credentialprovider.PasskeyService
 import de.jepfa.yapm.service.io.VaultExportService
 import de.jepfa.yapm.service.secret.AndroidKey
 import de.jepfa.yapm.service.secret.SecretService
@@ -32,6 +33,7 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
         PLAIN_CREDENTIAL_RECORD(R.string.export_plain_credential_record, Color.RED),
         ENC_CREDENTIAL_RECORD(R.string.export_enc_credential_record),
         OTP_CONFIG(R.string.export_otp_config, Color.RED),
+        PASSKEY_CONFIG(R.string.export_passkey_config, Color.RED),
 
     }
 
@@ -47,11 +49,14 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
         credential.otpData?.let { _ ->
             listItems.add(ExportMode.OTP_CONFIG)
         }
+        credential.passkeyData?.let { _ ->
+            listItems.add(ExportMode.PASSKEY_CONFIG)
+        }
         AlertDialog.Builder(activity)
             .setIcon(R.drawable.ic_baseline_qr_code_24)
             .setTitle(R.string.export_credential)
             .setSingleChoiceItems(listItems.map { activity.getString(it.labelId) }.toTypedArray(), -1) { dialogInterface, i ->
-                val mode = ExportMode.entries[i]
+                val mode = listItems[i]
 
                 UseCaseBackgroundLauncher(this)
                     .launch(activity, Input(mode, credential, obfuscationKey))
@@ -65,6 +70,12 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
 
     override suspend fun doExecute(input: Input, activity: SecureActivity): Boolean {
         activity.masterSecretKey?.let{ key ->
+            if (input.mode == ExportMode.PASSKEY_CONFIG) {
+                val intent = PasskeyService.createCxfQrCodeIntent(activity, key, input.credential)
+                    ?: return false
+                activity.startActivity(intent)
+                return true
+            }
             val tempKey = SecretService.getAndroidSecretKey(AndroidKey.ALIAS_KEY_TRANSPORT, activity)
             var credentialName = SecretService.decryptCommonString(
                 key,
@@ -120,6 +131,7 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
             ExportMode.ENC_CREDENTIAL_RECORD -> "$credentialName (ECR)"
             ExportMode.PLAIN_CREDENTIAL_RECORD -> "$credentialName (PCR)"
             ExportMode.OTP_CONFIG -> credentialName
+            ExportMode.PASSKEY_CONFIG -> credentialName
         }
     }
 
@@ -133,6 +145,7 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
             ExportMode.ENC_CREDENTIAL_RECORD -> activity.getString(R.string.head_export_enc_credential_record, credentialName)
             ExportMode.PLAIN_CREDENTIAL_RECORD -> activity.getString(R.string.head_export_plain_credential_record, credentialName)
             ExportMode.OTP_CONFIG -> activity.getString(R.string.otp_config_headline)
+            ExportMode.PASSKEY_CONFIG -> activity.getString(R.string.passkey_config_headline)
         }
 
     }
@@ -146,6 +159,7 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
             ExportMode.ENC_CREDENTIAL_RECORD -> activity.getString(R.string.sub_export_enc_credential_record)
             ExportMode.PLAIN_CREDENTIAL_RECORD -> activity.getString(R.string.sub_export_plain_credential_record)
             ExportMode.OTP_CONFIG -> activity.getString(R.string.otp_exported_otp_desc)
+            ExportMode.PASSKEY_CONFIG -> activity.getString(R.string.passkey_exported_desc)
         }
     }
 
@@ -170,6 +184,8 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
                 val otpAuth = credential.otpData?.let {
                     SecretService.decryptCommonString(key, it.encOtpAuthUri)
                 }
+                val decryptedUser = SecretService.decryptCommonString(key, credential.user)
+                val packedPasskey = PasskeyService.packPasskey(key, credential)
                 val pinned = credential.pinned
 
                 val decryptedExportableCredential = DecryptedExportableCredential(
@@ -177,7 +193,7 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
                     credential.uid?.toBase64String(),
                     SecretService.decryptCommonString(key, credential.name),
                     SecretService.decryptCommonString(key, credential.additionalInfo),
-                    SecretService.decryptCommonString(key, credential.user),
+                    decryptedUser,
                     passwd,
                     SecretService.decryptCommonString(key, credential.website),
                     SecretService.decryptCommonString(key, credential.labels),
@@ -186,6 +202,7 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
                     credential.passwordData.isObfuscated,
                     credential.timeData.modifyTimestamp,
                     pinned,
+                    packedPasskey,
                 )
                 val jsonString = VaultExportService.credentialToJson(decryptedExportableCredential)
                 val encCredential = SecretService.encryptCommonString(key, jsonString)
@@ -200,16 +217,19 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
                 val otpAuth = credential.otpData?.let {
                     SecretService.decryptCommonString(key, it.encOtpAuthUri)
                 }
+                val decryptedUser = SecretService.decryptCommonString(key, credential.user)
+                val packedPasskey = PasskeyService.packPasskey(key, credential)
 
                 val shortPlainCredential = PlainShareableCredential(
                     credential.uid?.toBase64String(),
                     SecretService.decryptCommonString(key, credential.name),
                     SecretService.decryptCommonString(key, credential.additionalInfo),
-                    SecretService.decryptCommonString(key, credential.user),
+                    decryptedUser,
                     passwd,
                     SecretService.decryptCommonString(key, credential.website),
                     if (expiresAt != null && expiresAt > 0) expiresAt else null,
-                    if (otpAuth != null) OtpConfig.packOtpAuthUri(otpAuth) else null
+                    if (otpAuth != null) OtpConfig.packOtpAuthUri(otpAuth) else null,
+                    packedPasskey,
                 )
                 val jsonString = VaultExportService.credentialToJson(shortPlainCredential)
                 val encForTransportData = SecretService.encryptCommonString(transportKey, jsonString)
@@ -222,6 +242,7 @@ object ExportCredentialUseCase: InputUseCase<ExportCredentialUseCase.Input, Secu
                 }
                 else return Encrypted.empty()
             }
+            ExportMode.PASSKEY_CONFIG -> return Encrypted.empty()
         }
 
     }

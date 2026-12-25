@@ -73,6 +73,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:text="@string/button_next"
+                android:paddingHorizontal="48dp"
                 android:background="@color/colorAccent"
                 android:textColor="@color/buttonLabel"
                 android:textStyle="bold"

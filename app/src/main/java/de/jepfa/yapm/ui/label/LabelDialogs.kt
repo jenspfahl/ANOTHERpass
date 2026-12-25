@@ -12,13 +12,23 @@ import de.jepfa.yapm.model.encrypted.EncLabel
 import de.jepfa.yapm.service.PreferenceService
 import de.jepfa.yapm.ui.SecureActivity
 import de.jepfa.yapm.ui.UseCaseBackgroundLauncher
+import de.jepfa.yapm.ui.credential.ListCredentialsActivity
 import de.jepfa.yapm.usecase.label.DeleteLabelUseCase
+import de.jepfa.yapm.util.Constants
+import de.jepfa.yapm.util.SEARCH_COMMAND_END
+import de.jepfa.yapm.util.SearchCommand
 import de.jepfa.yapm.util.createAndAddLabelChip
+import java.util.Locale
 
 object LabelDialogs {
 
 
-    fun openLabelOverviewDialog(activity: SecureActivity, label: Label, showChangeLabelButton: Boolean = true) {
+    fun openLabelOverviewDialog(
+        activity: SecureActivity,
+        label: Label,
+        showChangeLabelButton: Boolean = true,
+        showSearchButton: Boolean = showChangeLabelButton,
+    ) {
 
         val inflater: LayoutInflater = activity.layoutInflater
         val labelsView: View = inflater.inflate(R.layout.content_dynamic_labels_list, null)
@@ -41,6 +51,10 @@ object LabelDialogs {
                 .setPositiveButton(R.string.title_change_label, null)
 
         }
+        if (showSearchButton) {
+            builder
+                .setNeutralButton(R.string.button_search, null)
+        }
 
         val dialog = builder
             .setTitle(activity.getString(R.string.title_label_details))
@@ -50,12 +64,22 @@ object LabelDialogs {
             .create()
 
         dialog.setOnShowListener {
-            val buttonPositive = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-            buttonPositive.setOnClickListener {
-                val intent = Intent(activity, EditLabelActivity::class.java)
-                intent.putExtra(EncLabel.EXTRA_LABEL_ID, label.labelId)
-                activity.startActivity(intent)
-                dialog.dismiss()
+            if (showChangeLabelButton) {
+                val buttonPositive = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                buttonPositive.setOnClickListener {
+                    val intent = Intent(activity, EditLabelActivity::class.java)
+                    intent.putExtra(EncLabel.EXTRA_LABEL_ID, label.labelId)
+                    activity.startActivity(intent)
+                    dialog.dismiss()
+                }
+            }
+
+            if (showSearchButton) {
+                val buttonNeutral = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+                buttonNeutral.setOnClickListener {
+                    startLabelSearch(activity, label)
+                    dialog.dismiss()
+                }
             }
 
             val buttonNegative = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
@@ -65,6 +89,19 @@ object LabelDialogs {
         }
 
         dialog.show()
+    }
+
+    fun startLabelSearch(activity: SecureActivity, label: Label) {
+        val searchQuery =
+            "${SearchCommand.SEARCH_COMMAND_SEARCH_LABEL.getCmd()}${label.name.lowercase(Locale.ROOT)}$SEARCH_COMMAND_END"
+        if (activity is ListCredentialsActivity) {
+            activity.startSearchFor(searchQuery)
+        } else {
+            val intent = Intent(activity, ListCredentialsActivity::class.java)
+            intent.action =
+                "${Constants.ACTION_OPEN_VAULT_FOR_FILTERING}${Constants.ACTION_DELIMITER}$searchQuery${Constants.ACTION_DELIMITER}"
+            activity.startActivity(intent)
+        }
     }
 
 

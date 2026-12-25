@@ -5,9 +5,9 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.widget.Button
 import androidx.appcompat.app.AlertDialog
 import androidx.navigation.fragment.NavHostFragment
@@ -43,9 +43,9 @@ import de.jepfa.yapm.usecase.secret.RemoveStoredMasterPasswordUseCase
 import de.jepfa.yapm.usecase.secret.RevokeMasterPasswordTokenUseCase
 import de.jepfa.yapm.usecase.vault.DropVaultUseCase
 import de.jepfa.yapm.util.Constants
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import de.jepfa.yapm.util.DebugInfo
 import de.jepfa.yapm.util.toastText
+import de.jepfa.yapm.util.Logger
 
 
 class LoginActivity : NfcBaseActivity() {
@@ -67,6 +67,7 @@ class LoginActivity : NfcBaseActivity() {
 
         val isFromAutofill = intent.getBooleanExtra(SecretChecker.fromAutofill, false)
         val isFromNotification = intent.getBooleanExtra(SecretChecker.fromNotification, false)
+        val isFromPasskey = intent.getBooleanExtra(SecretChecker.fromPasskey, false)
         loginAttempts = PreferenceService.getAsInt(STATE_LOGIN_ATTEMPTS,  this)
 
         super.onCreate(null)
@@ -89,7 +90,7 @@ class LoginActivity : NfcBaseActivity() {
         }
         else {
 
-            if (!isFromAutofill && !isFromNotification && Session.isLoggedOut()) {
+            if (!isFromAutofill && !isFromNotification && !isFromPasskey && Session.isLoggedOut()) {
                 val introShowed = PreferenceService.getAsBool(STATE_INTRO_SHOWED, this)
                 if (!introShowed) {
                     val intent = Intent(this, IntroActivity::class.java)
@@ -113,11 +114,15 @@ class LoginActivity : NfcBaseActivity() {
 
             if (MasterKeyService.isMasterKeyStored(this)) {
                 setContentView(R.layout.activity_login)
+                correctInsetsAndStatusBar(findViewById(R.id.login_screen))
+
                 nfcAdapter = NfcService.getNfcAdapter(this)
                 readTagFromIntent(intent)
 
             } else {
                 setContentView(R.layout.activity_create_or_import_vault)
+                correctInsetsAndStatusBar(findViewById(R.id.new_vault_screen))
+
                 val buttonCreateVault: Button = findViewById(R.id.button_create_vault)
                 buttonCreateVault.setOnClickListener {
 
@@ -140,6 +145,7 @@ class LoginActivity : NfcBaseActivity() {
                     startActivityForResult(intent, createVaultActivityRequestCode)
                 }
             }
+
 
             if (DebugInfo.isBeta(this) && !DebugInfo.isBetaDisclaimerShown()) {
                 DebugInfo.setBetaDisclaimerShown()
@@ -239,7 +245,7 @@ class LoginActivity : NfcBaseActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        Log.d("LOGIN", "onNewIntent: $intent")
+        Logger.d("LOGIN", "onNewIntent: $intent")
         // this activity is singleTask, so if already in the current task we need to recreate
         finish()
         startActivity(intent) // forward intent to creation
@@ -281,7 +287,7 @@ class LoginActivity : NfcBaseActivity() {
     }
 
     override fun handleTag() {
-        Log.i(LOG_PREFIX + "LOGIN", "tag detected " + ndefTag?.tagId)
+        Logger.i("LOGIN", "tag detected " + ndefTag?.tagId)
         if (ndefTag != null && showTagDetectedMessage) {
             toastText(this, R.string.nfc_tag_for_login_detected)
         }
@@ -315,8 +321,9 @@ class LoginActivity : NfcBaseActivity() {
         PreferenceService.delete(STATE_LOGIN_ATTEMPTS, this)
 
         val isFromAutofill = intent.getBooleanExtra(SecretChecker.fromAutofill, false)
-        Log.i(LOG_PREFIX + "LST", "login done, fromAutofill=$isFromAutofill")
-        if (isFromAutofill) {
+        val isFromPasskey = intent.getBooleanExtra(SecretChecker.fromPasskey, false)
+        Logger.i("LST", "login done, fromAutofill=$isFromAutofill")
+        if (isFromAutofill || isFromPasskey) {
             setResult(SecretChecker.loginRequestCode, intent)
         }
         else {
@@ -394,16 +401,16 @@ class LoginActivity : NfcBaseActivity() {
         val storedTagId = PreferenceService.getAsString(PreferenceService.DATA_MASTER_PASSWORD_TOKEN_NFC_TAG_ID, this)
         if (storedTagId != null) {
             if (isFromQRScan) {
-                Log.i(LOG_PREFIX + "nfc", "mpt qr code scan not allowed for copy-protected nfc tokens")
+                Logger.i("nfc", "mpt qr code scan not allowed for copy-protected nfc tokens")
                 toastText(this, R.string.mpt_qrcode_scan_not_allowed)
                 return
             }
             else if (tagId == null) {
-                toastText(this, "This NFC tag doesn't have an Id but is needed to verify it.")
+                toastText(this, R.string.nfc_tag_no_id_for_verification)
                 return
             }
             else if (tagId != storedTagId) {
-                Log.i(LOG_PREFIX + "nfc", "mpt tag id mismatch: tagId = $tagId <> storedTagId=$storedTagId")
+                Logger.i("nfc", "mpt tag id mismatch: tagId = $tagId <> storedTagId=$storedTagId")
                 toastText(this, R.string.not_a_original_mpt_nfc_token)
 
                 return

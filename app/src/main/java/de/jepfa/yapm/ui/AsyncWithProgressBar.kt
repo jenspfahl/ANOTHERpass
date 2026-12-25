@@ -1,14 +1,13 @@
 package de.jepfa.yapm.ui
 
-import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import android.widget.ProgressBar
-import de.jepfa.yapm.util.Constants.LOG_PREFIX
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import de.jepfa.yapm.util.Logger
 
 class AsyncWithProgressBar(
     val activity: BaseActivity?,
@@ -34,7 +33,7 @@ class AsyncWithProgressBar(
             }
         }
         else {
-            Log.w(LOG_PREFIX + "ASYNC", "no progressbar, invoke in UI thread")
+            Logger.w("ASYNC", "no progressbar, invoke in UI thread")
             val result = runBlocking {
                 return@runBlocking backgroundHandler()
             }
