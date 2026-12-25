@@ -18,6 +18,7 @@ import de.jepfa.yapm.util.Constants
 import de.jepfa.yapm.util.SEARCH_COMMAND_END
 import de.jepfa.yapm.util.SearchCommand
 import de.jepfa.yapm.util.createAndAddLabelChip
+import java.util.Locale
 
 object LabelDialogs {
 
@@ -92,7 +93,7 @@ object LabelDialogs {
 
     fun startLabelSearch(activity: SecureActivity, label: Label) {
         val searchQuery =
-            "${SearchCommand.SEARCH_COMMAND_SEARCH_LABEL.getCmd()}${label.name.uppercase()}$SEARCH_COMMAND_END"
+            "${SearchCommand.SEARCH_COMMAND_SEARCH_LABEL.getCmd()}${label.name.lowercase(Locale.ROOT)}$SEARCH_COMMAND_END"
         if (activity is ListCredentialsActivity) {
             activity.startSearchFor(searchQuery)
         } else {

@@ -1183,4 +1183,9 @@
     <string name="diff_color_erased">颜色将被清除</string>
     <string name="otp_config_scanned">\u2705 已扫描 \'%1$s\' 的一次性密码 (OTP) 配置</string>
     <string name="passkey_cxf_scanned">\u2705 已扫描 \'%1$s\' 的通行密钥 (CXF)</string>
+    <string name="posting_credentials">正在发送 %1$d 个凭据 …</string>
+    <string name="please_start_server_first">请先启动服务器</string>
+    <string name="please_enable_wifi_first">请先启用 Wi-Fi</string>
+    <string name="nfc_tag_no_id_for_verification">此 NFC 标签没有 ID，但验证需要该 ID。</string>
+    <string name="invalid_port_number">无效的端口号</string>
 </resources>

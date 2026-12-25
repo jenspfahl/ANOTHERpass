@@ -501,7 +501,7 @@ class SettingsActivity : SecureActivity(),
                 pref.setOnPreferenceChangeListener { _, newValue ->
                     val newPort = newValue.toString().toIntOrNull()
                     if (newPort == null || newPort < 1024 || newPort > 49151) {
-                        toastText(activity, "Invalid port number")
+                        toastText(activity, R.string.invalid_port_number)
                         return@setOnPreferenceChangeListener false
                     }
                     return@setOnPreferenceChangeListener true

@@ -1146,5 +1146,10 @@ De gefotografeerde afbeelding wordt gehasht en gebruikt als extra entropie om de
   <string name="diff_color_erased">Kleur wordt gewist</string>
   <string name="otp_config_scanned">\u2705 Eenmalig-wachtwoordconfiguratie (OTP) voor \'%1$s\' gescand</string>
   <string name="passkey_cxf_scanned">\u2705 Passkey (CXF) voor \'%1$s\' gescand</string>
+  <string name="posting_credentials">%1$d inloggegevens verzenden …</string>
+  <string name="please_start_server_first">Start eerst de server</string>
+  <string name="please_enable_wifi_first">Schakel eerst wifi in</string>
+  <string name="nfc_tag_no_id_for_verification">Deze NFC-tag heeft geen ID, maar dit is nodig om deze te verifiëren.</string>
+  <string name="invalid_port_number">Ongeldig poortnummer</string>
 
 </resources>

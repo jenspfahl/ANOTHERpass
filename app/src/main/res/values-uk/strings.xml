@@ -1178,5 +1178,10 @@
     <string name="diff_color_erased">Колір буде видалено</string>
     <string name="otp_config_scanned">\u2705 Відскановано налаштування одноразового пароля (OTP) для \'%1$s\'</string>
     <string name="passkey_cxf_scanned">\u2705 Відскановано ключ доступу (CXF) для \'%1$s\'</string>
+    <string name="posting_credentials">Надсилання %1$d облікових записів …</string>
+    <string name="please_start_server_first">Будь ласка, спочатку запустіть сервер</string>
+    <string name="please_enable_wifi_first">Будь ласка, спочатку увімкніть Wi-Fi</string>
+    <string name="nfc_tag_no_id_for_verification">Цей NFC-тег не має ID, але він потрібен для перевірки.</string>
+    <string name="invalid_port_number">Недійсний номер порту</string>
 
 </resources>

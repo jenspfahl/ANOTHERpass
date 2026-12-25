@@ -406,7 +406,7 @@ class LoginActivity : NfcBaseActivity() {
                 return
             }
             else if (tagId == null) {
-                toastText(this, "This NFC tag doesn't have an Id but is needed to verify it.")
+                toastText(this, R.string.nfc_tag_no_id_for_verification)
                 return
             }
             else if (tagId != storedTagId) {

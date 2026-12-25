@@ -448,9 +448,9 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
                         when (item.itemId) {
                             R.id.menu_server_link_add -> {
                                 if (!HttpServer.isRunning() && !HttpServer.isStarting()) {
-                                    toastText(this, "Please start the server first")
+                                    toastText(this, R.string.please_start_server_first)
                                 } else if (!HttpServer.isWifiEnabled(this)) {
-                                    toastText(this, "Please enable Wifi first")
+                                    toastText(this, R.string.please_enable_wifi_first)
                                 } else {
                                     val intent = Intent(this, AddWebExtensionActivity::class.java)
                                     startActivity(intent)
@@ -598,7 +598,7 @@ open class ListCredentialsActivity : AutofillPushBackActivityBase(), NavigationV
             val selectedCredentials = listCredentialAdapter?.getSelectedCredentials()
 
             if (HttpCredentialRequestHandler.credentialSelectState == MultipleCredentialSelectState.USER_SELECTING) {
-                toastText(this, "Posting ${selectedCredentials?.size?:0} credentials ..")
+                toastText(this, getString(R.string.posting_credentials, selectedCredentials?.size ?: 0))
                 HttpCredentialRequestHandler.credentialSelectState = MultipleCredentialSelectState.USER_COMMITTED
             }
             else if (!selectedCredentials.isNullOrEmpty()) {

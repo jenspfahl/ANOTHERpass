@@ -1178,5 +1178,10 @@
     <string name="diff_color_erased">रंग मिटा दिया जाएगा</string>
     <string name="otp_config_scanned">\u2705 \'%1$s\' के लिए वन-टाइम पासवर्ड (OTP) कॉन्फ़िगरेशन स्कैन किया गया</string>
     <string name="passkey_cxf_scanned">\u2705 \'%1$s\' के लिए पासकी (CXF) स्कैन की गई</string>
+    <string name="posting_credentials">%1$d क्रेडेंशियल्स भेजे जा रहे हैं …</string>
+    <string name="please_start_server_first">कृपया पहले सर्वर शुरू करें</string>
+    <string name="please_enable_wifi_first">कृपया पहले Wi-Fi चालू करें</string>
+    <string name="nfc_tag_no_id_for_verification">इस NFC टैग में कोई ID नहीं है, लेकिन इसे सत्यापित करने के लिए इसकी आवश्यकता है।</string>
+    <string name="invalid_port_number">अमान्य पोर्ट नंबर</string>
 
 </resources>

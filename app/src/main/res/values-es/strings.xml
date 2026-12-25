@@ -1170,5 +1170,10 @@
     <string name="diff_color_erased">El color se borrará</string>
     <string name="otp_config_scanned">\u2705 Configuración de contraseña de un solo uso (OTP) para \'%1$s\' escaneada</string>
     <string name="passkey_cxf_scanned">\u2705 Passkey (CXF) para \'%1$s\' escaneada</string>
+    <string name="posting_credentials">Enviando %1$d credenciales …</string>
+    <string name="please_start_server_first">Por favor, inicia primero el servidor</string>
+    <string name="please_enable_wifi_first">Por favor, activa primero el Wi-Fi</string>
+    <string name="nfc_tag_no_id_for_verification">Esta etiqueta NFC no tiene un ID, pero es necesario para verificarla.</string>
+    <string name="invalid_port_number">Número de puerto no válido</string>
 
 </resources>
